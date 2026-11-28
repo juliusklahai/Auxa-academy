@@ -874,3 +874,10 @@ html, body { overflow-x: clip; max-width: 100%; }
   .kb-bar .hands-chip svg { width: 16px; height: 16px; }
   .kb-bar { gap: 6px; flex-wrap: nowrap; min-width: 0; }
 }
+
+/* your take (practice playback) and MP3 download */
+.take-box { display: grid; gap: 8px; margin-top: 10px; padding: 12px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line2); }
+.take-box .card-head { margin: 0; }
+.take-box p { margin: 0; }
+.ok-tip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chip:disabled { opacity: .75; cursor: progress; }

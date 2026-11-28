@@ -98,46 +98,84 @@ class AudioEngine {
     for (const i of ids) void loadBank(this.ctx, i === 'piano' ? this._pianoSound : INST_SOUND[i]).catch(() => {});
   }
 
+  /** The mixing graph: buses -> master -> limiter -> speakers (and a soft-clipped path for live playing). */
+  private buildGraph(ctx: BaseAudioContext) {
+    this.limiter = ctx.createDynamicsCompressor();
+    this.limiter.threshold.value = -10;
+    this.limiter.knee.value = 6;
+    this.limiter.ratio.value = 8;
+    this.limiter.attack.value = 0.002;
+    this.limiter.release.value = 0.2;
+    this.master = ctx.createGain();
+    this.master.gain.value = this.volume * 0.75;
+    this.master.connect(this.limiter).connect(ctx.destination);
+    this.tap = ctx.createAnalyser();
+    this.tap.fftSize = 2048;
+    this.limiter.connect(this.tap);
+    this.bandBus = ctx.createGain();
+    this.guideBus = ctx.createGain();
+    this.bandBus.connect(this.master);
+    this.guideBus.connect(this.master);
+    // live notes skip the compressor (it delays everything by its look-ahead); a soft clipper keeps
+    // big chords from distorting instead, with no delay at all
+    this.liveBus = ctx.createGain();
+    const soft = ctx.createWaveShaper();
+    const curve = new Float32Array(2048);
+    for (let i = 0; i < curve.length; i++) { const x = (i / (curve.length - 1)) * 2 - 1, a = Math.abs(x); curve[i] = a <= 0.7 ? x : Math.sign(x) * (0.7 + 0.3 * Math.tanh((a - 0.7) / 0.3)); }
+    soft.curve = curve;
+    this.liveBus.connect(soft).connect(ctx.destination);
+    soft.connect(this.tap);
+    this.dest = this.bandBus;
+    this.applyMix();
+  }
+
+  private capturing = false;
   ensure(): AudioContext {
     if (!this.ctx) {
       const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       // 'balanced' gives the audio thread a safer buffer (fewer dropouts on phones and busy PCs)
       this.ctx = new Ctx({ latencyHint: this.latencyMode === 'low' ? 'interactive' : 'balanced' });
-      this.limiter = this.ctx.createDynamicsCompressor();
-      this.limiter.threshold.value = -10;
-      this.limiter.knee.value = 6;
-      this.limiter.ratio.value = 8;
-      this.limiter.attack.value = 0.002;
-      this.limiter.release.value = 0.2;
-      this.master = this.ctx.createGain();
-      this.master.gain.value = this.volume * 0.75;
-      this.master.connect(this.limiter).connect(this.ctx.destination);
-      this.tap = this.ctx.createAnalyser();
-      this.tap.fftSize = 2048;
-      this.limiter.connect(this.tap);
-      this.bandBus = this.ctx.createGain();
-      this.guideBus = this.ctx.createGain();
-      this.bandBus.connect(this.master);
-      this.guideBus.connect(this.master);
-      // live notes skip the compressor (it delays everything by its look-ahead); a soft clipper keeps
-      // big chords from distorting instead, with no delay at all
-      this.liveBus = this.ctx.createGain();
-      const soft = this.ctx.createWaveShaper();
-      const curve = new Float32Array(2048);
-      for (let i = 0; i < curve.length; i++) { const x = (i / (curve.length - 1)) * 2 - 1, a = Math.abs(x); curve[i] = a <= 0.7 ? x : Math.sign(x) * (0.7 + 0.3 * Math.tanh((a - 0.7) / 0.3)); }
-      soft.curve = curve;
-      this.liveBus.connect(soft).connect(this.ctx.destination);
-      soft.connect(this.tap);
-      this.dest = this.bandBus;
-      this.applyMix();
+      this.buildGraph(this.ctx);
       this.buffers.clear();
       this.waves.clear();
       this.drumBufs.clear();
       this.warm(48, 84);
       void loadBank(this.ctx, this._pianoSound).catch(() => {});
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    if (!this.capturing && this.ctx.state === 'suspended') void this.ctx.resume();
     return this.ctx;
+  }
+
+  /** Load recorded sounds before an offline render (anything still loading would fall back to the synth piano). */
+  async prepareSounds(ids: Instrument[]) {
+    const ctx = this.ensure();
+    const want = new Set<SoundId>([this._pianoSound, ...ids.map((i) => (i === 'piano' ? this._pianoSound : INST_SOUND[i]))]);
+    await Promise.all([...want].map((id) => loadBank(ctx, id).catch(() => null)));
+  }
+
+  /**
+   * Render audio faster than real time, through the same sounds, buses, mix and limiter you hear.
+   * `schedule` calls scheduleNote / scheduleDrum / click with times counted from 0.
+   */
+  async renderOffline(seconds: number, schedule: () => void): Promise<AudioBuffer> {
+    const live = this.ensure();
+    const off = new OfflineAudioContext(2, Math.max(1, Math.ceil(live.sampleRate * seconds)), live.sampleRate);
+    const keep = {
+      ctx: this.ctx, master: this.master, liveBus: this.liveBus, bandBus: this.bandBus, guideBus: this.guideBus, dest: this.dest,
+      limiter: this.limiter, tap: this.tap, waves: this.waves, scheduled: this.scheduled, synthNodes: this.synthNodes, clicks: this.clicks,
+      appNotes: this.appNotes, appPlayingUntil: this.appPlayingUntil,
+    };
+    this.capturing = true;
+    try {
+      this.ctx = off as unknown as AudioContext;
+      this.waves = new Map(); this.scheduled = new Set(); this.synthNodes = new Set(); this.clicks = new Set(); this.appNotes = [];
+      this.buildGraph(off);
+      schedule();
+    } finally {
+      Object.assign(this, keep);
+      this.capturing = false;
+    }
+    return off.startRendering();
   }
 
   /** Recreate the audio context with another latency mode (Setup). */

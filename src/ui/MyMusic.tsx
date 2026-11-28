@@ -30,6 +30,8 @@ import { icon, ReportCard } from './LessonView';
 import type { KeyMark } from './Piano';
 import { PitchRoll } from './PitchRoll';
 import { SheetScan } from './SheetScan';
+import { encodeMp3, finishMix } from '../audio/mp3';
+import { saveBlob, NeedsUpdate, type Saved } from '../native/files';
 import { ScoreView, noteKey, type ScoreViewHandle } from './ScoreView';
 import { isPhone, useFocusMode } from './focus';
 import { FocusBar, FloatHead, RotateHint } from './FocusBar';
@@ -238,6 +240,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   // ---------- scheduling ----------
   const clearTimers = () => { timers.current.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers.current = []; };
   const stop = (keepCursor = false) => {
+    finishTake();
     clearTimers();
     audio.stopAll();
     clock.current = null;
@@ -269,10 +272,10 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     tick();
     timers.current.push(window.setInterval(tick, 80) as unknown as number);
   };
-  const streamGroove = (q0: number, q1: number, t0: number, tl: Timeline) => {
-    if (!score || groove === 'none') return;
-    audio.drumsVolume = grooveVol;
+  /** Drum hits of the chosen groove between two points, in quarter notes. */
+  const grooveEvents = (q0: number, q1: number) => {
     const evs: { q: number; kind: Drum; vel: number }[] = [];
+    if (!score || groove === 'none') return evs;
     for (const M of score.measures) {
       if (M.startQ + M.lengthQ <= q0 || M.startQ >= q1) continue;
       const full = (M.beats * 4) / M.beatType;
@@ -282,6 +285,23 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
         if (q >= M.startQ - 1e-9 && q >= q0 - 1e-9 && q < q1) evs.push({ q, kind: e.kind, vel: e.vel });
       }
     }
+    return evs;
+  };
+  /** Metronome beats between two points (first beat of each bar accented). */
+  const beatsBetween = (q0: number, q1: number) => {
+    const out: { q: number; accent: boolean }[] = [];
+    if (!score) return out;
+    for (const M of score.measures) {
+      if (M.startQ + M.lengthQ <= q0 || M.startQ >= q1) continue;
+      const step = 4 / M.beatType;
+      for (let b = 0; b < M.lengthQ - 1e-9; b += step) { const q = M.startQ + b; if (q >= q0 - 1e-9 && q < q1) out.push({ q, accent: b === 0 }); }
+    }
+    return out;
+  };
+  const streamGroove = (q0: number, q1: number, t0: number, tl: Timeline) => {
+    if (!score || groove === 'none') return;
+    audio.drumsVolume = grooveVol;
+    const evs = grooveEvents(q0, q1);
     evs.sort((a, b) => a.q - b.q);
     let i = 0;
     const ctx = audio.ensure();
@@ -294,17 +314,10 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     timers.current.push(window.setInterval(tick, 80) as unknown as number);
   };
   const scheduleClicks = (q0: number, q1: number, t0: number, tl: Timeline) => {
-    if (!score) return;
-    for (const M of score.measures) {
-      if (M.startQ + M.lengthQ <= q0 || M.startQ >= q1) continue;
-      const step = 4 / M.beatType;
-      for (let b = 0; b < M.lengthQ - 1e-9; b += step) {
-        const q = M.startQ + b;
-        if (q < q0 - 1e-9 || q >= q1) continue;
-        const ms = t0 + tl.msAt(q) - performance.now();
-        if (ms < 8000) audio.click(b === 0, false, ms);
-        else timers.current.push(window.setTimeout(() => audio.click(b === 0, false, 0), ms));
-      }
+    for (const { q, accent } of beatsBetween(q0, q1)) {
+      const ms = t0 + tl.msAt(q) - performance.now();
+      if (ms < 8000) audio.click(accent, false, ms);
+      else timers.current.push(window.setTimeout(() => audio.click(accent, false, 0), ms));
     }
   };
   const followCursor = () => {
@@ -357,6 +370,110 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   const resume = () => listen(pausedAt.current ?? undefined);
   const tapNote = (srcQ: number) => { if (!score || run === 'practice') return; listen(fromSrcQ(score, srcQ)); };
 
+  // ---------- download what Listen plays, as an MP3 ----------
+  const [exporting, setExporting] = useState('');
+  const [exported, setExported] = useState<Saved | null>(null);
+  const downloadMp3 = async () => {
+    if (!score || exporting) return;
+    stop();
+    setExported(null); setErr('');
+    try {
+      setExporting('Getting the sounds ready…');
+      const [q0, q1] = rangeQ(score, from, to);
+      const tl = tlFor(q0);
+      // exactly what Listen would play: the chosen bars, the parts you can hear, their sounds and levels
+      const notes = allNotes.filter((n) => n.startQ < q1 && n.startQ + n.durQ > q0 + 0.05 && audible(n.track))
+        .map((n) => (n.startQ < q0 - 1e-9 ? { ...n, startQ: q0, durQ: n.startQ + n.durQ - q0 } : n));
+      if (!notes.length && groove === 'none') { setErr('Nothing to record: every part is muted.'); return; }
+      await audio.prepareSounds([...new Set(notes.map((n) => mix[n.track]?.inst ?? 'piano'))]);
+      const lead = 0.25;
+      setExporting('Recording the parts…');
+      const buf = await audio.renderOffline(lead + tl.msAt(q1) / 1000 + 4, () => {
+        for (const n of notes) {
+          const on = tl.msAt(n.startQ), off = tl.msAt(n.startQ + n.durQ);
+          audio.scheduleNote(n.midi + tr, lead + on / 1000, ((off - on) / 1000) * 0.97, (mix[n.track]?.vol ?? 0.8) * 0.85, false, mix[n.track]?.inst ?? 'piano');
+        }
+        audio.drumsVolume = grooveVol;
+        for (const e of grooveEvents(q0, q1)) audio.scheduleDrum(e.kind, lead + tl.msAt(e.q) / 1000, e.vel);
+        if (metro) for (const b of beatsBetween(q0, q1)) audio.click(b.accent, false, lead * 1000 + tl.msAt(b.q));
+      });
+      const mixDown = finishMix(buf);
+      const blob = await encodeMp3(mixDown, (f) => setExporting(`Making the MP3… ${Math.round(f * 100)}%`));
+      const bars = from === 0 && to === score.measures.length - 1 ? '' : ` (bars ${from + 1}-${to + 1})`;
+      const name = `${score.title.replace(/[^\w\- ()']+/g, ' ').replace(/\s+/g, ' ').trim() || 'score'}${bars}.mp3`;
+      setExported(await saveBlob(blob, name));
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return;
+      setErr(e instanceof NeedsUpdate ? e.message : 'Could not make the MP3: ' + (e as Error).message);
+    } finally { setExporting(''); }
+  };
+
+  // ---------- your take: what you played in practice, kept on this device until you close the score ----------
+  interface TakeNote { midi: number; on: number; off: number; vel: number }
+  const takeRec = useRef<{ notes: TakeNote[]; open: Map<number, TakeNote>; rec?: MediaRecorder; chunks: Blob[] } | null>(null);
+  const [take, setTake] = useState<{ notes: TakeNote[]; durMs: number; url?: string } | null>(null);
+  const [takePlaying, setTakePlaying] = useState<'' | 'notes' | 'audio'>('');
+  const takeAudio = useRef<HTMLAudioElement | null>(null);
+  const takeTimer = useRef(0);
+  const startTake = () => {
+    const t: NonNullable<typeof takeRec.current> = { notes: [], open: new Map(), chunks: [] };
+    // with the microphone on (acoustic piano or singing), also keep the real sound of the take
+    const st = mic.mediaStream;
+    if (st && typeof MediaRecorder !== 'undefined') {
+      try { const r = new MediaRecorder(st); r.ondataavailable = (e) => { if (e.data.size) t.chunks.push(e.data); }; r.start(500); t.rec = r; } catch { /* recording not supported */ }
+    }
+    takeRec.current = t;
+  };
+  const finishTake = () => {
+    const t = takeRec.current;
+    if (!t) return;
+    takeRec.current = null;
+    const now = performance.now();
+    t.open.forEach((n) => (n.off = now));
+    const notes = t.notes.filter((n) => n.off > n.on);
+    const first = notes.length ? Math.min(...notes.map((n) => n.on)) : 0;
+    const shifted = notes.map((n) => ({ ...n, on: n.on - first, off: n.off - first }));
+    const durMs = shifted.length ? Math.max(...shifted.map((n) => n.off)) : 0;
+    const keep = (url?: string) => { if (!shifted.length && !url) return; setTake((old) => { if (old?.url) URL.revokeObjectURL(old.url); return { notes: shifted, durMs, url }; }); };
+    if (t.rec && t.rec.state !== 'inactive') {
+      const r = t.rec;
+      r.onstop = () => keep(t.chunks.length && shifted.length ? URL.createObjectURL(new Blob(t.chunks, { type: r.mimeType || 'audio/webm' })) : undefined);
+      try { r.stop(); } catch { keep(); }
+    } else keep();
+  };
+  const stopTakePlayback = () => { window.clearTimeout(takeTimer.current); takeAudio.current?.pause(); takeAudio.current = null; if (takePlaying === 'notes') audio.stopAll(); setTakePlaying(''); };
+  const playTake = (how: 'notes' | 'audio') => {
+    if (!take) return;
+    stop(); stopTakePlayback();
+    if (how === 'audio' && take.url) {
+      const a = new Audio(take.url);
+      takeAudio.current = a;
+      a.onended = () => setTakePlaying('');
+      void a.play();
+    } else {
+      audio.playNotes(take.notes.map((n) => ({ midi: n.midi, startMs: 150 + n.on, durMs: Math.max(80, n.off - n.on) })), 0.75);
+      takeTimer.current = window.setTimeout(() => setTakePlaying(''), take.durMs + 1200);
+    }
+    setTakePlaying(how);
+  };
+  useEffect(() => () => { setTake((old) => { if (old?.url) URL.revokeObjectURL(old.url); return null; }); }, [score?.title]); // a new score starts with no take
+  const fmtDur = (ms: number) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const takeBox = take && run !== 'practice' ? (
+    <div className="take-box">
+      <div className="card-head"><b>Your take</b><span className="muted small">{fmtDur(take.durMs)} · {take.notes.length} notes</span></div>
+      <div className="row wrap">
+        {takePlaying
+          ? <button className="btn dark" onClick={stopTakePlayback}><Icon name="stop" size={14} /> Stop</button>
+          : <>
+              {take.url && <button className="btn dark" onClick={() => playTake('audio')}><Icon name="play" size={14} /> Hear your recording</button>}
+              <button className={`btn ${take.url ? '' : 'dark'}`} onClick={() => playTake('notes')}><Icon name="play" size={14} /> {take.url ? 'Hear the notes' : 'Hear what you played'}</button>
+            </>}
+        <button className="btn" onClick={() => { stopTakePlayback(); setTake((old) => { if (old?.url) URL.revokeObjectURL(old.url); return null; }); }}>Delete</button>
+      </div>
+      <p className="muted small">Only on this device, until you close this score. Nothing is uploaded.</p>
+    </div>
+  ) : null;
+
   // ---------- practice ----------
   const pushFeed = (kind: Feedback['kind'], text: string) => { if (text) setFeed((f) => [{ kind, text, id: fid.current++ }, ...f].slice(0, 5)); };
 
@@ -381,6 +498,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
       setExpected(b.exercise.events[0].pitches);
       pushFeed('progress', `Play ${sing ? 'or sing ' : ''}the first ${b.exercise.events[0].pitches.length > 1 ? 'chord' : 'note'}. The score waits for you.`);
       setRun('practice');
+      startTake();
       clock.current = null;
       force((x) => x + 1);
       return;
@@ -404,6 +522,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     }, 40) as unknown as number);
     pushFeed('progress', `Count-in, then ${sing ? 'sing' : 'play'} with the moving cursor.`);
     setRun('practice');
+    startTake();
   };
 
   const onFeedback = (fb: Feedback | null) => {
@@ -430,6 +549,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     if (s.state === 'COMPLETED' && s.report) {
       const r = s.report;
       setReport(r);
+      finishTake();
       progress.logPractice(Math.round((performance.now() - (clock.current?.t0 ?? performance.now())) / 1000) || 30);
       bumpProgress();
       clearTimers();
@@ -443,6 +563,14 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   latest.current = { onFeedback };
 
   useEffect(() => onLearnerNote((n) => {
+    const tk = takeRec.current;
+    if (tk) {
+      if (n.on) {
+        const note = { midi: n.midi, on: n.at, off: n.source === 'mic' ? n.at + 450 : 0, vel: n.velocity };
+        tk.notes.push(note);
+        if (n.source !== 'mic') { const prev = tk.open.get(n.midi); if (prev) prev.off = n.at; tk.open.set(n.midi, note); }
+      } else { const o = tk.open.get(n.midi); if (o) { o.off = n.at; tk.open.delete(n.midi); } }
+    }
     setHeld((h) => { const m = new Map(h); if (n.on) m.set(n.midi, 'played'); else m.delete(n.midi); return m; });
     if (n.source === 'mic') setTimeout(() => setHeld((h) => { const m = new Map(h); m.delete(n.midi); return m; }), 450);
     const s = session.current;
@@ -616,10 +744,12 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
             <button className="chip-del" onClick={() => deleteScore(it.id).then(() => listScores().then(setLib))} aria-label={`Remove ${it.title} from your library`} title="Remove from library"><Icon name="close" size={11} /></button>
           </span>
         ))}
+        <button className="chip" onClick={() => void downloadMp3()} disabled={!!exporting} title="Download what Listen plays, with the sounds, parts and band you have on now"><Icon name="download" size={13} /> {exporting || 'Download MP3'}</button>
         <button className="chip" onClick={() => { stop(); setScore(null); }}>Library</button>
         <input ref={fileIn} type="file" accept=".musicxml,.xml,.mxl" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }} />
       </div>
       {!fm.focus && <div className="ex-toolbar mm-toolbar">{dock}</div>}
+      {exported && <p className="small tip ok-tip"><Icon name="check" size={13} /> MP3 saved to {exported.where}.{exported.open && <> <button className="link-btn" onClick={exported.open}>Open</button></>} <button className="link-btn" onClick={() => setExported(null)}>Dismiss</button></p>}
       {(err || score.warnings.length > 0) && <p className="small tip">{err || score.warnings.join(' ')}</p>}
       <section className="play-grid">
         <div className="stage">
@@ -709,11 +839,12 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
             <p className="muted small" style={{ margin: '4px 0 0' }}>Choose a sound for each part: the other instruments play along with you in Listen and in "Keeps time" practice. The groove plays in time modes only.</p>
           </div>
           {report
-            ? <div className="panel-info"><ReportCard r={report} onRetry={practice} mastered={false} required={1} passes={report.passed ? 1 : 0} /></div>
+            ? <div className="panel-info"><ReportCard r={report} onRetry={practice} mastered={false} required={1} passes={report.passed ? 1 : 0} />{takeBox}</div>
             : <div className="card feed panel-info" aria-live="polite">
                 <div className="card-head"><b>Teacher</b><span className={`state-pill ${(s?.state ?? 'ready').toLowerCase()}`}>{run === 'listen' ? 'PLAYING' : (s?.state ?? 'READY').replace('_', '-')}</span></div>
                 {feed.length === 0 && <p className="muted small">Choose your part, then press <b>Practice</b>. In "Waits for me" the score stops on each note until you play it on your keyboard (MIDI, microphone or touch), then moves on and the other parts answer. "Listen" plays the whole score.</p>}
                 {feed.slice(1).map((f) => <div key={f.id} className={`fb ${f.kind}`}><span className="ic">{icon(f.kind)}</span>{f.text}</div>)}
+                {takeBox}
               </div>}
         </aside>
       </section>

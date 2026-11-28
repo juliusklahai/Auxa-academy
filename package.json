@@ -15,6 +15,7 @@
     "build:og": "esbuild tools/og-image.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/og.mjs && node node_modules/.cache/og.mjs > node_modules/.cache/og-c.svg && node node_modules/.cache/og.mjs home > node_modules/.cache/og-h.svg && rsvg-convert -w 1200 -h 630 node_modules/.cache/og-c.svg -o public/og-certificate.png && rsvg-convert -w 1200 -h 630 node_modules/.cache/og-h.svg -o public/og-image.png"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource/great-vibes": "^5.3.0",
     "@supabase/supabase-js": "^2.119.0",
