@@ -14,6 +14,7 @@ import { allowVoiceLevel, voiceLevelTier, TIER_NAME } from '../account/gate';
 import { getAccount, openUpgrade } from '../account/store';
 import { Icon } from './Icon';
 import { Piano, type KeyMark } from './Piano';
+import { aloneFrom, isMasteryAttempt } from '../hands3d/alone';
 import { bumpProgress, progress, setSettings, useProgressVersion, useSettings } from './settings';
 import { Staff } from './Staff';
 import { RhythmDemo } from './RhythmDemo';
@@ -309,6 +310,11 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
   // the guide hands' feelings: a correct note makes its fingertips glow, a pass makes them celebrate
   const [right, setRight] = useState({ n: 0, ev: 0 });
   const [win, setWin] = useState(0);
+  // the signature moment: on the attempt that can master it, you play the last bars alone
+  const [masteryTry, setMasteryTry] = useState(false);
+  const aloneSaid = useRef(false);
+  const [aloneDone, setAloneDone] = useState(false);
+  const aloneAt = useMemo(() => aloneFrom(exercise.events, exercise.timeSig), [exercise]);
   const fixTimer = useRef(0);
   const [report, setReport] = useState<AssessmentReport | null>(null);
   // voice coach: what this exercise asks, and how it went
@@ -380,6 +386,7 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
       bumpProgress();
       setReport(r);
       if (r.passed) setWin((w) => w + 1);
+      setAloneDone(aloneSaid.current);
     }
   };
 
@@ -456,6 +463,7 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
     setReport(null);
     setDemoIdx(null);
     streak.current = 0;
+    { const ep = progress.ex(exercise.id); setMasteryTry(!exercise.voice && isMasteryAttempt(ep.passes, exercise.requiredPasses, ep.attempts.length)); aloneSaid.current = false; }
     if (fresh || session.current.state === 'COMPLETED') {
       session.current = new AssessmentSession(exercise, bpm);
       setFeed([]);
@@ -556,6 +564,8 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
   const labels = exercise.hideLabels ? 'none' : settings.labels;
   const handIdx = demoIdx ?? (exercise.mode === 'wait' ? Math.max(0, cursor) : timedIdx);
   const handsActive = demoIdx !== null || (s.state === 'LISTENING' && reveal);
+  const alone = masteryTry && settings.hands && aloneAt >= 0 && demoIdx === null && s.state === 'LISTENING' && handIdx >= aloneAt;
+  useEffect(() => { if (alone && !aloneSaid.current) { aloneSaid.current = true; pushFeed('progress', 'The last bars are yours. Play them alone.'); } }, [alone]); // eslint-disable-line
   const glowIdx = s.state === 'LISTENING' && exercise.mode === 'wait' ? cursor : demoIdx ?? -1;
   const input = exercise.voice ? 'Voice' : midiIn.devices.length ? 'MIDI' : mic.active ? 'Microphone' : 'Touch / keys';
   const best = progress.ex(exercise.id).best;
@@ -635,7 +645,7 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
             </div>
           )}
           {report
-            ? <ReportCard r={report} onRetry={() => start(true)} onNext={onNext} mastered={progress.ex(exercise.id).passes >= exercise.requiredPasses} required={exercise.requiredPasses} passes={progress.ex(exercise.id).passes} />
+            ? <ReportCard r={report} onRetry={() => start(true)} onNext={onNext} mastered={progress.ex(exercise.id).passes >= exercise.requiredPasses} required={exercise.requiredPasses} passes={progress.ex(exercise.id).passes} alone={aloneDone} />
             : (
               <div className="card feed panel-info" aria-live="polite">
                 <div className="card-head"><b>Teacher</b><span className={`state-pill ${s.state.toLowerCase()}`}>{s.state.replace('_', '-')}</span></div>
@@ -653,7 +663,7 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
           hands={exercise.voice ? undefined : {
             events: exercise.events, exerciseId: exercise.id, timeOf: (b) => (b * msPerBeat(bpm)) / 1000, timeKey: bpm,
             clock: () => { const c = clock.current; return c ? (performance.now() - c.t0) / 1000 : null; },
-            index: handIdx, active: handsActive, demo: exercise.mode === 'wait' && s.state === 'LISTENING' && reveal && demoIdx === null, correction: fix && exercise.mode === 'wait', right, win,
+            index: handIdx, active: handsActive, demo: exercise.mode === 'wait' && s.state === 'LISTENING' && reveal && demoIdx === null, correction: fix && exercise.mode === 'wait', right, win, alone,
           }} />
       </div>
       {fm.focus && dock}
@@ -663,12 +673,13 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
 
 export const icon = (k: string) => ({ correct: '✓', partial: '~', wrong: '✗', restart: '↻', uncertain: '?', extra: '+', progress: '•' } as Record<string, string>)[k] ?? '•';
 
-export function ReportCard({ r, onRetry, onNext, mastered, required, passes }: { r: AssessmentReport; onRetry: () => void; onNext?: () => void; mastered: boolean; required: number; passes: number }) {
+export function ReportCard({ r, onRetry, onNext, mastered, required, passes, alone }: { r: AssessmentReport; onRetry: () => void; onNext?: () => void; mastered: boolean; required: number; passes: number; alone?: boolean }) {
   return (
     <div className={`card report ${r.passed ? 'pass' : 'fail'}`}>
       <div className="card-head"><b>Result</b><span className={`state-pill ${r.passed ? 'completed' : 'restart'}`}>{r.grade}</span></div>
       <div className="score"><b>{Math.round(r.score)}</b><span>/100</span></div>
       <p className="verdict">{r.passed ? (mastered ? 'Mastered. The next step is unlocked.' : `Passed (${passes}/${required}). Pass again to show it was not a one-off.`) : 'Not yet. 80 is needed to move on. Use the advice below and try again.'}</p>
+      {r.passed && alone && <p className="alone-line">You played the ending alone.</p>}
       <div className="rubric">
         {r.components.map((c) => (
           <div key={c.key} className={`rb ${c.measured ? '' : 'na'}`}>

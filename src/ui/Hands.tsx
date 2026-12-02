@@ -159,14 +159,15 @@ function OneHand({ hand, state, g, showActive }: { hand: Hand; state: HandState;
   );
 }
 
-export function HandsOverlay({ g, states, index, showActive, care = 0 }: { g: PianoGeom; states: HandsAt[]; index: number; showActive: boolean; care?: number }) {
+export function HandsOverlay({ g, states, index, showActive, care = 0, alone = false }: { g: PianoGeom; states: HandsAt[]; index: number; showActive: boolean; care?: number; alone?: boolean }) {
   const used = new Set<Hand>();
   states.forEach((s) => (Object.keys(s) as Hand[]).forEach((h) => used.add(h)));
   const at = states[Math.max(0, Math.min(index, states.length - 1))] ?? {};
   const first = (h: Hand) => states.find((s) => s[h])?.[h];
   return (
     <svg className="hands" width={g.width} height={g.height + PALM_SPACE} aria-hidden
-      style={care > 0 ? { filter: `drop-shadow(0 0 ${(3 + 5 * care).toFixed(1)}px rgba(30, 227, 220, ${(0.25 + 0.45 * care).toFixed(2)}))` } : undefined}>
+      style={{ filter: care > 0 || alone ? `drop-shadow(0 0 ${(3 + 5 * (alone ? 1 : care)).toFixed(1)}px rgba(30, 227, 220, ${(0.25 + 0.45 * (alone ? 1 : care)).toFixed(2)}))` : undefined,
+        opacity: alone ? 0 : 1, transform: alone ? 'translateY(-10px)' : undefined, transition: alone ? 'opacity 1.5s var(--ease), transform 1.5s var(--ease)' : 'opacity .35s, transform .35s' }}>
       <defs>
         <linearGradient id="handfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.82" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
         <mask id="handmask"><rect x="0" y="0" width={g.width} height={g.height + PALM_SPACE} fill="url(#handfade)" /></mask>

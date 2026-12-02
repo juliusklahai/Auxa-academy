@@ -39,6 +39,8 @@ export interface Hands3DProps {
   win?: number;
   /** streak glow, 0..1 */
   care?: number;
+  /** the signature moment: fade into light and let the learner play alone */
+  alone?: boolean;
 }
 
 const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
@@ -47,6 +49,7 @@ const smooth = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t 
 export default function Hands3D(p: Hands3DProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const labels = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HandScene | null>(null);
   const props = useRef(p);
   props.current = p;
@@ -64,7 +67,7 @@ export default function Hands3D(p: Hands3DProps) {
     tv: -1, phase: 0, last: performance.now(), settled: 0, t0: 0, life: 0, idle: 0,
     // feelings: when the current note arrived, when a correction began, the last right note and win seen
     lastIdx: -1, idxAt: 0, fixAt: -1, rightN: p.right?.n ?? 0, winN: p.win ?? 0, winAt: -1,
-    glow: { RH: [0, 0, 0, 0, 0], LH: [0, 0, 0, 0, 0] } as Record<Hand, number[]>,
+    glow: { RH: [0, 0, 0, 0, 0], LH: [0, 0, 0, 0, 0] } as Record<Hand, number[]>, alone: 0,
   });
   const calm = useMemo(reducedMotion, []);
   // when a looping demonstration wraps around, the hands glide back instead of jumping
@@ -135,6 +138,16 @@ export default function Hands3D(p: Hands3DProps) {
       const winLift = winning && !calm ? 9 * Math.sin(Math.PI * Math.min(1, winT / 1.8)) : 0;
       const winGlow = [0, 1, 2, 3, 4].map((i) => !winning ? 0 : Math.max(Math.exp(-(((winT - 0.15 - 0.11 * i) / 0.12) ** 2)), winT > 0.8 ? 0.7 * Math.max(0, 1 - (winT - 0.8) / 1.6) : 0));
       let fixLift = 0;
+      // Alone: the hands rise into light and fade out; a mistake (or the end of the moment) brings them back quickly
+      const aloneGoal = P.alone && !P.correction ? 1 : 0;
+      const wasAlone = st.alone;
+      st.alone = aloneGoal ? Math.min(1, st.alone + dt / (calm ? 0.6 : 1.5)) : Math.max(0, st.alone - dt / 0.35);
+      const aloneK = smooth(st.alone);
+      if (box.current && st.alone !== wasAlone) box.current.style.opacity = String(1 - aloneK);
+      if (st.alone >= 1 && wasAlone >= 1) return; // fully gone: nothing to draw
+      const aloneGlow = aloneGoal ? Math.sin(Math.PI * Math.min(1, st.alone * 1.15)) : 0;
+      const aloneLift = calm ? 0 : 12 * aloneK;
+      if (st.alone > 0 || wasAlone > 0) { sc.setCare(Math.max(P.care ?? 0, aloneGlow)); st.settled = 0; }
       if (t === null) {
         // step mode: glide to "prepared over the current notes"
         const prepared = evT - 0.08;
@@ -170,7 +183,7 @@ export default function Hands3D(p: Hands3DProps) {
         const ph = h === 'RH' ? 0 : 1.7, L = st.life;
         a.x += Math.sin(L * 0.83 + ph) * 0.5 + Math.sin(L * 0.31 + ph * 2) * 0.4;
         a.y += Math.sin(L * 0.57 + ph) * 0.45;
-        const lift = (P.lift ? Math.max(0, P.lift(h, t!)) : 0) + fixLift + winLift;
+        const lift = (P.lift ? Math.max(0, P.lift(h, t!)) : 0) + fixLift + winLift + aloneLift;
         const breathe = !running && !calm ? Math.sin(L * 1.25 + ph * 0.3) * 0.9 : 0;
         a.z = lift + Math.sin(L * 1.1 + ph) * 0.35 + breathe;
         const c = carry.current[h];
@@ -190,7 +203,7 @@ export default function Hands3D(p: Hands3DProps) {
         const pose = posers.current[h].pose(a, follow);
         sc.update(h, pose, a.yaw, lift);
         const fix = [0, 1, 2, 3, 4].map((i) => (P.correction && cur.has(i + 1) ? 0.75 + 0.25 * pulse : 0));
-        sc.setHighlight(h, pose.press.map((x, i) => (fix[i] ? 0 : Math.max(x, st.glow[h][i], winGlow[i]))), fix);
+        sc.setHighlight(h, pose.press.map((x, i) => (fix[i] ? 0 : Math.max(x, st.glow[h][i], winGlow[i], aloneGlow * 0.9))), fix);
         if (lab) a.fingers.forEach((f, i) => {
           const el = lab.children[(h === 'RH' ? 0 : 5) + i] as HTMLElement;
           const vis = P.showFingering ? Math.max(f.press, (P.demo || P.correction) && cur.has(i + 1) ? 1 : 0, f.w > 0.6 ? 0.85 : 0) : 0;
@@ -210,7 +223,7 @@ export default function Hands3D(p: Hands3DProps) {
 
   const h = H + p.below;
   return (
-    <div className="hands3d" style={{ width: p.g.width, height: h }} aria-hidden>
+    <div ref={box} className="hands3d" style={{ width: p.g.width, height: h }} aria-hidden>
       <canvas ref={canvas} style={{ width: p.g.width, height: h, WebkitMaskImage: `linear-gradient(#000 ${H + p.below * 0.55}px, transparent ${h}px)`, maskImage: `linear-gradient(#000 ${H + p.below * 0.55}px, transparent ${h}px)` }} />
       <div ref={labels} className="fing-labels">
         {(['RH', 'LH'] as Hand[]).flatMap((hand) => [1, 2, 3, 4, 5].map((f) => <span key={hand + f} className={`fing ${hand}`}>{f}</span>))}

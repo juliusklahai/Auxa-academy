@@ -4,6 +4,7 @@
 
 import { PageHead } from './PageHead';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { aloneFrom } from '../hands3d/alone';
 import { Select } from './Select';
 import { AssessmentSession, type Feedback } from '../assessment/session';
 import { audio, INSTRUMENTS, type Instrument, type Drum } from '../audio/engine';
@@ -113,6 +114,10 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   // the guide hands' feelings: a correct note makes its fingertips glow, a pass makes them celebrate
   const [right, setRight] = useState({ n: 0, ev: 0 });
   const [win, setWin] = useState(0);
+  // the signature moment: once you have passed a section, the next time you play its last bars alone
+  const [masteryTry, setMasteryTry] = useState(false);
+  const aloneSaid = useRef(false);
+  const [aloneDone, setAloneDone] = useState(false);
   const [held, setHeld] = useState<Map<number, KeyMark>>(new Map());
   const [, force] = useState(0);
   const view = useRef<ScoreViewHandle>(null);
@@ -493,6 +498,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     build.current = b;
     const s = new AssessmentSession(b.exercise, tl.bpmAt(b.startQ), (beat) => tl.msAt(b.startQ + beat));
     session.current = s;
+    setMasteryTry(!sing && passedBefore(b.exercise.id)); aloneSaid.current = false;
     setReport(null); setFeed([]); setCursorIdx(0);
     s.begin();
     const others = allNotes.filter((n) => n.startQ >= b.startQ - 1e-9 && n.startQ < b.endQ && !targets.has(n.track) && audible(n.track));
@@ -553,7 +559,8 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     if (s.state === 'COMPLETED' && s.report) {
       const r = s.report;
       setReport(r);
-      if (r.passed) setWin((w) => w + 1);
+      if (r.passed) { setWin((w) => w + 1); markPassed(b.exercise.id); }
+      setAloneDone(aloneSaid.current);
       finishTake();
       progress.logPractice(Math.round((performance.now() - (clock.current?.t0 ?? performance.now())) / 1000) || 30);
       bumpProgress();
@@ -613,6 +620,9 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     hb.exercise.events.forEach((e, i) => { if (e.beat <= q + 1e-6) k = i; });
     return k;
   })();
+  const aloneAt = b ? aloneFrom(b.exercise.events, b.exercise.timeSig) : -1;
+  const alone = masteryTry && settings.hands && aloneAt >= 0 && run === 'practice' && !!s && s.state === 'LISTENING' && curIdx >= aloneAt;
+  useEffect(() => { if (alone && !aloneSaid.current) { aloneSaid.current = true; pushFeed('progress', 'The last bars are yours. Play them alone.'); } }, [alone]); // eslint-disable-line
   const targetPitches = score ? [...score.notes.filter((n) => targets.has(n.track)).map((n) => n.midi + tr), ...(hb ? hb.exercise.events.flatMap((e) => e.pitches) : [])] : [];
   const lo = targetPitches.length ? Math.max(21, Math.floor((Math.min(...targetPitches) - 3) / 12) * 12) : 48;
   const hi = targetPitches.length ? Math.min(108, Math.ceil((Math.max(...targetPitches) + 3) / 12) * 12) : 84;
@@ -844,7 +854,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
             <p className="muted small" style={{ margin: '4px 0 0' }}>Choose a sound for each part: the other instruments play along with you in Listen and in "Keeps time" practice. The groove plays in time modes only.</p>
           </div>
           {report
-            ? <div className="panel-info"><ReportCard r={report} onRetry={practice} mastered={false} required={1} passes={report.passed ? 1 : 0} />{takeBox}</div>
+            ? <div className="panel-info"><ReportCard r={report} onRetry={practice} mastered={false} required={1} passes={report.passed ? 1 : 0} alone={aloneDone} />{takeBox}</div>
             : <div className="card feed panel-info" aria-live="polite">
                 <div className="card-head"><b>Teacher</b><span className={`state-pill ${(s?.state ?? 'ready').toLowerCase()}`}>{run === 'listen' ? 'PLAYING' : (s?.state ?? 'READY').replace('_', '-')}</span></div>
                 {feed.length === 0 && <p className="muted small">Choose your part, then press <b>Practice</b>. In "Waits for me" the score stops on each note until you play it on your keyboard (MIDI, microphone or touch), then moves on and the other parts answer. "Listen" plays the whole score.</p>}
@@ -870,7 +880,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
               timeOf: (beat) => { const tl = clock.current?.tl ?? tlFor(hb.startQ); return (tl.msAt(hb.startQ + beat) - tl.msAt(hb.startQ)) / 1000; },
               timeKey: `${tempoPct}|${followTempo}|${hb.startQ}|${run}`,
               clock: () => { const c = clock.current; if (!c || !(run === 'listen' || (run === 'practice' && mode === 'timed'))) return null; return (performance.now() - c.t0 - (c.tl.msAt(hb.startQ) - c.tl.msAt(c.q0))) / 1000; },
-              index: handIdx, active: busy, demo: !!s && run === 'practice' && s.state === 'LISTENING' && mode === 'wait', correction: fix && mode === 'wait' && run === 'practice', right, win,
+              index: handIdx, active: busy, demo: !!s && run === 'practice' && s.state === 'LISTENING' && mode === 'wait', correction: fix && mode === 'wait' && run === 'practice', right, win, alone,
             } : undefined} />
         )}
       </div>
@@ -923,3 +933,12 @@ const LEVEL_HINT: Record<SongLevel, string> = {
   Intermediate: 'Eighth and sixteenth notes, other keys, Alberti and arpeggio bass.',
   Advanced: 'Fast runs, wide leaps, flat and sharp keys, full textures.',
 };
+
+// sections you have passed, kept on this device only (just ids, nothing you played)
+const PASSED_KEY = 'auxa.passed.v1';
+function passedBefore(id: string): boolean {
+  try { return (JSON.parse(localStorage.getItem(PASSED_KEY) || '[]') as string[]).includes(id); } catch { return false; }
+}
+function markPassed(id: string) {
+  try { const l = (JSON.parse(localStorage.getItem(PASSED_KEY) || '[]') as string[]).filter((x) => x !== id); l.push(id); localStorage.setItem(PASSED_KEY, JSON.stringify(l.slice(-200))); } catch { /* storage full or blocked */ }
+}

@@ -52,6 +52,8 @@ export interface HandsLayerProps {
   right?: { n: number; ev: number };
   /** counts up on each pass */
   win?: number;
+  /** the signature moment: the hands fade into light and you play alone */
+  alone?: boolean;
 }
 
 export function HandsLayer(p: HandsLayerProps) {
@@ -66,13 +68,13 @@ export function HandsLayer(p: HandsLayerProps) {
   // Win: light rises from the keys (keyed so each pass plays it again)
   const win = p.win ? <div key={p.win} className="hands-win" style={{ width: p.g.width, height: p.g.height }} aria-hidden /> : null;
   if (s.handStyle === '2d' || failed || !hasWebGL()) {
-    return <>{win}<HandsOverlay g={p.g} states={states2d} index={p.index} showActive={p.active} care={care} /></>;
+    return <>{win}<HandsOverlay g={p.g} states={states2d} index={p.index} showActive={p.active} care={care} alone={!!p.alone && !p.correction} /></>;
   }
   return (
     <Suspense fallback={win}>{win}
       <Hands3D g={p.g} below={below} events={p.events} fingering={fingering} timeOf={p.timeOf} timeKey={p.timeKey} clock={p.clock} index={p.index}
         demo={!!p.demo} correction={!!p.correction} style={{ opacity: s.handOpacity, color: s.handColor, stroke: s.handStroke, outline: true, look: s.handLook }}
-        show={s.handsShow} showFingering={s.fingers} onFail={() => setFailed(true)} right={p.right} win={p.win} care={care} />
+        show={s.handsShow} showFingering={s.fingers} onFail={() => setFailed(true)} right={p.right} win={p.win} care={care} alone={p.alone} />
     </Suspense>
   );
 }

@@ -153,6 +153,8 @@ In code: `src/ui/Hands3D.tsx` runs the states (props `demo`, `correction`, `righ
 
 **The signature moment:** when you master a piece, the hands fade into light and you play the last bars alone. That's the screenshot.
 
+How it works: on the attempt that can master a piece (you have tried it before, and one more pass masters it; in My Music, a section you have passed before), the hands rise into light and fade out for the last two bars (`src/hands3d/alone.ts`: never more than the second half, at least two notes). The teacher says "The last bars are yours. Play them alone." A wrong note brings the hands back to show it, then they fade again. A pass says "You played the ending alone." on the result. The first time you play anything, the hands stay.
+
 ## 7. Outside the app
 
 - **Widget first, notification second, app third.** The home-screen widget shows one number (your streak), today's short piece and one button.
