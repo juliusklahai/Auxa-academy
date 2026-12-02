@@ -62,7 +62,7 @@ export function PitchRoll({ targets, hold, octaveFree = true, height = 170, tole
         const lo = center - span / 2;
         const ty = (m: number) => H - ((m - lo) / span) * H;
         // grid: semitone lines, C labelled
-        x.font = '600 10px Manrope, system-ui, sans-serif';
+        x.font = "600 11px 'Inter Variable', Inter, system-ui, sans-serif";
         for (let m = Math.ceil(lo); m <= lo + span; m++) {
           x.strokeStyle = m % 12 === 0 ? 'rgba(31,31,29,.18)' : 'rgba(31,31,29,.06)';
           x.beginPath(); x.moveTo(0, ty(m)); x.lineTo(W, ty(m)); x.stroke();

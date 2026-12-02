@@ -147,7 +147,7 @@ function Licenses() {
         <li><b>fflate</b> (MIT): opening compressed MusicXML.</li>
         <li><b>Sheet Music Transformer</b> by Antonio Ríos-Vila, Jorge Calvo-Zaragoza, David Rizo and Thierry Paquet (MIT): the model that reads scanned sheet music, run on your device with <b>ONNX Runtime Web</b> (MIT).</li>
         <li><b>PDF.js</b> (Apache-2.0): opening PDF sheet music for scanning.</li>
-        <li><b>Manrope</b> font (SIL Open Font License).</li>
+        <li><b>Inter</b>, <b>Geist</b> and <b>Instrument Serif</b> fonts (SIL Open Font License).</li>
       </ul>
       <p><b>Instrument sounds.</b> The recorded instruments are used under these licenses (sounds trimmed and converted for the app):</p>
       <ul>

@@ -1,0 +1,40 @@
+/* Auxa design tokens. The rules behind them are in docs/DESIGN.md: read it before adding UI.
+   Use these variables; do not add new raw sizes, radii or easings. */
+
+/* Fonts are bundled so the Android app and offline use look the same as the website.
+   Geist for headings and big numbers, Inter for everything else. */
+@font-face { font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url(@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url(@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Geist Variable'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url(@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Geist Variable'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url(@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-display: swap; font-weight: 400;
+  src: url(@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2) format('woff2'); }
+
+:root {
+  /* type */
+  --font: 'Inter Variable', Inter, 'Helvetica Neue', Arial, sans-serif;
+  --head: 'Geist Variable', Geist, 'Helvetica Neue', Arial, sans-serif;
+  --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-15: 15px; --fs-16: 16px; --fs-18: 18px;
+  --fs-20: 20px; --fs-22: 22px; --fs-24: 24px; --fs-28: 28px; --fs-34: 34px; --fs-44: 44px; --fs-56: 56px; --fs-64: 64px;
+  /* space (gaps and padding) */
+  --s-2: 2px; --s-4: 4px; --s-6: 6px; --s-8: 8px; --s-10: 10px; --s-12: 12px; --s-14: 14px; --s-16: 16px;
+  --s-20: 20px; --s-24: 24px; --s-32: 32px; --s-40: 40px; --s-48: 48px;
+  /* corners */
+  --r-2: 2px; --r-6: 6px; --r-10: 10px; --r-14: 14px; --r-20: 20px; --r-28: 28px; --r-pill: 999px;
+  /* the one accent: teal light. --lime is its older name and stays as an alias */
+  --accent: #1ee3dc; --accent-2: #0cc4cf; --on-accent: #062a29;
+  --glow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 24px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+  --warm: #e8a33d; /* lamplight: streaks and celebrations, never for errors */
+  /* motion: things settle like real objects; nothing bounces */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --t-fast: 120ms; --t-base: 200ms; --t-slow: 400ms; --t-scene: 700ms;
+}
+@media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t-base: 0ms; --t-slow: 0ms; --t-scene: 0ms; } }
