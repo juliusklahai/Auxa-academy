@@ -1,5 +1,6 @@
 // Classes: teachers make a class, share its code, assign lessons and follow each learner. Learners join with
 // a code and see what their teacher assigned. Lives in the People tab.
+import { humanError } from './copy';
 import { useMemo, useState } from 'react';
 import { ACCOUNTS_ENABLED } from '../account/config';
 import { assign, assignments, createClass, deleteClass, joinClass, leaveClass, myClasses, removeStudent, roster, unassign, useAsync, type ClassRow } from '../account/classes';
@@ -29,7 +30,7 @@ export function ClassesView({ openLesson }: { openLesson: (l: Lesson, ex?: numbe
   );
   if (open) return <ClassPage c={open} teacher={open.owner === a.user?.id || (!ACCOUNTS_ENABLED && open.id === 'c1')} openLesson={openLesson} onBack={() => { setOpen(null); mine.reload(); }} />;
 
-  const run = async (k: string, f: () => Promise<void>) => { setBusy(k); setMsg(''); try { await f(); } catch (e) { setMsg((e as Error).message); } setBusy(''); };
+  const run = async (k: string, f: () => Promise<void>) => { setBusy(k); setMsg(''); try { await f(); } catch (e) { setMsg(humanError(e, 'That')); } setBusy(''); };
   const { teaching = [], joined = [] } = mine.value ?? {};
   return (
     <div className="classes">
@@ -72,7 +73,7 @@ function ClassPage({ c, teacher, openLesson, onBack }: { c: ClassRow; teacher: b
   const [err, setErr] = useState('');
   const [copied, setCopied] = useState(false);
   const levels = useMemo(() => [...new Set(LESSONS.map((l) => l.level))].sort((x, y) => x - y), []);
-  const run = async (k: string, f: () => Promise<void>) => { setBusy(k); setErr(''); try { await f(); } catch (e) { setErr((e as Error).message); } setBusy(''); };
+  const run = async (k: string, f: () => Promise<void>) => { setBusy(k); setErr(''); try { await f(); } catch (e) { setErr(humanError(e, 'That')); } setBusy(''); };
   const share = async () => {
     const text = `Join my Auxa class "${c.name}" with the code ${c.code}.`;
     try { if (navigator.share) await navigator.share({ title: c.name, text }); else { await navigator.clipboard.writeText(c.code); setCopied(true); setTimeout(() => setCopied(false), 1500); } } catch { /* closed */ }
@@ -87,7 +88,7 @@ function ClassPage({ c, teacher, openLesson, onBack }: { c: ClassRow; teacher: b
       {err && <p className="err">{err}</p>}
 
       <h4 className="cl-h">Assignments</h4>
-      {as.value && list.length === 0 && <p className="muted">{teacher ? 'Nothing assigned yet. Pick a lesson below.' : 'Nothing assigned yet.'}</p>}
+      {as.value && list.length === 0 && <p className="muted">{teacher ? 'Nothing assigned yet. Pick a lesson below for your class.' : 'Nothing assigned yet. Your teacher will add lessons here.'}</p>}
       <div className="cl-assign">
         {list.map((x) => {
           const l = lessonById(x.lesson_id);
@@ -131,7 +132,7 @@ function ClassPage({ c, teacher, openLesson, onBack }: { c: ClassRow; teacher: b
         <>
           <h4 className="cl-h">Learners {rs.value ? `(${rs.value.length})` : ''}</h4>
           {rs.error && <p className="err">{rs.error}</p>}
-          {rs.value && rs.value.length === 0 && <p className="muted">No one yet. Share the code {c.code}.</p>}
+          {rs.value && rs.value.length === 0 && <p className="muted">No students yet. Share the code {c.code} so they can join.</p>}
           {rs.value && rs.value.length > 0 && (
             <div className="cl-table" role="table" aria-label="Learners">
               <div className="cl-tr head" role="row"><span>Name</span><span>Level</span><span>Lessons</span><span>This week</span><span>Last practice</span>{list.length > 0 && <span>Assigned</span>}<span /></div>

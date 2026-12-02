@@ -270,7 +270,7 @@ export function PeopleView({ openLesson }: { openLesson?: (l: Lesson, ex?: numbe
           {([['all', 'Everyone'], ['saved', 'Saved'], ['piano', 'Piano'], ['voice', 'Voice'], ['jazz', 'Jazz']] as [Filter, string][]).map(([k, l]) => <button key={k} className={`chip ${filter === k ? 'on' : ''}`} onClick={() => setFilter(k)}>{l}</button>)}
         </div>
       </div>
-      {error && <p className="err">Could not load people. <button className="link" onClick={() => void reload()}>Try again</button></p>}
+      {error && <p className="err">People didn't load. Check your connection. <button className="link" onClick={() => void reload()}>Try again</button></p>}
       {!people && !error && <p className="muted">Loading…</p>}
       {people && list.length === 0 && <section className="card pp-empty"><Icon name="people" size={26} /><b>{filter === 'saved' ? 'Nobody saved yet' : q ? 'No one matches that' : 'You are one of the first'}</b><p className="muted">{filter === 'saved' ? 'Tap the bookmark on a card to keep it here.' : 'Cards appear here as other learners make theirs.'}</p></section>}
       <div className="pp-grid">

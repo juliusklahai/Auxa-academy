@@ -116,7 +116,7 @@ export const ScoreView = forwardRef<ScoreViewHandle, Props>(function ScoreView({
         onReady?.();
       } catch (e) {
         setLoading(false);
-        onError?.(`Could not draw this score: ${(e as Error).message}`);
+        onError?.("This score didn't draw. It may use notation Auxa can't show yet. Try another part or another file.");
       }
     })();
     return () => { dead = true; };

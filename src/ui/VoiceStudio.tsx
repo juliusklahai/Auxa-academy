@@ -95,7 +95,7 @@ export function VoiceStudio({ openLesson, singChoir, openScore }: { openLesson: 
     setTimeout(() => {
       const v = recBuf.current.sort((a, b) => a - b);
       setRec(null);
-      if (v.length < 5) { setErr('I could not hear a steady note. Try again, a little louder.'); return; }
+      if (v.length < 5) { setErr("I couldn't hear a steady note. Hold one note for two seconds, a little louder."); return; }
       const pick = which === 'low' ? v[Math.floor(v.length * 0.2)] : v[Math.floor(v.length * 0.8)];
       if (which === 'low') setSettings({ voiceLow: Math.min(pick, st.voiceHigh - 5) });
       else setSettings({ voiceHigh: Math.max(pick, st.voiceLow + 5) });

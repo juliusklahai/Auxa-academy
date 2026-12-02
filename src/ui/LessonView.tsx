@@ -397,8 +397,8 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
     if ((fb.kind === 'correct' || fb.kind === 'partial') && fb.eventIndex !== undefined) setRight((x) => ({ n: x.n + 1, ev: fb.eventIndex! }));
     if (fb.kind === 'correct') {
       streak.current++;
-      const words = ['Nice!', 'Good!', 'Great!', 'Yes!', 'Perfect!'];
-      setNice({ id: Date.now(), text: streak.current >= 5 ? `${streak.current} in a row!` : words[streak.current % words.length] });
+      const words = ['Nice', 'Good', 'Steady', 'Yes', 'Lovely'];
+      setNice({ id: Date.now(), text: streak.current >= 5 ? `${streak.current} in a row` : words[streak.current % words.length] });
     } else if (fb.kind === 'wrong' || fb.kind === 'restart') {
       streak.current = 0;
       if (fb.kind === 'wrong') { setFix(true); if (fixTimer.current) clearTimeout(fixTimer.current); fixTimer.current = window.setTimeout(() => setFix(false), 2600); }
@@ -680,7 +680,7 @@ export function ReportCard({ r, onRetry, onNext, mastered, required, passes, alo
     <div className={`card report ${r.passed ? 'pass' : 'fail'}`}>
       <div className="card-head"><b>Result</b><span className={`state-pill ${r.passed ? 'completed' : 'restart'}`}>{r.grade}</span></div>
       <div className="score"><b>{Math.round(r.score)}</b><span>/100</span></div>
-      <p className="verdict">{r.passed ? (mastered ? 'Mastered. The next step is unlocked.' : `Passed (${passes}/${required}). Pass again to show it was not a one-off.`) : 'Not yet. 80 is needed to move on. Use the advice below and try again.'}</p>
+      <p className="verdict">{r.passed ? (mastered ? "It's yours. The next step is open." : `Passed, ${passes} of ${required}. Once more makes it stick.`) : 'Not yet. You need 80 to move on. The tips below show what to work on.'}</p>
       {r.passed && alone && <p className="alone-line">You played the ending alone.</p>}
       <div className="rubric">
         {r.components.map((c) => (
@@ -690,7 +690,7 @@ export function ReportCard({ r, onRetry, onNext, mastered, required, passes, alo
             <b>{c.measured ? Math.round(c.score * 100) : 'n/a'}</b>
           </div>
         ))}
-        <small className="muted">n/a = not measurable with this input; its weight is shared by the others.</small>
+        <small className="muted">n/a means your input can't measure it, so the others count for more.</small>
       </div>
       <div className="counts"><span>✓ {r.correct}</span><span>~ {r.partial}</span><span>✗ {r.wrong}</span><span>missed {r.missed}</span><span>extra {r.extra}</span>{r.uncertainIgnored > 0 && <span>unclear {r.uncertainIgnored}</span>}</div>
       {r.advice.length > 0 && <ul className="advice">{r.advice.map((a, i) => <li key={i}>{a}</li>)}</ul>}

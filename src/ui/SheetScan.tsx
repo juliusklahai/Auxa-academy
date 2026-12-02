@@ -63,7 +63,7 @@ export function SheetScan({ onClose, onDone }: { onClose: () => void; onDone: (x
       const got = await loadPages(list);
       setPages((p) => [...p, ...got]);
       if (!title) setTitle(list[0].name.split('.')[0].replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim());
-    } catch (e) { setErr('Could not open that file: ' + (e as Error).message); }
+    } catch (e) { setErr("That file didn't open. Try a PDF, or a JPG or PNG photo of the page."); }
     setBusy('');
   };
 
@@ -95,14 +95,14 @@ export function SheetScan({ onClose, onDone }: { onClose: () => void; onDone: (x
           onSystem: (i, k) => { kerns[base + i] = k; setStatus((st) => ({ ...st, system: base + i + 1, tokens: 0 })); },
         });
       }
-      if (!kerns.length) { setErr('No lines of music were found. Try a flatter, brighter photo with the whole page in view.'); setStep('pick'); return; }
+      if (!kerns.length) { setErr("I couldn't find any lines of music. Try a flatter, brighter photo with the whole page in view."); setStep('pick'); return; }
       const s = parseKern(joinSystems(kerns), { title: title.trim() || 'Scanned score', composer: composer.trim(), rights: rightsText() });
       setFixed(dropRepeats(s, barsIn));
       setScore(s);
       setStep('review');
     } catch (e) {
       const m = (e as Error).message;
-      if (m !== 'cancelled') setErr(m.includes('download') || m.includes('fetch') ? 'Could not download the reader. Check your connection and try again.' : 'Reading stopped: ' + m);
+      if (m !== 'cancelled') setErr(m.includes('download') || m.includes('fetch') ? "The music reader didn't download. Check your connection and try again." : "Reading stopped partway. Try again, or try a clearer photo.");
       setStep('rights');
     }
   };

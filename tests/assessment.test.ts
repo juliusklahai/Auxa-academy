@@ -21,13 +21,13 @@ describe('Test 1: single-note detection', () => {
     s.begin();
     const fb = s.input(note(62, 0));
     expect(fb.kind).toBe('wrong');
-    expect(fb.message).toMatch(/target is C4/);
+    expect(fb.message).toMatch(/That was D4. Try C4, 2 keys to the left/);
     expect(s.results()[0].status).toBe('pending');
   });
   it('explains octave errors', () => {
     const s = new AssessmentSession(base({ events: seq('C4') }));
     s.begin();
-    expect(s.input(note(72, 0)).message).toMatch(/wrong octave/);
+    expect(s.input(note(72, 0)).message).toMatch(/different octave/);
   });
 });
 
@@ -58,7 +58,7 @@ describe('Test 2: rhythm', () => {
     s.begin(); s.listen();
     s.input(note(60, 0));
     const fb = s.tick(1600);
-    expect(fb?.message).toMatch(/Missed/);
+    expect(fb?.message).toMatch(/You skipped C4 in bar 1/);
   });
 });
 
@@ -67,7 +67,7 @@ describe('Test 3: three consecutive mistakes', () => {
     const s = new AssessmentSession(base({ events: seq('C4 D4') }));
     s.begin();
     expect(s.input(note(62, 0)).kind).toBe('wrong');
-    expect(s.input(note(64, 500)).message).toMatch(/Second miss/);
+    expect(s.input(note(64, 500)).message).toMatch(/Tip:/);
     expect(s.input(note(65, 1000)).kind).toBe('restart');
     expect(s.state).toBe('RESTART');
     s.restart();
@@ -197,7 +197,7 @@ describe('Chord mistake explanations', () => {
   it('names the nearest chord note instead of the bottom note', () => {
     const s = new AssessmentSession(base({ events: seq('C4+F4+A4:4') }));
     s.begin();
-    expect(s.input(note(71, 0)).message).toMatch(/B4 is not in this chord .*nearest chord note is A4, 2 keys to the left/);
+    expect(s.input(note(71, 0)).message).toMatch(/B4 isn't in this chord .*Try A4, 2 keys to the left/);
   });
 });
 

@@ -135,6 +135,8 @@ We sound like a patient teacher: warm, direct, specific, never cute or cold.
 - Use American spelling, no em dashes and no exclamation marks in errors.
 - One idea per sentence. Buttons are verbs: "Save", "Try again", "Hear your take".
 - Never blame the user. Never fake urgency.
+- Errors go through `humanError(e, 'Saving the certificate')` in `src/ui/copy.ts`, so a raw technical message never reaches the screen.
+- Exception: spoken lesson lines in `src/curriculum/narration.ts` keep their wording, because the coach's recordings are matched to the exact text.
 
 ## 6. The character: guide hands
 

@@ -21,7 +21,7 @@ export function Glossary({ openLesson }: { openLesson: (l: Lesson) => void }) {
         <label className="pp-search"><Icon name="eye" size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a word or sign" aria-label="Search the glossary" /></label>
         <div className="chip-row">{['All', ...GLOSSARY_GROUPS].map((g) => <button key={g} className={`chip ${group === g ? 'on' : ''}`} onClick={() => setGroup(g)}>{g}</button>)}</div>
       </div>
-      {list.length === 0 && <p className="muted">No word matches that.</p>}
+      {list.length === 0 && <p className="muted">No word matches that. Try a shorter search, like "chord" or "rest".</p>}
       <div className="gloss-grid">
         {list.map((t) => {
           const l = t.lesson ? lessonById(t.lesson) : undefined;

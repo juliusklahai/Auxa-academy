@@ -32,7 +32,7 @@ export function NewsBell() {
       {open && (
         <div className="news-pop" role="dialog" aria-label="News from Auxa">
           <div className="news-head"><b>News from Auxa</b><button className="news-close" onClick={() => setOpen(false)} aria-label="Close"><Icon name="close" size={14} /></button></div>
-          {items.length === 0 ? <p className="muted small">No news yet.</p> : (
+          {items.length === 0 ? <p className="muted small">No news yet. New songs and features will show up here.</p> : (
             <ul>{items.map((n) => <li key={n.id} className={n.id > seen ? 'new' : ''}><small className="muted">{fmt(n.created_at)}</small><b>{n.title}</b>{n.body && <p>{n.body}</p>}</li>)}</ul>
           )}
         </div>

@@ -1,5 +1,6 @@
 // A printable, shareable, verifiable certificate for finishing a level. Drawn as SVG; saved as PNG or PDF.
 // Signed-in learners get a code from the database; the link and QR open the public verify page.
+import { humanError } from './copy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LEVEL_NAMES } from '../curriculum/levels';
 import { certificateSvg, certCitation, W, H } from '../progress/certSvg';
@@ -102,7 +103,7 @@ export function CertificateSheet({ level, date, onClose, fresh }: { level: numbe
     try { await f(); }
     catch (e) {
       if (e instanceof NeedsUpdate) setUpdate(true);
-      if ((e as Error).name !== 'AbortError') setNote((e as Error).message);
+      if ((e as Error).name !== 'AbortError') setNote(e instanceof NeedsUpdate ? (e as Error).message : humanError(e, 'Saving the certificate'));
     } finally { setBusy(''); }
   };
   // keep the result in view: the sheet can be taller than the phone screen
@@ -121,7 +122,7 @@ export function CertificateSheet({ level, date, onClose, fresh }: { level: numbe
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet cert-sheet" role="dialog" aria-label={`Level ${level} certificate`} onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-head"><div><small className="muted">{fresh ? 'Well done!' : 'Certificate'}</small><b>{cert ? (fresh ? `You finished Level ${level}` : `Level ${level}`) : `Level ${level}: not sealed yet`}</b></div><button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={16} /></button></div>
+        <div className="sheet-head"><div><small className="muted">{fresh ? 'Well done' : 'Certificate'}</small><b>{cert ? (fresh ? `Level ${level} is yours` : `Level ${level}`) : `Level ${level}: not sealed yet`}</b></div><button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={16} /></button></div>
         {/* the certificate itself (name, signature, seal) appears only once it is sealed and verified */}
         {cert ? <div className="cert-view" dangerouslySetInnerHTML={{ __html: svg }} />
           : <div className="cert-pending"><span className="cert-seal"><i>{level}</i></span><div><b>Level {level} · {LEVEL_NAMES[level]}</b><small className="muted">{state === 'issuing' ? 'Checking your verified passes…' : 'Your certificate appears here once Auxa has verified every exercise of this level and sealed it.'}</small></div></div>}

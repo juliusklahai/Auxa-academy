@@ -2,6 +2,7 @@
 // Choose the part(s) you play or sing; the cursor waits for you (or follows the beat in timed mode),
 // listens through MIDI / microphone / touch, colors every note, and the other parts accompany you.
 
+import { humanError } from './copy';
 import { PageHead } from './PageHead';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { aloneFrom } from '../hands3d/alone';
@@ -393,7 +394,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
       // exactly what Listen would play: the chosen bars, the parts you can hear, their sounds and levels
       const notes = allNotes.filter((n) => n.startQ < q1 && n.startQ + n.durQ > q0 + 0.05 && audible(n.track))
         .map((n) => (n.startQ < q0 - 1e-9 ? { ...n, startQ: q0, durQ: n.startQ + n.durQ - q0 } : n));
-      if (!notes.length && groove === 'none') { setErr('Nothing to record: every part is muted.'); return; }
+      if (!notes.length && groove === 'none') { setErr('Every part is muted, so there is nothing to record. Turn one on first.'); return; }
       await audio.prepareSounds([...new Set(notes.map((n) => mix[n.track]?.inst ?? 'piano'))]);
       const lead = 0.25;
       setExporting('Recording the parts…');
@@ -413,7 +414,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
       setExported(await saveBlob(blob, name));
     } catch (e) {
       if ((e as Error).name === 'AbortError') return;
-      setErr(e instanceof NeedsUpdate ? e.message : 'Could not make the MP3: ' + (e as Error).message);
+      setErr(e instanceof NeedsUpdate ? e.message : humanError(e, 'Making the MP3'));
     } finally { setExporting(''); }
   };
 
@@ -495,7 +496,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     }
     const b = buildPractice(score, { tracks: [...targets], fromMeasure: from, toMeasure: to, mode, voice: sing, octaveFree: sing, transpose: tr }, bpm);
     const tl = tlFor(b.startQ);
-    if (!b.exercise.events.length) { setErr('Your selected part has no notes in these measures.'); return; }
+    if (!b.exercise.events.length) { setErr('Your part has no notes in these bars. Pick other bars or another part.'); return; }
     build.current = b;
     const s = new AssessmentSession(b.exercise, tl.bpmAt(b.startQ), (beat) => tl.msAt(b.startQ + beat));
     session.current = s;
@@ -910,6 +911,7 @@ export function SongShelf({ onOpen }: { onOpen: (id: string) => void }) {
           </Select>
         </div>
       </div>
+      {list.length === 0 && <p className="muted">No pieces match both filters. Try All levels.</p>}
       {SONG_LEVELS.filter((l) => list.some((x) => x.level === l)).map((l) => (
         <div key={l} className="shelf-level">
           <div className="shelf-head"><span className={`lvl ${l.toLowerCase()}`}>{l}</span><small className="muted">{LEVEL_HINT[l]}</small></div>

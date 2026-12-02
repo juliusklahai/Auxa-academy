@@ -115,7 +115,7 @@ export class AssessmentSession {
     if (this.state !== 'LISTENING') return { kind: 'ignored', message: '' };
     if (n.confidence < CONFIDENCE_THRESHOLD) {
       this.uncertain++;
-      return { kind: 'uncertain', message: 'I could not hear that clearly, so it was not scored. Try again a little louder, or use MIDI.' };
+      return { kind: 'uncertain', message: "I couldn't hear that clearly, so it doesn't count. Play it a little louder, or connect a MIDI keyboard." };
     }
     if (this.exercise.octaveFree) n = { ...n, midi: this.foldOctave(n) };
     if (this.exercise.pitchSlack) n = this.slack(n);
@@ -146,14 +146,14 @@ export class AssessmentSession {
     const evIdx = this.exercise.mode === 'wait' ? this.cursor : this.events.filter((e) => Math.abs(n.time - e.expectedMs) <= this.window).sort((a, b) => Math.abs(n.time - a.expectedMs) - Math.abs(n.time - b.expectedMs))[0]?.index ?? this.cursor;
     const ev = this.events[evIdx];
     const c = Math.round(n.cents ?? 0);
-    const msg = `${midiToName(n.midi)} is the right note but ${Math.abs(c)} cents ${c > 0 ? 'sharp: release a little, lighter breath' : 'flat: lift the pitch, more breath support'}. Pro level needs ±${this.exercise.strictCents} cents.`;
+    const msg = `${midiToName(n.midi)} is the right note, ${Math.abs(c)} cents ${c > 0 ? 'sharp. Ease off with a lighter breath' : 'flat. Lift it with more breath support'}. Pro level needs ±${this.exercise.strictCents} cents.`;
     if (!ev) return { kind: 'wrong', message: msg };
     ev.wrongAttempts++;
     this.consecutive++;
     if (this.consecutive >= this.exercise.maxConsecutiveMistakes) {
       this.hadThreeConsecutive = true;
       this.state = 'RESTART';
-      return { kind: 'restart', message: `${msg} ${this.exercise.maxConsecutiveMistakes} in a row, so this attempt restarts.`, eventIndex: ev.index };
+      return { kind: 'restart', message: `${msg} That's ${this.exercise.maxConsecutiveMistakes} in a row, so let's start this try again.`, eventIndex: ev.index };
     }
     return { kind: 'wrong', message: msg, eventIndex: ev.index };
   }
@@ -186,7 +186,7 @@ export class AssessmentSession {
         ev.status = ev.wrongAttempts === 0 && !off ? 'correct' : 'partial';
         if (off) { ev.playedPitches = [...ev.played]; ev.attempts = ev.wrongAttempts + 1; ev.completedAt = n.time; this.lastCompletionAt = n.time; this.consecutive = 0; this.cursor++; this.skipRests();
           if (this.cursor >= this.events.length) this.finish();
-          return { kind: 'partial', message: `Right note (${target.map(midiToName).join(' + ')}) but ${off}. Listen again and center the pitch.`, eventIndex: ev.index }; }
+          return { kind: 'partial', message: `Right note (${target.map(midiToName).join(' + ')}), but ${off}. Listen once more and center the pitch.`, eventIndex: ev.index }; }
         ev.playedPitches = [...ev.played];
         ev.attempts = ev.wrongAttempts + 1;
         ev.completedAt = n.time;
@@ -194,8 +194,8 @@ export class AssessmentSession {
         this.consecutive = 0;
         this.cursor++;
         this.skipRests();
-        if (this.cursor >= this.events.length) { this.finish(); return { kind: 'correct', message: 'Exercise complete.', eventIndex: ev.index }; }
-        return { kind: ev.status === 'correct' ? 'correct' : 'partial', message: ev.status === 'correct' ? `Correct: ${target.map(midiToName).join(' + ')}` : `Correct now: ${target.map(midiToName).join(' + ')}. It took ${ev.attempts} tries.`, eventIndex: ev.index };
+        if (this.cursor >= this.events.length) { this.finish(); return { kind: 'correct', message: "That's the last note.", eventIndex: ev.index }; }
+        return { kind: ev.status === 'correct' ? 'correct' : 'partial', message: ev.status === 'correct' ? `Right: ${target.map(midiToName).join(' + ')}.` : `Got it: ${target.map(midiToName).join(' + ')}, after ${ev.attempts} tries.`, eventIndex: ev.index };
       }
       return { kind: 'progress', message: `${midiToName(n.midi)} is part of the chord. Keep going.`, eventIndex: ev.index };
     }
@@ -207,7 +207,7 @@ export class AssessmentSession {
     const open = this.events.filter((e) => this.exercise.events[e.index].pitches.length && (e.status === 'pending' || e.status === 'wrong') && e.completedAt === undefined && Math.abs(n.time - e.expectedMs) <= w);
     if (!open.length) {
       this.extras++;
-      return { kind: 'extra', message: `Extra note ${midiToName(n.midi)} where no note was written.` };
+      return { kind: 'extra', message: `You played ${midiToName(n.midi)}, but nothing is written there. Let that beat rest.` };
     }
     const matching = open.filter((e) => this.exercise.events[e.index].pitches.includes(n.midi) && !e.played.has(n.midi));
     if (matching.length) {
@@ -227,7 +227,7 @@ export class AssessmentSession {
         this.checkDone();
         if (ev.status === 'correct') return { kind: 'correct', message: `${target.map(midiToName).join(' + ')} on time.`, eventIndex: ev.index };
         const d = ev.onsetDeviationMs ?? 0;
-        return { kind: 'partial', message: ev.wrongPitches.length ? 'Right notes, but there were extra wrong notes in the chord.' : `Right note, but ${Math.abs(d)} ms ${d < 0 ? 'early' : 'late'}.`, eventIndex: ev.index };
+        return { kind: 'partial', message: ev.wrongPitches.length ? "Right notes, plus one that doesn't belong. Lift that finger next time." : `Right note, a little ${d < 0 ? 'early' : 'late'} (${Math.abs(d)} ms). ${d < 0 ? 'Wait for the beat.' : 'Play right on the beat.'}`, eventIndex: ev.index };
       }
       return { kind: 'progress', message: '', eventIndex: ev.index };
     }
@@ -241,7 +241,7 @@ export class AssessmentSession {
     const sameChordAttempt = target.length > 1 && n.time - this.lastMistakeAttemptAt <= CHORD_WINDOW_MS;
     this.lastMistakeAttemptAt = n.time;
     if (this.exercise.mode === 'timed' && ev.status === 'pending') ev.status = 'wrong';
-    if (sameChordAttempt) return { kind: 'wrong', message: `${midiToName(n.midi)} is not in the chord.`, eventIndex: ev.index };
+    if (sameChordAttempt) return { kind: 'wrong', message: `${midiToName(n.midi)} isn't in this chord.`, eventIndex: ev.index };
     ev.wrongAttempts++;
     const key = `${midiToName(target[0]).replace(/-?\d+$/, '')}>${midiToName(n.midi).replace(/-?\d+$/, '')}`;
     this.confusions.set(key, (this.confusions.get(key) ?? 0) + 1);
@@ -267,9 +267,9 @@ export class AssessmentSession {
       this.cursor++;
       this.skipRests();
       if (this.cursor >= this.events.length) this.finish();
-      return { kind: 'partial', message: `Good effort! Let's keep going. (That one was ${target.map(midiToName).join(' + ')}; it comes back later.)`, eventIndex: ev.index };
+      return { kind: 'partial', message: `Let's move on. That one was ${target.map(midiToName).join(' + ')}, and it comes back later.`, eventIndex: ev.index };
     }
-    const words = ['Close!', 'Nearly there!', 'Keep going!'];
+    const words = ['Close.', 'Nearly.', 'Almost.'];
     return { kind: 'wrong', message: `${words[ev.wrongAttempts % words.length]} Try ${far}${this.exercise.voice ? ': listen, hum it, then sing' : ''}.`, eventIndex: ev.index };
   }
 
@@ -278,18 +278,18 @@ export class AssessmentSession {
     if (this.consecutive >= max) {
       this.hadThreeConsecutive = true;
       this.state = 'RESTART';
-      return { kind: 'restart', message: `${max} mistakes in a row, so this attempt restarts. Listen to the demo once more, then go slowly. Your lesson progress is safe.`, eventIndex: ev.index };
+      return { kind: 'restart', message: `That's ${max} in a row, so let's start this try again. Watch the demo once, then go slowly. Your progress is safe.`, eventIndex: ev.index };
     }
     const t = target.reduce((a, b) => (Math.abs(b - played) < Math.abs(a - played) ? b : a));
     const diff = played - t;
     const tName = target.map(midiToName).join(' + ');
     let explain: string;
-    if (target.length > 1) explain = `${midiToName(played)} is not in this chord (${tName}). The nearest chord note is ${midiToName(t)}, ${Math.abs(diff)} key${Math.abs(diff) > 1 ? 's' : ''} ${diff > 0 ? 'to the left (lower)' : 'to the right (higher)'}.`;
-    else if (diff % 12 === 0) explain = `You found the right letter name but in the wrong octave. ${tName} is ${diff > 0 ? 'lower' : 'higher'}, ${Math.abs(diff / 12)} octave${Math.abs(diff) > 12 ? 's' : ''} ${diff > 0 ? 'down' : 'up'}.`;
-    else explain = `You played ${midiToName(played)}; the target is ${tName}, ${Math.abs(diff)} key${Math.abs(diff) > 1 ? 's' : ''} ${diff > 0 ? 'to the left (lower)' : 'to the right (higher)'}.`;
+    if (target.length > 1) explain = `${midiToName(played)} isn't in this chord (${tName}). Try ${midiToName(t)}, ${Math.abs(diff)} key${Math.abs(diff) > 1 ? 's' : ''} to the ${diff > 0 ? 'left' : 'right'}.`;
+    else if (diff % 12 === 0) explain = `Right letter, different octave. Find ${tName}, ${Math.abs(diff / 12)} octave${Math.abs(diff) > 12 ? 's' : ''} ${diff > 0 ? 'down' : 'up'}.`;
+    else explain = `That was ${midiToName(played)}. Try ${tName}, ${Math.abs(diff)} key${Math.abs(diff) > 1 ? 's' : ''} to the ${diff > 0 ? 'left' : 'right'}.`;
     if (this.consecutive === 1) return { kind: 'wrong', message: explain, eventIndex: ev.index };
     const hint = this.hintFor(t);
-    return { kind: 'wrong', message: `Second miss in a row. ${explain} Hint: ${hint}`, eventIndex: ev.index };
+    return { kind: 'wrong', message: `${explain} Tip: ${hint}`, eventIndex: ev.index };
   }
 
   private hintFor(midi: number): string {
@@ -320,11 +320,11 @@ export class AssessmentSession {
       ev.status = ev.played.size ? 'partial' : 'missed';
       if (ev.status === 'missed') {
         this.consecutive++;
-        fb = { kind: 'wrong', message: `Missed ${this.exercise.events[ev.index].pitches.map(midiToName).join(' + ')} (measure ${this.measureOf(ev.index)}).`, eventIndex: ev.index };
+        fb = { kind: 'wrong', message: `You skipped ${this.exercise.events[ev.index].pitches.map(midiToName).join(' + ')} in bar ${this.measureOf(ev.index)}.`, eventIndex: ev.index };
         if (this.consecutive >= this.exercise.maxConsecutiveMistakes) {
           this.hadThreeConsecutive = true;
           this.state = 'RESTART';
-          return { kind: 'restart', message: `${this.exercise.maxConsecutiveMistakes} mistakes in a row, so this attempt restarts. Try a slower tempo.`, eventIndex: ev.index };
+          return { kind: 'restart', message: `That's ${this.exercise.maxConsecutiveMistakes} in a row, so let's start this try again. A slower tempo will help.`, eventIndex: ev.index };
         }
       }
     }
@@ -413,11 +413,11 @@ export class AssessmentSession {
       else if (mean < -this.goodMs) advice.push(`You tend to rush ahead of the beat (about ${Math.round(-mean)} ms early). Let the click land first, then play with it.`);
     }
     const measures = [...new Set(problemEvents.map((i) => this.measureOf(i)))];
-    if (measures.length) advice.push(`Focus on measure${measures.length > 1 ? 's' : ''} ${measures.join(', ')}. Loop ${measures.length > 1 ? 'them' : 'it'} at a slower tempo until clean.`);
+    if (measures.length) advice.push(`Bar${measures.length > 1 ? 's' : ''} ${measures.join(', ')} need${measures.length > 1 ? '' : 's'} work. Loop ${measures.length > 1 ? 'them' : 'it'} slowly until ${measures.length > 1 ? "they're" : "it's"} clean.`);
     const worst = [...this.confusions.entries()].sort((a, b) => b[1] - a[1])[0];
-    if (worst && worst[1] >= 2) { const [exp, got] = worst[0].split('>'); advice.push(`You played ${got} where ${exp} was written ${worst[1]} times. Revisit where ${exp} sits on the keyboard and the staff.`); }
-    if (this.uncertain > 2) advice.push(`${this.uncertain} sounds were too unclear to score and were ignored. Move closer to the microphone or connect a MIDI keyboard.`);
-    if (!advice.length && score >= 95) advice.push('Clean, accurate performance. Ready for the next step.');
+    if (worst && worst[1] >= 2) { const [exp, got] = worst[0].split('>'); advice.push(`You played ${got} for ${exp} ${worst[1]} times. Find ${exp} on the keyboard and on the staff once more.`); }
+    if (this.uncertain > 2) advice.push(`I couldn't hear ${this.uncertain} notes clearly, so they didn't count. Move closer to the microphone, or connect a MIDI keyboard.`);
+    if (!advice.length && score >= 95) advice.push("Clean and steady. You're ready for the next step.");
 
     const passed = score >= ex.passScore && !this.hadThreeConsecutive;
     this.report = {

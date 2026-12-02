@@ -71,7 +71,7 @@ export function RhythmTap({ events, bpm, timeSig, onClose }: { events: ScoreEven
       <p className="muted">Say the rhythm words as you tap. One bar of clicks counts you in. Tap the pad, press Space, or play any key.</p>
       <div className="rtap-dots" aria-hidden>{marks.map((m, i) => <i key={i} className={m} />)}</div>
       <button className={`rtap-pad ${flash ? 'hit' : ''} ${phase}`} onPointerDown={(e) => { e.preventDefault(); tap(); }}>
-        {phase === 'ready' ? 'Tap here' : phase === 'count' ? 'Get ready…' : phase === 'tap' ? 'Tap!' : `${score}%`}
+        {phase === 'ready' ? 'Tap here' : phase === 'count' ? 'Get ready…' : phase === 'tap' ? 'Tap now' : `${score}%`}
       </button>
       {phase === 'done' && <p className="rtap-sum">{score >= 80 ? 'Your rhythm is ready. Now play it.' : 'Listen to the demo once more, say the words, and tap again.'}{extra > 0 && ` (${extra} extra tap${extra > 1 ? 's' : ''})`}</p>}
       <div className="rtap-actions">

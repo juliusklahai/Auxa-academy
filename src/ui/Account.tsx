@@ -1,4 +1,5 @@
 // Account UI: sign in, plan status, upgrade (Stripe subscriptions or Monime passes), and the admin page.
+import { humanError } from './copy';
 import { isNativeApp, native, storeBilling } from '../native/bridge';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Select } from './Select';
@@ -39,7 +40,7 @@ export function SignInForm({ compact, start = 'signin' }: { compact?: boolean; s
     const em = email.trim();
     if (mode === 'signin') void run(() => signInWithPassword(em, pw));
     if (mode === 'signup') {
-      if (pw.length < 8) { setErr('Please use at least 8 characters for your password.'); return; }
+      if (pw.length < 8) { setErr('Your password needs at least 8 characters.'); return; }
       void run(async () => (await signUp(em, pw, name.trim())) ? undefined : `Almost done: we sent a confirmation link to ${em}. Open it to activate your account.`);
     }
     if (mode === 'forgot') void run(async () => { await sendPasswordReset(em); return `If ${em} has an account, a link to set a new password is on its way.`; });
@@ -108,7 +109,7 @@ export function ResetPasswordSheet() {
     <div className="sheet-back">
       <form className="sheet auth" onSubmit={async (e) => {
         e.preventDefault();
-        if (pw.length < 8) { setErr('Please use at least 8 characters.'); return; }
+        if (pw.length < 8) { setErr('Your password needs at least 8 characters.'); return; }
         setBusy(true); setErr('');
         try { await updatePassword(pw); setPw(''); alertSaved(); } catch (x) { setErr(authMessage(x)); } finally { setBusy(false); }
       }}>
@@ -164,7 +165,7 @@ function DeleteAccount() {
       <b>Delete your account for good?</b>
       <p className="small">Your sign-in, plan and saved progress are removed and cannot be brought back. A card subscription is cancelled. Mobile money passes are not refunded.</p>
       <div className="acct-actions">
-        <button className="btn danger" disabled={busy} onClick={() => { setBusy(true); setErr(''); deleteAccount().catch((e) => { setErr((e as Error).message); setBusy(false); }); }}>{busy ? 'Deleting…' : 'Yes, delete everything'}</button>
+        <button className="btn danger" disabled={busy} onClick={() => { setBusy(true); setErr(''); deleteAccount().catch((e) => { setErr(humanError(e, 'Deleting your account')); setBusy(false); }); }}>{busy ? 'Deleting…' : 'Yes, delete everything'}</button>
         <button className="btn ghost" onClick={() => setAsk(false)}>Keep my account</button>
       </div>
       {err && <p className="err small">{err}</p>}
@@ -216,7 +217,7 @@ function NameField() {
           {!locked && <button className="btn" disabled={!dirty || !v.trim() || state === 'saving'}>{state === 'saving' ? 'Saving…' : state === 'confirm' ? 'Yes, change it' : state === 'saved' && !dirty ? 'Saved' : 'Save'}</button>}</span>
       </label>
       {state === 'confirm' && <small className="tip">This is your only name change. After it, your name is locked as “{v.trim().replace(/\s+/g, ' ')}”. <button type="button" className="link-btn" onClick={() => { setV(current); setState(''); }}>Cancel</button></small>}
-      {state === 'error' && <small className="tip">{err || 'Could not save. Check your connection and try again.'}</small>}
+      {state === 'error' && <small className="tip">{err || "That didn't save. Check your connection and try again."}</small>}
       {locked && <small className="muted">Spelled wrong? Contact Auxa support to correct it.</small>}
     </form>
   );

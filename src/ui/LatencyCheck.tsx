@@ -36,7 +36,7 @@ export function LatencyCheck() {
     }
   }
   const bt = !!nat?.bluetooth;
-  const verdict = total === null ? null : total < 25 ? 'Excellent: you should not notice any delay.' : total < 45 ? 'Good: most players will not notice.' : total < 90 ? 'Noticeable for fast playing.' : 'Too slow for comfortable playing.';
+  const verdict = total === null ? null : total < 25 ? 'Excellent: you should not notice any delay.' : total < 45 ? 'Good: most players will not notice.' : total < 90 ? 'You may notice it in fast passages. Wired headphones help.' : 'This delay makes playing feel slow. Try wired headphones or a MIDI keyboard.';
   return (
     <div className="lat-check">
       <div className="lat-head"><b>Key-to-sound delay</b>{total !== null && <span className={`lat-total ${total < 45 ? 'ok' : total < 90 ? 'mid' : 'bad'}`}>≈ {Math.round(total)} ms</span>}</div>

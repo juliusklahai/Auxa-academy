@@ -1,5 +1,6 @@
 // Account state: sign-in, plan (entitlement), progress sync and payments. Supabase is loaded only when
 // accounts are configured, so the local/offline app stays light and works exactly as before.
+import { humanError } from '../ui/copy';
 import { useSyncExternalStore } from 'react';
 import { AUTH_RETURN, native } from '../native/bridge';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
@@ -121,13 +122,13 @@ function checkReset(signedIn: boolean) {
 export function authMessage(e: unknown): string {
   const m = String((e as Error)?.message ?? e);
   if (/invalid login credentials/i.test(m)) return 'Wrong email or password.';
-  if (/email not confirmed/i.test(m)) return 'Please confirm your email first: open the link we sent you.';
+  if (/email not confirmed/i.test(m)) return 'Confirm your email first. Open the link we sent you.';
   if (/already registered|already been registered/i.test(m)) return 'This email already has an account. Sign in instead.';
-  if (/password should be at least|weak password/i.test(m)) return 'Please use a longer password (at least 8 characters, with letters and numbers).';
-  if (/rate limit|too many/i.test(m)) return 'Too many tries. Please wait a minute and try again.';
-  if (/provider is not enabled/i.test(m)) return 'This sign-in option is not switched on yet.';
-  if (/failed to fetch|network/i.test(m)) return 'No connection. Check your internet and try again.';
-  return m;
+  if (/password should be at least|weak password/i.test(m)) return 'Your password needs at least 8 characters, with letters and numbers.';
+  if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
+  if (/provider is not enabled/i.test(m)) return "This sign-in option isn't available yet. Use your email instead.";
+  if (/failed to fetch|network/i.test(m)) return "You're offline. Check your connection and try again.";
+  return humanError(e, 'Signing in');
 }
 export async function signInWithPassword(email: string, password: string) {
   const { error } = await (await supabase()).auth.signInWithPassword({ email, password });
