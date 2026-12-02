@@ -15,6 +15,7 @@ import { getAccount, openUpgrade } from '../account/store';
 import { Icon } from './Icon';
 import { Piano, type KeyMark } from './Piano';
 import { aloneFrom, isMasteryAttempt } from '../hands3d/alone';
+import { noteTrouble } from '../outside';
 import { bumpProgress, progress, setSettings, useProgressVersion, useSettings } from './settings';
 import { Staff } from './Staff';
 import { RhythmDemo } from './RhythmDemo';
@@ -382,6 +383,7 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
       const r = { ...cur.report };
       if (settings.mistakePolicy === 'pause') { r.passed = false; r.advice = ['Supported mode is for learning. Switch to Challenge mode in Setup to earn mastery.', ...r.advice]; }
       progress.record(r);
+      noteTrouble(exercise.title, r.troubleMeasures?.[0], r.passed);
       progress.logPractice(Math.round((performance.now() - t0.current) / 1000));
       bumpProgress();
       setReport(r);

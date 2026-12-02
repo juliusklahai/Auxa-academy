@@ -49,7 +49,7 @@ export function NotifySettings() {
     <div className="field notify-settings">Notifications
       {canRemind() ? (
         <>
-          <label className="check"><input type="checkbox" checked={!!st.remindOn} onChange={async (e) => { const on = e.target.checked; if (on && !(await ensure())) return; setSettings({ remindOn: on }); }} /> Daily practice reminder (skipped on days you already practised)</label>
+          <label className="check"><input type="checkbox" checked={!!st.remindOn} onChange={async (e) => { const on = e.target.checked; if (on && !(await ensure())) return; setSettings({ remindOn: on }); }} /> A short note from your teacher each day (never on days you already practiced, and it stops after a quiet week)</label>
           {st.remindOn && <label className="row" style={{ gap: 8, alignItems: 'center' }}>At <input type="time" value={st.remindTime || '18:00'} onChange={(e) => setSettings({ remindTime: e.target.value })} /></label>}
         </>
       ) : <small className="muted">The daily practice reminder is part of the Android app.</small>}

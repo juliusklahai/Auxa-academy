@@ -33,6 +33,7 @@ class NativeBridge(private val a: MainActivity) {
     /** the clock MIDI arrival times are stamped with (to measure the bridge's own delay) */
     /** notifications: daily reminder + news (json: on, hour, minute, title, body, news, url, key) */
     @JavascriptInterface fun notifyConfigure(json: String) = Notify.configure(a, json)
+    @JavascriptInterface fun widgetUpdate(json: String) = AuxaWidget.save(a, json)
     @JavascriptInterface fun notifyStatus(): String = if (Notify.allowed(a)) "granted" else "ask"
     @JavascriptInterface fun notifyRequest() = a.runOnUiThread { a.askNotifications() }
     @JavascriptInterface fun notifyPractised(day: String) = Notify.practisedToday(a, day)

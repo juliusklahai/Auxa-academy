@@ -28,6 +28,8 @@ interface NativeApi {
   uptimeMs?(): number;
   /** notifications: daily reminder + news */
   notifyConfigure?(json: string): void;
+  /** home-screen widget text: [{day, number, label, line, button}] */
+  widgetUpdate?(json: string): void;
   notifyStatus?(): string;
   notifyRequest?(): void;
   notifyPractised?(day: string): void;

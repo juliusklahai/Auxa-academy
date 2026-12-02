@@ -5,4 +5,7 @@
     <string name="mic_denied">Auxa needs the microphone to hear you play and sing. You can allow it in Settings.</string>
     <string name="no_share_app">No app on this phone can share this.</string>
     <string name="no_viewer_app">No app on this phone can open this file.</string>
+    <string name="widget_description">Your streak and what to practice next</string>
+    <string name="widget_line">Five minutes is enough to start.</string>
+    <string name="widget_button">Practice</string>
 </resources>

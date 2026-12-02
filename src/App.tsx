@@ -30,6 +30,8 @@ import { audio } from './audio/engine';
 import { setNativePianoWanted, syncNativePiano } from './audio/nativePiano';
 import { NewsBell } from './ui/NewsPanel';
 import { applyNotify, browserNewsCheck, practisedToday } from './notify';
+import { notePracticed } from './outside';
+import { pushWidget } from './outsideNow';
 import { onLearnerNote } from './input/bus';
 import { ACCOUNTS_ENABLED } from './account/config';
 import { getAccount, initAccount, openUpgrade, useAccount, useUpgrade } from './account/store';
@@ -93,7 +95,13 @@ export default function App() {
   useEffect(() => { setNativePianoWanted(appSettings.nativePiano !== false); }, [appSettings.nativePiano]);
   // notifications: the Android app schedules the reminder and news checks itself
   useEffect(() => { applyNotify({ remindOn: !!appSettings.remindOn, remindTime: appSettings.remindTime || '18:00', newsOn: appSettings.newsOn !== false }); }, [appSettings.remindOn, appSettings.remindTime, appSettings.newsOn]);
-  useEffect(() => { void browserNewsCheck(); let day = ''; return onLearnerNote(() => { const d = new Date().toDateString(); if (d !== day) { day = d; practisedToday(); } }); }, []);
+  useEffect(() => { void browserNewsCheck(); let day = ''; return onLearnerNote(() => { const d = new Date().toDateString(); if (d !== day) { day = d; notePracticed(); practisedToday(); pushWidget(); } }); }, []);
+  // the widget and the reminder plan follow your progress (streak, next lesson, the bar that tripped you)
+  const progressV = useProgressVersion();
+  useEffect(() => {
+    pushWidget();
+    applyNotify({ remindOn: !!appSettings.remindOn, remindTime: appSettings.remindTime || '18:00', newsOn: appSettings.newsOn !== false });
+  }, [progressV]); // eslint-disable-line
   const [, bump] = useState(0);
   // Android back button (inside the Auxa app): close the lesson, then go back to Home, then leave
   const navRef = useRef({ lesson, tab });

@@ -160,6 +160,8 @@ How it works: on the attempt that can master a piece (you have tried it before, 
 - **Widget first, notification second, app third.** The home-screen widget shows one number (your streak), today's short piece and one button.
 - **Notifications are specific and human, at the right time.** They name the song or the bar. After a week of no response, send one honest "we'll stop" message and stop.
 
+How it works: `src/outside.ts` writes every word while the app is open: the widget's text for today and the next two days, and one reminder per day for the next week. The Android app (`AuxaWidget.kt`, `Notify.kt`) only shows them, and skips the reminder on a day you already practiced. Reminders land on days 1, 2, 4 and 6 after your last practice, and day 7 is the last one ("We'll stop for now"). Nothing more until you play again. The bar that tripped you, your streak and the next lesson stay on the phone.
+
 ## 8. Before you ship a screen
 
 - [ ] It has one main action, and only one accent button.

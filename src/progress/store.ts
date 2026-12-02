@@ -117,7 +117,7 @@ export class ProgressStore {
     return n;
   }
 
-  /** How bright the guide hands glow (0..1): grows with the streak, half as bright until you practise today, off when you stay away. */
+  /** How bright the guide hands glow (0..1): grows with the streak, half as bright until you practice today, off when you stay away. */
   careLevel(now = Date.now()): number {
     const n = this.streak(now);
     if (!n) return 0;

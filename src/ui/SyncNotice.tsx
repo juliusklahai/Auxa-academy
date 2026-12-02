@@ -21,7 +21,7 @@ export function SyncNotice() {
   if (!ACCOUNTS_ENABLED) return null;
   if (!online) return (
     <div className="sync-notice" role="status"><Icon name="info" size={16} />
-      <span><b>You are offline.</b> Keep practising: your passes are saved on this phone and sent to your account when you are back online. To seal a certificate, you will then pass one exercise of each of those lessons online. Staying online is quickest.</span>
+      <span><b>You are offline.</b> Keep practicing: your passes are saved on this phone and sent to your account when you are back online. To seal a certificate, you will then pass one exercise of each of those lessons online. Staying online is quickest.</span>
     </div>
   );
   if (!a.user) return (

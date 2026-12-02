@@ -4,6 +4,7 @@
 import { native, onNativeNotify } from './native/bridge';
 import { ACCOUNTS_ENABLED, SUPABASE_ANON_KEY, SUPABASE_URL } from './account/config';
 import { supabase } from './account/store';
+import { currentPlan } from './outsideNow';
 
 export interface News { id: number; title: string; body: string; created_at: string; published?: boolean }
 export const canRemind = () => !!native?.notifyConfigure;
@@ -18,7 +19,9 @@ export function applyNotify(s: { remindOn: boolean; remindTime: string; newsOn: 
   const [h, m] = (s.remindTime || '18:00').split(':').map(Number);
   native.notifyConfigure(JSON.stringify({
     on: s.remindOn, hour: h || 0, minute: m || 0,
-    title: 'Time to practise', body: 'A few minutes at the piano today keeps your streak going.',
+    title: 'Five minutes at the piano?', body: 'A few minutes today keeps your hands remembering.',
+    // what each day's reminder says, written from where you are now (src/outside.ts)
+    plan: currentPlan(),
     news: s.newsOn && ACCOUNTS_ENABLED, url: SUPABASE_URL, key: SUPABASE_ANON_KEY,
   }));
 }
@@ -35,7 +38,7 @@ export function permission(): 'granted' | 'ask' | 'none' {
   return Notification.permission === 'granted' ? 'granted' : 'ask';
 }
 
-/** Tell the reminder the learner practised today (no nudge needed). */
+/** Tell the reminder the learner practiced today (no nudge needed). */
 export function practisedToday() {
   const d = new Date();
   native?.notifyPractised?.(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);

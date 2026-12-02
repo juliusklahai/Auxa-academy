@@ -190,7 +190,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       )}
       {q === 'minutes' && (
         <div className={`ob-slide ${dir > 0 ? 'in-r' : 'in-l'}`} key="min">
-          <h1><Words text="How long can you practise a day?" /></h1>
+          <h1><Words text="How long can you practice a day?" /></h1>
           <p className="fade">A little every day beats a lot once a week.</p>
           <div className="ob-choices grid2">
             {([[5, 'Casual'], [10, 'Regular'], [20, 'Serious'], [30, 'Intense']] as const).map(([m, t], k) => choice(minutes === m, k, () => setMinutes(m), 'clock', `${m} minutes`, t))}

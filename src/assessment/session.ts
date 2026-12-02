@@ -425,7 +425,7 @@ export class AssessmentSession {
       correct: scored.filter((e) => e.status === 'correct').length,
       partial: scored.filter((e) => e.status === 'partial').length,
       wrong: scored.filter((e) => e.status === 'wrong').length,
-      missed, extra: this.extras, uncertainIgnored: this.uncertain, problemEvents, advice,
+      missed, extra: this.extras, uncertainIgnored: this.uncertain, problemEvents, troubleMeasures: measures, advice,
       hadThreeConsecutive: this.hadThreeConsecutive,
     };
     this.state = 'COMPLETED';

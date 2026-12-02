@@ -5,6 +5,7 @@
 import { PageHead } from './PageHead';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { aloneFrom } from '../hands3d/alone';
+import { noteTrouble } from '../outside';
 import { Select } from './Select';
 import { AssessmentSession, type Feedback } from '../assessment/session';
 import { audio, INSTRUMENTS, type Instrument, type Drum } from '../audio/engine';
@@ -559,6 +560,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     if (s.state === 'COMPLETED' && s.report) {
       const r = s.report;
       setReport(r);
+      { const m = r.troubleMeasures?.[0]; const printed = m ? Number(score?.measures[from + m - 1]?.number) || from + m : undefined; noteTrouble(score?.title || 'your score', printed, r.passed); }
       if (r.passed) { setWin((w) => w + 1); markPassed(b.exercise.id); }
       setAloneDone(aloneSaid.current);
       finishTake();

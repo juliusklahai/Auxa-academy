@@ -180,6 +180,8 @@ export interface AssessmentReport {
   extra: number;
   uncertainIgnored: number;
   problemEvents: number[];
+  /** measures (1-based, counted from the exercise start) that had problems */
+  troubleMeasures?: number[];
   advice: string[];
   hadThreeConsecutive: boolean;
 }

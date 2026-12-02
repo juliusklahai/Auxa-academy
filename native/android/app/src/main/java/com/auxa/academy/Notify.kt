@@ -17,7 +17,9 @@ import java.util.Calendar
 
 /**
  * Notifications without any third-party service:
- *  - a daily practice reminder at the learner's chosen time (skipped on days they already practised),
+ *  - a daily practice reminder at the learner's chosen time (skipped on days they already practiced).
+ *    The app writes each day's words ahead of time (src/outside.ts): specific, and silent after one
+ *    honest last message when a week goes by without practice.
  *  - news from Auxa (announcements the admin posts), checked a few times a day in the background
  *    straight from the public announcements table, and shown as a notification once each.
  * Everything is scheduled with AlarmManager (inexact, battery friendly) and survives a restart.
@@ -33,7 +35,7 @@ object Notify {
 
     fun channels(c: Context) {
         val nm = c.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH_REMIND, "Practice reminders", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "A daily nudge to practise" })
+        nm.createNotificationChannel(NotificationChannel(CH_REMIND, "Practice reminders", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "A short daily note from your teacher" })
         nm.createNotificationChannel(NotificationChannel(CH_NEWS, "News from Auxa", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "New lessons, features and announcements" })
     }
 
@@ -43,10 +45,11 @@ object Notify {
         prefs(c).edit()
             .putBoolean("on", j.optBoolean("on", false))
             .putInt("hour", j.optInt("hour", 18)).putInt("minute", j.optInt("minute", 0))
-            .putString("title", j.optString("title", "Time to practise"))
+            .putString("title", j.optString("title", "Five minutes at the piano?"))
             .putString("body", j.optString("body", "A few minutes at the piano today keeps your streak going."))
             .putBoolean("news", j.optBoolean("news", true))
             .putString("url", j.optString("url", "")).putString("key", j.optString("key", ""))
+            .putString("plan", j.optJSONArray("plan")?.toString())
             .apply()
         schedule(c)
     }
@@ -99,8 +102,17 @@ object Notify {
     fun remind(c: Context) {
         val p = prefs(c)
         val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-        if (p.getString("practised", "") == today) return // already practised: no nudge
-        post(c, CH_REMIND, 1001, p.getString("title", "Time to practise")!!, p.getString("body", "")!!)
+        if (p.getString("practised", "") == today) return // already practiced: no nudge
+        val plan = p.getString("plan", null)
+        if (plan == null) { post(c, CH_REMIND, 1001, p.getString("title", "Five minutes at the piano?")!!, p.getString("body", "")!!); return }
+        // the plan has at most one message per day; a day without one stays quiet
+        try {
+            val arr = JSONArray(plan)
+            for (i in 0 until arr.length()) {
+                val r = arr.getJSONObject(i)
+                if (r.optString("day") == today) { post(c, CH_REMIND, 1001, r.optString("title"), r.optString("body")); return }
+            }
+        } catch (_: Throwable) {}
     }
 
     /** Fetch announcements newer than the last one shown, and show each once. */
@@ -138,7 +150,7 @@ class NotifyReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         when (i.action) {
             Intent.ACTION_BOOT_COMPLETED, "android.intent.action.MY_PACKAGE_REPLACED" -> Notify.schedule(c)
-            "com.auxa.academy.REMIND" -> { Notify.remind(c); news(c) }
+            "com.auxa.academy.REMIND" -> { Notify.remind(c); AuxaWidget.refresh(c); news(c) }
             "com.auxa.academy.NEWS" -> news(c)
         }
     }
