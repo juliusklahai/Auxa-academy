@@ -38,6 +38,35 @@ export function permission(): 'granted' | 'ask' | 'none' {
   return Notification.permission === 'granted' ? 'granted' : 'ask';
 }
 
+/**
+ * Instant news in a browser (Web Push): subscribe this browser so a news post arrives the moment it is
+ * published, even with Auxa closed. Needs notification permission and the site's service worker
+ * (on iPhone, only once Auxa is added to the home screen). The Android app uses Firebase instead.
+ */
+export async function enableWebPush(on: boolean): Promise<void> {
+  if (native || !ACCOUNTS_ENABLED || typeof navigator === 'undefined' || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return;
+    const old = await reg.pushManager.getSubscription();
+    const sb = await supabase();
+    if (!on || Notification.permission !== 'granted') {
+      if (old) { await sb.rpc('unregister_push', { p_token: old.endpoint }); await old.unsubscribe(); }
+      return;
+    }
+    let sub = old;
+    if (!sub) {
+      const r = await fetch(`${SUPABASE_URL}/functions/v1/push-send?vapid=1`, { headers: { apikey: SUPABASE_ANON_KEY } });
+      const { vapid } = await r.json() as { vapid?: string };
+      if (!vapid) return;
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlBytes(vapid) as BufferSource });
+    }
+    const j = sub.toJSON();
+    await sb.rpc('register_push', { p_kind: 'web', p_token: sub.endpoint, p_sub: { endpoint: j.endpoint, keys: j.keys } });
+  } catch { /* push is a bonus: the news panel still works */ }
+}
+const b64urlBytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+
 /** Tell the reminder the learner practiced today (no nudge needed). */
 export function practisedToday() {
   const d = new Date();

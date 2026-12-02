@@ -3,3 +3,4 @@ dist
 dist-single
 tools/preview/*.js
 native/android/app/src/main/assets/www/
+native/android/app/google-services.json

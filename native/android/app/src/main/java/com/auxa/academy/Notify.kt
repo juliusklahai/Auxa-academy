@@ -20,7 +20,8 @@ import java.util.Calendar
  *  - a daily practice reminder at the learner's chosen time (skipped on days they already practiced).
  *    The app writes each day's words ahead of time (src/outside.ts): specific, and silent after one
  *    honest last message when a week goes by without practice.
- *  - news from Auxa (announcements the admin posts), checked a few times a day in the background
+ *  - news from Auxa (announcements the admin posts): pushed instantly with Firebase (Push.kt), and also
+ *    checked in the background as a fallback
  *    straight from the public announcements table, and shown as a notification once each.
  * The reminder is a one-shot alarm that may fire while the phone sleeps (setAndAllowWhileIdle, no special
  * permission), set again for the next day each time it fires, so it lands within minutes of the chosen time.
@@ -54,6 +55,7 @@ object Notify {
             .putString("plan", j.optJSONArray("plan")?.toString())
             .apply()
         schedule(c)
+        Push.sync(c)
     }
 
     fun practisedToday(c: Context, day: String) { prefs(c).edit().putString("practised", day).apply() }
@@ -75,7 +77,7 @@ object Notify {
         val news = pending(c, ACT_NEWS)
         am.cancel(news)
         if (p.getBoolean("news", true) && !p.getString("url", "").isNullOrEmpty()) {
-            am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + AlarmManager.INTERVAL_HOUR, AlarmManager.INTERVAL_HOUR * 6, news)
+            am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + AlarmManager.INTERVAL_HOUR, if (Push.configured) AlarmManager.INTERVAL_HOUR * 6 else AlarmManager.INTERVAL_HOUR, news)
         }
     }
 

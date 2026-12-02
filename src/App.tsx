@@ -29,7 +29,7 @@ import { stopSpeaking } from './ui/voice';
 import { audio } from './audio/engine';
 import { setNativePianoWanted, syncNativePiano } from './audio/nativePiano';
 import { NewsBell } from './ui/NewsPanel';
-import { applyNotify, browserNewsCheck, practisedToday } from './notify';
+import { applyNotify, browserNewsCheck, enableWebPush, practisedToday } from './notify';
 import { notePracticed } from './outside';
 import { pushWidget } from './outsideNow';
 import { onLearnerNote } from './input/bus';
@@ -95,6 +95,8 @@ export default function App() {
   useEffect(() => { setNativePianoWanted(appSettings.nativePiano !== false); }, [appSettings.nativePiano]);
   // notifications: the Android app schedules the reminder and news checks itself
   useEffect(() => { applyNotify({ remindOn: !!appSettings.remindOn, remindTime: appSettings.remindTime || '18:00', newsOn: appSettings.newsOn !== false }); }, [appSettings.remindOn, appSettings.remindTime, appSettings.newsOn]);
+  // instant news in browsers (Web Push), once notifications are allowed
+  useEffect(() => { const t = window.setTimeout(() => void enableWebPush(appSettings.newsOn !== false), 3000); return () => clearTimeout(t); }, [appSettings.newsOn]);
   useEffect(() => { void browserNewsCheck(); let day = ''; return onLearnerNote(() => { const d = new Date().toDateString(); if (d !== day) { day = d; notePracticed(); practisedToday(); pushWidget(); } }); }, []);
   // the widget and the reminder plan follow your progress (streak, next lesson, the bar that tripped you)
   const progressV = useProgressVersion();

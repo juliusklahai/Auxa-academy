@@ -1,7 +1,7 @@
 // News from Auxa (a bell in the top bar) and the notification settings.
 import { useEffect, useState } from 'react';
 import { ACCOUNTS_ENABLED } from '../account/config';
-import { askPermission, canRemind, fetchNews, lastSeen, markSeen, permission, type News } from '../notify';
+import { askPermission, canRemind, enableWebPush, fetchNews, lastSeen, markSeen, permission, type News } from '../notify';
 import { native } from '../native/bridge';
 import { setSettings, useSettings } from './settings';
 import { Icon } from './Icon';
@@ -44,7 +44,7 @@ export function NewsBell() {
 export function NotifySettings() {
   const st = useSettings();
   const [perm, setPerm] = useState(permission);
-  const ensure = async () => { if (permission() !== 'granted') { const ok = await askPermission(); setPerm(ok ? 'granted' : 'ask'); return ok; } return true; };
+  const ensure = async () => { if (permission() !== 'granted') { const ok = await askPermission(); setPerm(ok ? 'granted' : 'ask'); if (ok) void enableWebPush(st.newsOn !== false); return ok; } return true; };
   return (
     <div className="field notify-settings">Notifications
       {canRemind() ? (
@@ -53,7 +53,7 @@ export function NotifySettings() {
           {st.remindOn && <label className="row" style={{ gap: 8, alignItems: 'center' }}>At <input type="time" value={st.remindTime || '18:00'} onChange={(e) => setSettings({ remindTime: e.target.value })} /></label>}
         </>
       ) : <small className="muted">The daily practice reminder is part of the Android app.</small>}
-      <label className="check"><input type="checkbox" checked={st.newsOn !== false} onChange={async (e) => { const on = e.target.checked; if (on) await ensure(); setSettings({ newsOn: on }); }} /> News from Auxa (new lessons and features)</label>
+      <label className="check"><input type="checkbox" checked={st.newsOn !== false} onChange={async (e) => { const on = e.target.checked; if (on) await ensure(); setSettings({ newsOn: on }); }} /> News from Auxa, the moment it is posted (new lessons, songs and features)</label>
       {perm !== 'granted' && perm !== 'none' && (st.remindOn || st.newsOn !== false) && <button className="btn small" onClick={() => void ensure()}><Icon name="bell" size={14} />Allow notifications</button>}
       {native?.notifyTest && perm === 'granted' && <button className="link-btn small" onClick={() => native!.notifyTest!('Auxa', 'Notifications are working.')}>Send a test notification</button>}
     </div>
