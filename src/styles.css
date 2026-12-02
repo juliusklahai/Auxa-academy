@@ -455,6 +455,11 @@ select.inst { font-size: var(--fs-12); padding: 2px 6px; border-radius: var(--r-
 .keys-card { position: relative; }
 .hands3d { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
 .hands3d canvas { display: block; }
+/* Win: light rises from the keys, teal into lamplight, then fades */
+.hands-win { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+.hands-win::before { content: ''; position: absolute; inset: -40% 0 0; background: linear-gradient(to top, rgba(30, 227, 220, .5), rgba(232, 163, 61, .2) 40%, transparent 72%); opacity: 0; transform: translateY(40%); animation: hands-win 2.2s ease-out .5s forwards; }
+@keyframes hands-win { 0% { opacity: 0; transform: translateY(40%); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateY(-35%); } }
+@media (prefers-reduced-motion: reduce) { .hands-win::before { animation: hands-win-calm 1.2s linear forwards; transform: none; } @keyframes hands-win-calm { 0%, 100% { opacity: 0; } 40% { opacity: .8; } } }
 .fing-labels { position: absolute; inset: 0; pointer-events: none; }
 .fing { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-11); font-weight: 700; color: #2b2622; background: rgba(255,255,255,.88); box-shadow: 0 0 0 1.5px #2b2622; opacity: 0; transition: opacity .15s; will-change: transform; }
 .fing.on { background: var(--lime); }

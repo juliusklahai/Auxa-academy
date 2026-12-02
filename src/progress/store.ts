@@ -117,6 +117,14 @@ export class ProgressStore {
     return n;
   }
 
+  /** How bright the guide hands glow (0..1): grows with the streak, half as bright until you practise today, off when you stay away. */
+  careLevel(now = Date.now()): number {
+    const n = this.streak(now);
+    if (!n) return 0;
+    const lvl = Math.min(1, 0.3 + 0.1 * n);
+    return this.data.practiceLog[dayKey(now)] ? lvl : lvl * 0.5;
+  }
+
   dueReviews(now = Date.now()): string[] {
     return Object.entries(this.data.exercises).filter(([, p]) => p.passes > 0 && (p.reviewDue ?? Infinity) <= now).map(([id]) => id);
   }

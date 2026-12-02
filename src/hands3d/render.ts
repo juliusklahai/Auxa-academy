@@ -72,7 +72,7 @@ function geometries() {
 class Materials {
   readonly u = {
     uOutline: { value: 0.9 }, uStroke: { value: 0.45 }, uHi: { value: new Array(17).fill(0) }, uHiColor: { value: new THREE.Color('#1ee3dc') },
-    uFix: { value: new Array(17).fill(0) }, uFixColor: { value: new THREE.Color('#ff8a3d') }, uHatchPx: { value: 5 },
+    uFix: { value: new Array(17).fill(0) }, uFixColor: { value: new THREE.Color('#ff8a3d') }, uHatchPx: { value: 5 }, uCare: { value: 0 },
   };
   readonly depth = new THREE.MeshBasicMaterial({ colorWrite: false });
   readonly outline: THREE.MeshBasicMaterial;
@@ -89,14 +89,14 @@ class Materials {
     };
     this.skin = new THREE.MeshStandardMaterial({ color: HAND_COLORS.white, roughness: 0.93, metalness: 0, transparent: true, depthWrite: false, depthFunc: THREE.LessEqualDepth });
     this.skin.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uHi: u.uHi, uHiColor: u.uHiColor, uFix: u.uFix, uFixColor: u.uFixColor, uHatchPx: u.uHatchPx });
+      Object.assign(s.uniforms, { uHi: u.uHi, uHiColor: u.uHiColor, uFix: u.uFix, uFixColor: u.uFixColor, uHatchPx: u.uHatchPx, uCare: u.uCare });
       // highlight follows the skin weights, so it fades smoothly across the knuckles and webbing
       s.vertexShader = 'uniform float uHi[17];\nuniform float uFix[17];\nvarying float vHi;\nvarying float vFix;\n' +
         s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  ivec4 si = ivec4(skinIndex + 0.5);
  vHi = dot(skinWeight, vec4(uHi[si.x], uHi[si.y], uHi[si.z], uHi[si.w]));
  vFix = dot(skinWeight, vec4(uFix[si.x], uFix[si.y], uFix[si.z], uFix[si.w]));`);
-      s.fragmentShader = 'uniform vec3 uHiColor;\nuniform vec3 uFixColor;\nuniform float uHatchPx;\nvarying float vHi;\nvarying float vFix;\n' +
+      s.fragmentShader = 'uniform vec3 uHiColor;\nuniform vec3 uFixColor;\nuniform float uHatchPx;\nuniform float uCare;\nvarying float vHi;\nvarying float vFix;\n' +
         s.fragmentShader.replace('#include <opaque_fragment>', `
   outgoingLight = mix(outgoingLight, uHiColor, clamp(vHi, 0.0, 1.0) * 0.6);
   outgoingLight = mix(outgoingLight, uFixColor, clamp(vFix, 0.0, 1.0) * 0.7);
@@ -104,6 +104,10 @@ class Materials {
   float shade = 1.0 - smoothstep(0.42, 0.78, lum);
   float hatch = step(0.6, fract((gl_FragCoord.x - gl_FragCoord.y) / uHatchPx)) * shade;
   outgoingLight *= 1.0 - hatch * 0.22;
+  // care: a teal rim that grows with the practice streak
+  vec3 careView = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition);
+  float rim = pow(1.0 - abs(dot(normalize(normal), careView)), 2.0);
+  outgoingLight += uHiColor * rim * uCare * 0.6;
   #include <opaque_fragment>`);
     };
     this.nail = new THREE.MeshStandardMaterial({ color: '#fbf4f1', roughness: 0.55, metalness: 0, transparent: true, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
@@ -266,6 +270,11 @@ export class HandScene {
     this.mats[h].u.uHi.value = toBones(hi);
     this.mats[h].u.uFix.value = toBones(fix);
     this.real[h].setHighlight(hi, fix);
+  }
+  /** streak glow, 0..1 */
+  setCare(v: number) {
+    this.mats.RH.u.uCare.value = v; this.mats.LH.u.uCare.value = v;
+    this.real.RH.setCare(v); this.real.LH.setCare(v);
   }
   render() { this.renderer.render(this.scene, this.camera); }
   dispose() { this.renderer.dispose(); }

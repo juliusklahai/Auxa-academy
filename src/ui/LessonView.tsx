@@ -306,6 +306,9 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
   const earDemo = useRef(false);
   const [timedIdx, setTimedIdx] = useState(0);
   const [fix, setFix] = useState(false);
+  // the guide hands' feelings: a correct note makes its fingertips glow, a pass makes them celebrate
+  const [right, setRight] = useState({ n: 0, ev: 0 });
+  const [win, setWin] = useState(0);
   const fixTimer = useRef(0);
   const [report, setReport] = useState<AssessmentReport | null>(null);
   // voice coach: what this exercise asks, and how it went
@@ -376,11 +379,13 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
       progress.logPractice(Math.round((performance.now() - t0.current) / 1000));
       bumpProgress();
       setReport(r);
+      if (r.passed) setWin((w) => w + 1);
     }
   };
 
   const handleFeedback = (fb: Feedback | null) => {
     if (!fb || fb.kind === 'ignored' || (fb.kind === 'progress' && !fb.message)) return;
+    if ((fb.kind === 'correct' || fb.kind === 'partial') && fb.eventIndex !== undefined) setRight((x) => ({ n: x.n + 1, ev: fb.eventIndex! }));
     if (fb.kind === 'correct') {
       streak.current++;
       const words = ['Nice!', 'Good!', 'Great!', 'Yes!', 'Perfect!'];
@@ -648,7 +653,7 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
           hands={exercise.voice ? undefined : {
             events: exercise.events, exerciseId: exercise.id, timeOf: (b) => (b * msPerBeat(bpm)) / 1000, timeKey: bpm,
             clock: () => { const c = clock.current; return c ? (performance.now() - c.t0) / 1000 : null; },
-            index: handIdx, active: handsActive, demo: exercise.mode === 'wait' && s.state === 'LISTENING' && reveal && demoIdx === null, correction: fix && exercise.mode === 'wait',
+            index: handIdx, active: handsActive, demo: exercise.mode === 'wait' && s.state === 'LISTENING' && reveal && demoIdx === null, correction: fix && exercise.mode === 'wait', right, win,
           }} />
       </div>
       {fm.focus && dock}

@@ -149,6 +149,8 @@ The hands are teal light (glass with a bright rim) in marketing and real-skin or
 | Win | Pass or master | A short celebration, then light rises from the keys |
 | Care | Streak | Their glow grows brighter with your streak, dims if you stay away |
 
+In code: `src/ui/Hands3D.tsx` runs the states (props `demo`, `correction`, `right`, `win`, `care`); `HandsLayer` reads the streak glow from `progress.careLevel()` and draws the win light (`.hands-win`). With reduced motion the hands keep the glows but skip the breathing, taps and lifts.
+
 **The signature moment:** when you master a piece, the hands fade into light and you play the last bars alone. That's the screenshot.
 
 ## 7. Outside the app

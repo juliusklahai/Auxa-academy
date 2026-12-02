@@ -33,8 +33,15 @@ export interface Hands3DProps {
   onFail: () => void;
   /** demonstrations: lift the whole hand above the keys (mm) at time t */
   lift?: (h: Hand, t: number) => number;
+  /** a correct note: n counts up, ev is the event that was played (its fingertips glow) */
+  right?: { n: number; ev: number };
+  /** counts up on each pass: a short celebration */
+  win?: number;
+  /** streak glow, 0..1 */
+  care?: number;
 }
 
+const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const smooth = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 
 export default function Hands3D(p: Hands3DProps) {
@@ -53,7 +60,13 @@ export default function Hands3D(p: Hands3DProps) {
     [p.events, p.fingering, p.timeKey, p.g.width, H, p.g.whites[0]],
   );
   const posers = useRef({ RH: new HandPoser(), LH: new HandPoser() });
-  const state = useRef({ tv: -1, phase: 0, last: performance.now(), settled: 0, t0: 0, life: 0 });
+  const state = useRef({
+    tv: -1, phase: 0, last: performance.now(), settled: 0, t0: 0, life: 0, idle: 0,
+    // feelings: when the current note arrived, when a correction began, the last right note and win seen
+    lastIdx: -1, idxAt: 0, fixAt: -1, rightN: p.right?.n ?? 0, winN: p.win ?? 0, winAt: -1,
+    glow: { RH: [0, 0, 0, 0, 0], LH: [0, 0, 0, 0, 0] } as Record<Hand, number[]>,
+  });
+  const calm = useMemo(reducedMotion, []);
   // when a looping demonstration wraps around, the hands glide back instead of jumping
   const carry = useRef<Record<Hand, { x: number; y: number; lx: number; ly: number; seen: boolean }>>({
     RH: { x: 0, y: 0, lx: 0, ly: 0, seen: false }, LH: { x: 0, y: 0, lx: 0, ly: 0, seen: false },
@@ -81,7 +94,8 @@ export default function Hands3D(p: Hands3DProps) {
   }, [p.g.width, H, p.below, k, p.style.opacity, p.style.color, p.style.stroke, p.style.outline, p.style.look]); // eslint-disable-line
 
   useEffect(() => { dirty.current = true; posers.current.RH.reset(); posers.current.LH.reset(); state.current.tv = -1; }, [bridge]);
-  useEffect(() => { dirty.current = true; }, [p.index, p.demo, p.correction, p.show, p.showFingering]);
+  useEffect(() => { dirty.current = true; }, [p.index, p.demo, p.correction, p.show, p.showFingering, p.right?.n, p.win]);
+  useEffect(() => { sceneRef.current?.setCare(p.care ?? 0); dirty.current = true; }, [p.care]);
 
   // animation loop: 60 fps while something moves, idle otherwise
   useEffect(() => {
@@ -103,6 +117,24 @@ export default function Hands3D(p: Hands3DProps) {
       if (running) st.t0 = t!;
       const evIdx = Math.max(0, Math.min(P.index, P.events.length - 1));
       const evT = bridge.timeOfEvent(evIdx) ?? 0;
+      // feelings
+      if (evIdx !== st.lastIdx) { st.lastIdx = evIdx; st.idxAt = st.life; }
+      if (!P.correction) st.fixAt = -1; else if (st.fixAt < 0) st.fixAt = st.life;
+      if (P.right && P.right.n !== st.rightN) {
+        st.rightN = P.right.n;
+        (['RH', 'LH'] as Hand[]).forEach((h) => bridge.notes[h].forEach((n) => { if (n.ev === P.right!.ev && n.finger >= 1) st.glow[h][n.finger - 1] = 1; }));
+      }
+      if (P.win && P.win !== st.winN) { st.winN = P.win; st.winAt = st.life; }
+      const decay = Math.exp(-dt * 2.4);
+      let glowing = false;
+      (['RH', 'LH'] as Hand[]).forEach((h) => st.glow[h].forEach((g, i) => { st.glow[h][i] = g > 0.01 ? g * decay : 0; if (g > 0.01) glowing = true; }));
+      const winT = st.winAt >= 0 ? st.life - st.winAt : -1;
+      if (winT > 2.4) st.winAt = -1;
+      const winning = st.winAt >= 0;
+      // Win: the hands rise a little while light runs across the fingertips, then all of them glow and settle
+      const winLift = winning && !calm ? 9 * Math.sin(Math.PI * Math.min(1, winT / 1.8)) : 0;
+      const winGlow = [0, 1, 2, 3, 4].map((i) => !winning ? 0 : Math.max(Math.exp(-(((winT - 0.15 - 0.11 * i) / 0.12) ** 2)), winT > 0.8 ? 0.7 * Math.max(0, 1 - (winT - 0.8) / 1.6) : 0));
+      let fixLift = 0;
       if (t === null) {
         // step mode: glide to "prepared over the current notes"
         const prepared = evT - 0.08;
@@ -110,13 +142,23 @@ export default function Hands3D(p: Hands3DProps) {
         st.tv += (prepared - st.tv) * Math.min(1, dt * 6);
         t = st.tv;
         const near = Math.abs(prepared - st.tv) < 0.01;
-        if ((P.demo || P.correction) && near) {
-          st.phase = (st.phase + dt) % 1.6;
-          pulse = st.phase < 0.7 ? Math.sin((Math.PI * st.phase) / 0.7) : 0;
-          pulse = smooth(pulse * 1.15);
-        } else st.phase = 0;
-        if (near && !P.demo && !P.correction) st.settled++; else st.settled = 0;
-        if (st.settled > 30 && !dirty.current) return; // nothing changes: do not burn the battery
+        if (P.correction) {
+          // Wrong: lift away first, then show the right key again, slower
+          const ft = st.life - st.fixAt;
+          if (!calm && ft < 0.8) fixLift = 11 * Math.sin((Math.PI * ft) / 0.8);
+          else if (near) { const ph = (ft - 0.8) % 2.2; pulse = ph < 1 ? smooth(Math.sin(Math.PI * ph) * 1.15) : 0; }
+        } else if (P.demo && near) {
+          // Waiting: rest the finger softly on its key; after a few seconds, a gentle tap
+          const wt = st.life - st.idxAt;
+          pulse = 0.22;
+          if (wt > 3 && !calm) { const ph = (wt - 3) % 2.6; if (ph < 0.6) pulse = Math.max(pulse, 0.85 * smooth(Math.sin((Math.PI * ph) / 0.6) * 1.1)); }
+        }
+        if (near && !P.demo && !P.correction && !glowing && !winning) st.settled++; else st.settled = 0;
+        if (st.settled > 30 && !dirty.current) {
+          // Ready: nothing to play yet, so the hands only breathe (a few frames a second, or not at all)
+          if (calm || now - st.idle < 66) return;
+          st.idle = now;
+        }
       }
       dirty.current = false;
       const showHand = (h: Hand) => bridge.present[h] && (P.show === 'both' || P.show === h);
@@ -128,8 +170,9 @@ export default function Hands3D(p: Hands3DProps) {
         const ph = h === 'RH' ? 0 : 1.7, L = st.life;
         a.x += Math.sin(L * 0.83 + ph) * 0.5 + Math.sin(L * 0.31 + ph * 2) * 0.4;
         a.y += Math.sin(L * 0.57 + ph) * 0.45;
-        const lift = P.lift ? Math.max(0, P.lift(h, t!)) : 0;
-        a.z = lift + Math.sin(L * 1.1 + ph) * 0.35;
+        const lift = (P.lift ? Math.max(0, P.lift(h, t!)) : 0) + fixLift + winLift;
+        const breathe = !running && !calm ? Math.sin(L * 1.25 + ph * 0.3) * 0.9 : 0;
+        a.z = lift + Math.sin(L * 1.1 + ph) * 0.35 + breathe;
         const c = carry.current[h];
         if (wrapped && c.seen) { c.x += c.lx - a.x; c.y += c.ly - a.y; }
         const fade = Math.exp(-dt * 4.5);
@@ -147,7 +190,7 @@ export default function Hands3D(p: Hands3DProps) {
         const pose = posers.current[h].pose(a, follow);
         sc.update(h, pose, a.yaw, lift);
         const fix = [0, 1, 2, 3, 4].map((i) => (P.correction && cur.has(i + 1) ? 0.75 + 0.25 * pulse : 0));
-        sc.setHighlight(h, pose.press.map((x, i) => (fix[i] ? 0 : x)), fix);
+        sc.setHighlight(h, pose.press.map((x, i) => (fix[i] ? 0 : Math.max(x, st.glow[h][i], winGlow[i]))), fix);
         if (lab) a.fingers.forEach((f, i) => {
           const el = lab.children[(h === 'RH' ? 0 : 5) + i] as HTMLElement;
           const vis = P.showFingering ? Math.max(f.press, (P.demo || P.correction) && cur.has(i + 1) ? 1 : 0, f.w > 0.6 ? 0.85 : 0) : 0;

@@ -87,7 +87,7 @@ function similarity(a: THREE.Vector3[], b: THREE.Vector3[]) {
 
 // ---------- materials with a per-finger glow (the playing finger lights up) ----------
 function skinMaterial(tex: Template['tex']) {
-  const u = { uHi: { value: new Array(48).fill(0) }, uFix: { value: new Array(48).fill(0) } };
+  const u = { uHi: { value: new Array(48).fill(0) }, uFix: { value: new Array(48).fill(0) }, uCare: { value: 0 } };
   const m = new THREE.MeshStandardMaterial({ map: tex.map, normalMap: tex.normal, normalScale: new THREE.Vector2(0.6, -0.6), roughness: 0.74, metalness: 0 });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
@@ -97,9 +97,11 @@ function skinMaterial(tex: Template['tex']) {
         vHi = skinWeight.x * uHi[int(skinIndex.x)] + skinWeight.y * uHi[int(skinIndex.y)] + skinWeight.z * uHi[int(skinIndex.z)] + skinWeight.w * uHi[int(skinIndex.w)];
         vFix = skinWeight.x * uFix[int(skinIndex.x)] + skinWeight.y * uFix[int(skinIndex.y)] + skinWeight.z * uFix[int(skinIndex.z)] + skinWeight.w * uFix[int(skinIndex.w)];`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vHi;\nvarying float vFix;')
+      .replace('#include <common>', '#include <common>\nvarying float vHi;\nvarying float vFix;\nuniform float uCare;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vec3(0.12, 0.89, 0.86) * smoothstep(0.25, 1.0, vHi) * 0.5 + vec3(0.95, 0.35, 0.25) * smoothstep(0.25, 1.0, vFix) * 0.55;`);
+        totalEmissiveRadiance += vec3(0.12, 0.89, 0.86) * smoothstep(0.25, 1.0, vHi) * 0.5 + vec3(0.95, 0.35, 0.25) * smoothstep(0.25, 1.0, vFix) * 0.55;
+        vec3 careView = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition);
+        totalEmissiveRadiance += vec3(0.12, 0.89, 0.86) * pow(1.0 - abs(dot(normalize(normal), careView)), 2.0) * uCare * 0.45;`);
   };
   return { m, u };
 }
@@ -129,7 +131,7 @@ export class RealHandView {
   private jointFinger: number[] = [];
   /** how strongly each model bone glows with its finger (fingertip side full, knuckle side faint) */
   private jointGlow: number[] = [];
-  private mats: { m: THREE.MeshStandardMaterial; u: { uHi: { value: number[] }; uFix: { value: number[] } } } | null = null;
+  private mats: { m: THREE.MeshStandardMaterial; u: { uHi: { value: number[] }; uFix: { value: number[] }; uCare: { value: number } } } | null = null;
   // pushed back a hair so it never fights the skin for the same pixels
   private depth = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
 
@@ -211,6 +213,7 @@ export class RealHandView {
     this.root.add(fit);
     const tplMesh = mesh as THREE.SkinnedMesh;
     this.mats = skinMaterial(tpl.tex);
+    this.mats.u.uCare.value = this.care;
     tplMesh.material = this.mats.m;
     tplMesh.frustumCulled = false;
     tplMesh.renderOrder = this.hand === 'LH' ? 2 : 2.5;
@@ -327,6 +330,9 @@ export class RealHandView {
     this.mats.u.uHi.value = this.jointFinger.map((f, i) => (f >= 0 ? (hi[f] ?? 0) * this.jointGlow[i] : 0));
     this.mats.u.uFix.value = this.jointFinger.map((f, i) => (f >= 0 ? (fix[f] ?? 0) * this.jointGlow[i] : 0));
   }
+
+  setCare(v: number) { this.care = v; if (this.mats) this.mats.u.uCare.value = v; }
+  private care = 0;
 
   set visible(v: boolean) { this.group.visible = v; }
 }

@@ -8,7 +8,7 @@ import { midiToName } from '../core/music';
 import { loadOverrides, overridesToGiven, planFingering, saveOverride, handOfPitch } from '../hands3d/fingering';
 import { computeHandStates, HandsOverlay } from './Hands';
 import type { PianoGeom } from './Piano';
-import { setSettings, useSettings } from './settings';
+import { progress, setSettings, useProgressVersion, useSettings } from './settings';
 import { Icon } from './Icon';
 
 const Hands3D = lazy(() => import('./Hands3D'));
@@ -48,6 +48,10 @@ export interface HandsLayerProps {
   active: boolean;
   demo?: boolean;
   correction?: boolean;
+  /** a correct note: n counts up, ev is the event that was played */
+  right?: { n: number; ev: number };
+  /** counts up on each pass */
+  win?: number;
 }
 
 export function HandsLayer(p: HandsLayerProps) {
@@ -57,14 +61,18 @@ export function HandsLayer(p: HandsLayerProps) {
   const evWithFingers = useMemo(() => p.events.map((e, i) => ({ ...e, fingers: fingering[i] })), [p.events, fingering]);
   const states2d = useMemo(() => computeHandStates(evWithFingers), [evWithFingers]);
   const below = handsBelow(p.g.whiteW);
+  useProgressVersion();
+  const care = progress.careLevel();
+  // Win: light rises from the keys (keyed so each pass plays it again)
+  const win = p.win ? <div key={p.win} className="hands-win" style={{ width: p.g.width, height: p.g.height }} aria-hidden /> : null;
   if (s.handStyle === '2d' || failed || !hasWebGL()) {
-    return <HandsOverlay g={p.g} states={states2d} index={p.index} showActive={p.active} />;
+    return <>{win}<HandsOverlay g={p.g} states={states2d} index={p.index} showActive={p.active} care={care} /></>;
   }
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={win}>{win}
       <Hands3D g={p.g} below={below} events={p.events} fingering={fingering} timeOf={p.timeOf} timeKey={p.timeKey} clock={p.clock} index={p.index}
         demo={!!p.demo} correction={!!p.correction} style={{ opacity: s.handOpacity, color: s.handColor, stroke: s.handStroke, outline: true, look: s.handLook }}
-        show={s.handsShow} showFingering={s.fingers} onFail={() => setFailed(true)} />
+        show={s.handsShow} showFingering={s.fingers} onFail={() => setFailed(true)} right={p.right} win={p.win} care={care} />
     </Suspense>
   );
 }

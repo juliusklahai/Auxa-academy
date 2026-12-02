@@ -110,6 +110,9 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   const pausedAt = useRef<number | null>(null);
   const [feed, setFeed] = useState<{ kind: Feedback['kind']; text: string; id: number }[]>([]);
   const [report, setReport] = useState<AssessmentReport | null>(null);
+  // the guide hands' feelings: a correct note makes its fingertips glow, a pass makes them celebrate
+  const [right, setRight] = useState({ n: 0, ev: 0 });
+  const [win, setWin] = useState(0);
   const [held, setHeld] = useState<Map<number, KeyMark>>(new Map());
   const [, force] = useState(0);
   const view = useRef<ScoreViewHandle>(null);
@@ -530,6 +533,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     if (!fb || !s || !b || fb.kind === 'ignored' || (fb.kind === 'progress' && !fb.message)) { force((x) => x + 1); return; }
     pushFeed(fb.kind, fb.message);
     if (fb.kind === 'wrong') { setFix(true); window.clearTimeout(fixTimer.current); fixTimer.current = window.setTimeout(() => setFix(false), 2600); }
+    if ((fb.kind === 'correct' || fb.kind === 'partial') && fb.eventIndex !== undefined) setRight((x) => ({ n: x.n + 1, ev: fb.eventIndex! }));
     if (mode === 'wait' && (fb.kind === 'correct' || fb.kind === 'partial') && fb.eventIndex !== undefined) {
       // play the other voices for this moment, then move the cursor on
       if (accomp && score) {
@@ -549,6 +553,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     if (s.state === 'COMPLETED' && s.report) {
       const r = s.report;
       setReport(r);
+      if (r.passed) setWin((w) => w + 1);
       finishTake();
       progress.logPractice(Math.round((performance.now() - (clock.current?.t0 ?? performance.now())) / 1000) || 30);
       bumpProgress();
@@ -865,7 +870,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
               timeOf: (beat) => { const tl = clock.current?.tl ?? tlFor(hb.startQ); return (tl.msAt(hb.startQ + beat) - tl.msAt(hb.startQ)) / 1000; },
               timeKey: `${tempoPct}|${followTempo}|${hb.startQ}|${run}`,
               clock: () => { const c = clock.current; if (!c || !(run === 'listen' || (run === 'practice' && mode === 'timed'))) return null; return (performance.now() - c.t0 - (c.tl.msAt(hb.startQ) - c.tl.msAt(c.q0))) / 1000; },
-              index: handIdx, active: busy, demo: !!s && run === 'practice' && s.state === 'LISTENING' && mode === 'wait', correction: fix && mode === 'wait' && run === 'practice',
+              index: handIdx, active: busy, demo: !!s && run === 'practice' && s.state === 'LISTENING' && mode === 'wait', correction: fix && mode === 'wait' && run === 'practice', right, win,
             } : undefined} />
         )}
       </div>
