@@ -1,7 +1,31 @@
-// Turn rendered audio into an MP3 file (lamejs, loaded only when someone downloads).
+// Turn rendered audio into an MP3 file. The fast path is LAME compiled to WebAssembly in a worker;
+// if a phone cannot run that, the JavaScript encoder (lamejs) does it on the page instead.
+import mp3WasmUrl from '../../node_modules/wasm-media-encoders/wasm/mp3.wasm?url';
 
-/** Encode a stereo or mono AudioBuffer as a 192 kbps MP3, yielding to the page so progress can show. */
+/** Encode a stereo or mono AudioBuffer as a 192 kbps MP3. */
 export async function encodeMp3(buf: AudioBuffer, onProgress?: (f: number) => void): Promise<Blob> {
+  try { return await encodeInWorker(buf, onProgress); } catch { return encodeOnPage(buf, onProgress); }
+}
+
+function encodeInWorker(buf: AudioBuffer, onProgress?: (f: number) => void): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { reject(new Error('no worker')); return; }
+    const w = new Worker(new URL('./mp3.worker.ts', import.meta.url), { type: 'module' });
+    const ch = Math.min(2, buf.numberOfChannels);
+    const channels = Array.from({ length: ch }, (_, c) => buf.getChannelData(c).slice());
+    w.onmessage = (ev) => {
+      const d = ev.data as { progress?: number; done?: Blob; error?: string };
+      if (d.progress !== undefined) onProgress?.(d.progress);
+      else if (d.done) { w.terminate(); onProgress?.(1); resolve(d.done); }
+      else { w.terminate(); reject(new Error(d.error || 'encode failed')); }
+    };
+    w.onerror = (e) => { w.terminate(); reject(new Error(e.message || 'worker failed')); };
+    const wasmUrl = new URL(mp3WasmUrl, location.href).href;
+    w.postMessage({ wasmUrl, sampleRate: buf.sampleRate, channels, kbps: 192 }, channels.map((c) => c.buffer));
+  });
+}
+
+async function encodeOnPage(buf: AudioBuffer, onProgress?: (f: number) => void): Promise<Blob> {
   const { Mp3Encoder } = await import('@breezystack/lamejs');
   const ch = Math.min(2, buf.numberOfChannels);
   const enc = new Mp3Encoder(ch, buf.sampleRate, 192);

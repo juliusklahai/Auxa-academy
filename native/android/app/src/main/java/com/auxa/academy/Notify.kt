@@ -22,7 +22,9 @@ import java.util.Calendar
  *    honest last message when a week goes by without practice.
  *  - news from Auxa (announcements the admin posts), checked a few times a day in the background
  *    straight from the public announcements table, and shown as a notification once each.
- * Everything is scheduled with AlarmManager (inexact, battery friendly) and survives a restart.
+ * The reminder is a one-shot alarm that may fire while the phone sleeps (setAndAllowWhileIdle, no special
+ * permission), set again for the next day each time it fires, so it lands within minutes of the chosen time.
+ * News is checked with an inexact repeating alarm (battery friendly). Both survive a restart.
  */
 object Notify {
     private const val PREFS = "auxa.notify"
@@ -67,7 +69,8 @@ object Notify {
                 set(Calendar.HOUR_OF_DAY, p.getInt("hour", 18)); set(Calendar.MINUTE, p.getInt("minute", 0)); set(Calendar.SECOND, 0)
                 if (timeInMillis <= System.currentTimeMillis() + 30_000) add(Calendar.DAY_OF_YEAR, 1)
             }
-            am.setInexactRepeating(AlarmManager.RTC_WAKEUP, cal.timeInMillis, AlarmManager.INTERVAL_DAY, remind)
+            // a repeating inexact alarm can drift by hours; a one-shot "while idle" alarm stays close to the time
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, remind)
         }
         val news = pending(c, ACT_NEWS)
         am.cancel(news)
@@ -149,8 +152,9 @@ object Notify {
 class NotifyReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         when (i.action) {
-            Intent.ACTION_BOOT_COMPLETED, "android.intent.action.MY_PACKAGE_REPLACED" -> Notify.schedule(c)
-            "com.auxa.academy.REMIND" -> { Notify.remind(c); AuxaWidget.refresh(c); news(c) }
+            Intent.ACTION_BOOT_COMPLETED, "android.intent.action.MY_PACKAGE_REPLACED",
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> { Notify.schedule(c); AuxaWidget.refresh(c) }
+            "com.auxa.academy.REMIND" -> { Notify.remind(c); Notify.schedule(c); AuxaWidget.refresh(c); news(c) }
             "com.auxa.academy.NEWS" -> news(c)
         }
     }
