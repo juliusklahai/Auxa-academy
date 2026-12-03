@@ -85,6 +85,9 @@ select { border: 0; background: var(--white); border-radius: var(--r-pill); padd
 
 /* ---------- cards ---------- */
 .card { background: var(--card); border-radius: var(--r-lg); padding: 16px 18px; box-shadow: var(--shadow); min-width: 0; }
+/* Cards stacked on a page always have space between them (DESIGN.md: never let two cards touch).
+   One rule here, so a new card never needs its own margin. */
+.page > .card + .card { margin-top: var(--s-16); }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-10); margin-bottom: 10px; }
 .card-head b { font-size: var(--fs-16); font-weight: 600; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-16); margin-top: 16px; }
@@ -344,7 +347,7 @@ button.ex-pill { border: 0; text-align: left; cursor: pointer; transition: trans
 button.ex-pill:hover:not(:disabled) { background: var(--ink); transform: translateX(2px); }
 
 /* ---------- my music ---------- */
-.drop { text-align: center; padding: 48px 24px; border: 2px dashed #cfcec7; background: #f8f7f3; display: flex; flex-direction: column; align-items: center; gap: var(--s-10); margin-bottom: 16px; }
+.drop { text-align: center; padding: 48px 24px; border: 2px dashed #cfcec7; background: #f8f7f3; display: flex; flex-direction: column; align-items: center; gap: var(--s-10); }
 .drop h2 { font-size: var(--fs-24); } .drop p { max-width: 560px; }
 .lib { display: flex; flex-direction: column; gap: var(--s-6); }
 .lib-row { display: flex; gap: var(--s-8); align-items: center; }
@@ -914,10 +917,8 @@ html, body { overflow-x: clip; max-width: 100%; }
 .market-pay .btn { width: 100%; justify-content: center; }
 .market-strip { display: flex; align-items: center; gap: var(--s-10); flex-wrap: wrap; padding: var(--s-10) var(--s-14); border-radius: var(--r-14); border: 1px solid var(--accent); margin-bottom: var(--s-12); }
 .market-strip span { flex: 1 1 200px; font-size: var(--fs-14); }
-.market-entry { display: flex; align-items: center; gap: var(--s-16); }
-.market-entry .market-entry-text { flex: 1; display: grid; gap: var(--s-4); }
 @media (max-width: 700px) {
-  .market-grid { grid-template-columns: 1fr; } .market-entry { flex-wrap: wrap; }
+  .market-grid { grid-template-columns: 1fr; }
   .market .shelf-filters { flex-wrap: wrap; width: 100%; } .market .market-search { flex: 1 1 100%; } .market .shelf-filters > :not(.market-search) { flex: 1 1 0; min-width: 0; }
 }
 .market-form { display: grid; gap: var(--s-12); padding: var(--s-12) 0; }

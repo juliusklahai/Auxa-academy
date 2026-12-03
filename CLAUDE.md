@@ -5,3 +5,4 @@
 - Score and keys stay paper-white in both themes.
 - Copy: American spelling, no em dashes, warm and specific (see the voice table in `docs/DESIGN.md`).
 - Check every UI change at 393 px wide and on desktop, in dark and light.
+- Cards stacked on a page get their space from one rule (`.page > .card + .card` in `src/styles.css`). Don't give a card its own margin-top or margin-bottom; if cards sit inside another container, give that container a `gap`.

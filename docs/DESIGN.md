@@ -71,7 +71,7 @@ Read this before you build or change any screen. Tokens live in `src/tokens.css`
 ### Space
 
 - Scale: `--s-2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48`.
-- Cards in a column are 16 apart.
+- Cards in a column are 16 apart. The rule `.page > .card + .card` does this for every page, so new cards need no margin of their own.
 - Inside a card, sections are 12 to 16 apart.
 - Controls in a row are 8 apart.
 - Touch targets are at least 40 × 40 on phones.

@@ -709,9 +709,10 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
         {scan && <SheetScan onClose={() => setScan(false)} onDone={(x) => { setScan(false); load(x); }} />}
         {!scan && <div className="drop card" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) onFile(f); }}>
           <Icon name="doc" size={40} stroke={1.4} />
-          <h2>Open your sheet music</h2>
+          <h2>Open your sheet music, or get one from the Marketplace</h2>
           <p className="muted">MusicXML from MuseScore, Sibelius, Finale, Dorico, Noteflight and others: <b>.musicxml</b>, <b>.xml</b> or compressed <b>.mxl</b>. Drop a file here or choose one, or scan a printed page or PDF.</p>
           <div className="row wrap" style={{ justifyContent: 'center' }}>
+            <button className="btn lime" onClick={() => { setMarketNote(''); setMarket(true); }}><Icon name="bag" size={15} /> Marketplace</button>
             <button className="btn dark" onClick={() => pickFile()}><Icon name="plus" size={15} /> Open MusicXML</button>
             <button className="btn dark" onClick={() => { if (!allowFeature(getAccount().ent, 'scan')) { openUpgrade('Scan printed sheet music with Pro'); return; } setScan(true); }}><Icon name="camera" size={15} /> Scan sheet music</button>
             <button className="btn" onClick={() => load(demoChoraleXml(), false)}>Try the SATB demo chorale</button>
@@ -719,11 +720,6 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
           {err && <p className="small tip">{err}</p>}
           <input ref={fileIn} type="file" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }} />
         </div>}
-        <div className="card market-entry">
-          <Icon name="bag" size={34} stroke={1.4} />
-          <div className="market-entry-text"><b>Marketplace</b><small className="muted">Sheet music you buy once and keep. Hear the first bars free.</small></div>
-          <button className="btn lime" onClick={() => { setMarketNote(''); setMarket(true); }}>Browse</button>
-        </div>
         <SongShelf onOpen={openSong} />
       </div>
     );
