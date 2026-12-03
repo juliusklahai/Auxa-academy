@@ -73,7 +73,8 @@ export default function App() {
   // the phone app opens on the lessons (or the voice studio for singers); the website on the overview
   // a refresh brings you back where you were (this browser tab only)
   const [saved] = useState(readRoute);
-  const [tab, setTab] = useState<Tab>(() => (saved?.tab as Tab) ?? (isNativeApp ? (appGoal() === 'voice' ? 'voice' : 'learn') : 'home'));
+  // back from a marketplace payment: open My Music, where the purchase is confirmed
+  const [tab, setTab] = useState<Tab>(() => new URLSearchParams(location.search).get('market') ? 'music' : (saved?.tab as Tab) ?? (isNativeApp ? (appGoal() === 'voice' ? 'voice' : 'learn') : 'home'));
   const [lesson, setLesson] = useState<Lesson | null>(() => (saved?.lesson ? lessonById(saved.lesson) ?? null : null));
   useEffect(() => writeRoute({ tab, lesson: lesson?.id ?? null }), [tab, lesson]);
   // moving to another page or lesson silences the coach and any notes still sounding

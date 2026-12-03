@@ -1,7 +1,7 @@
 // Stripe tells us about subscription changes. The paid period (+ 2 days grace) goes to pro_until or
 // plus_until depending on which price the subscription is on (so portal upgrades/downgrades just work).
 import Stripe from 'npm:stripe@17';
-import { admin } from '../_shared/util.ts';
+import { admin, creditMarket } from '../_shared/util.ts';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, { apiVersion: '2025-02-24.acacia' });
 const crypto = Stripe.createSubtleCryptoProvider();
@@ -37,6 +37,10 @@ Deno.serve(async (req) => {
     case 'checkout.session.completed': {
       const s = event.data.object as Stripe.Checkout.Session;
       if (s.subscription) await sync(String(s.subscription));
+      // a marketplace piece (one-time payment)
+      if (s.mode === 'payment' && s.metadata?.kind === 'market' && s.payment_status === 'paid' && s.metadata.user_id && s.metadata.item_id) {
+        await creditMarket({ user: s.metadata.user_id, item: s.metadata.item_id, provider: 'stripe', external: s.id, amount: s.amount_total, currency: s.currency ?? 'usd' });
+      }
       break;
     }
     case 'invoice.paid': {

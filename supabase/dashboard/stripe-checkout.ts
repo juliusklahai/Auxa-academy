@@ -29,6 +29,12 @@ const APP_URL = (req?: Request) => {
   return r.startsWith(BASE_URL) && !r.includes('?') ? r : BASE_URL;
 };
 
+/** Record a marketplace purchase once (the same payment or the same piece twice does nothing). */
+async function creditMarket(p: { user: string; item: string; provider: 'stripe' | 'monime'; external: string; amount: number | null; currency: string }) {
+  const { error } = await admin().from('market_purchases').insert({ user_id: p.user, item_id: p.item, provider: p.provider, external_id: p.external, amount_minor: p.amount, currency: p.currency });
+  return error ? 'already owned' : 'credited';
+}
+
 // ---- function ----
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, { apiVersion: '2025-02-24.acacia' });
 const PRICES: Record<string, string | undefined> = { pro: Deno.env.get('STRIPE_PRICE_PRO'), plus: Deno.env.get('STRIPE_PRICE_PLUS') };

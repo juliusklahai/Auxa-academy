@@ -27,6 +27,12 @@ const APP_URL = (req?: Request) => {
   return r.startsWith(BASE_URL) && !r.includes('?') ? r : BASE_URL;
 };
 
+/** Record a marketplace purchase once (the same payment or the same piece twice does nothing). */
+async function creditMarket(p: { user: string; item: string; provider: 'stripe' | 'monime'; external: string; amount: number | null; currency: string }) {
+  const { error } = await admin().from('market_purchases').insert({ user_id: p.user, item_id: p.item, provider: p.provider, external_id: p.external, amount_minor: p.amount, currency: p.currency });
+  return error ? 'already owned' : 'credited';
+}
+
 // ---- function ----
 const PASSES: Record<string, { name: string; env: string }> = {
   pass_pro: { name: 'Auxa Pro, 1 month', env: 'MONIME_PRICE_PRO' },

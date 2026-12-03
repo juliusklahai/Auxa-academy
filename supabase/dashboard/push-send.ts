@@ -31,6 +31,12 @@ const APP_URL = (req?: Request) => {
   return r.startsWith(BASE_URL) && !r.includes('?') ? r : BASE_URL;
 };
 
+/** Record a marketplace purchase once (the same payment or the same piece twice does nothing). */
+async function creditMarket(p: { user: string; item: string; provider: 'stripe' | 'monime'; external: string; amount: number | null; currency: string }) {
+  const { error } = await admin().from('market_purchases').insert({ user_id: p.user, item_id: p.item, provider: p.provider, external_id: p.external, amount_minor: p.amount, currency: p.currency });
+  return error ? 'already owned' : 'credited';
+}
+
 // ---- function ----
 type Device = { id: number; kind: 'fcm' | 'web'; token: string; sub: { endpoint: string; keys: { p256dh: string; auth: string } } | null };
 

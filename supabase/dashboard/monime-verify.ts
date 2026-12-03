@@ -32,6 +32,12 @@ const APP_URL = (req?: Request) => {
   return r.startsWith(BASE_URL) && !r.includes('?') ? r : BASE_URL;
 };
 
+/** Record a marketplace purchase once (the same payment or the same piece twice does nothing). */
+async function creditMarket(p: { user: string; item: string; provider: 'stripe' | 'monime'; external: string; amount: number | null; currency: string }) {
+  const { error } = await admin().from('market_purchases').insert({ user_id: p.user, item_id: p.item, provider: p.provider, external_id: p.external, amount_minor: p.amount, currency: p.currency });
+  return error ? 'already owned' : 'credited';
+}
+
 // ---- function ----
 const DAYS: Record<string, number> = { pass_pro: 31, pass_plus: 31 };
 const TIER: Record<string, string> = { pass_pro: 'pro', pass_plus: 'plus' };
@@ -41,6 +47,12 @@ async function credit(sessionId: string, expectUser?: string) {
   const r = await fetch(`https://api.monime.io/v1/checkout-sessions/${encodeURIComponent(sessionId)}`, { headers: H() });
   const s = (await r.json().catch(() => null))?.result;
   if (!s || s.status !== 'completed') return { ok: false, status: s?.status ?? 'unknown' };
+  // a marketplace piece (one-time payment)
+  if (s.metadata?.kind === 'market' && s.metadata.user_id && s.metadata.item_id) {
+    if (expectUser && expectUser !== s.metadata.user_id) return { ok: false, status: 'mismatch' };
+    const paid = (s.lineItems?.data ?? s.lineItems ?? []).reduce((a: number, li: { price?: { value?: number }; quantity?: number }) => a + (li.price?.value ?? 0) * (li.quantity ?? 1), 0);
+    return { ok: true, status: await creditMarket({ user: s.metadata.user_id, item: s.metadata.item_id, provider: 'monime', external: s.id, amount: paid || null, currency: 'SLE' }) };
+  }
   const userId = s.metadata?.user_id, plan = s.metadata?.plan;
   if (!userId || !DAYS[plan] || (expectUser && expectUser !== userId)) return { ok: false, status: 'mismatch' };
   const db = admin();

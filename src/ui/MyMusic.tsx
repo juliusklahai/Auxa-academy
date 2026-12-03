@@ -28,6 +28,8 @@ import { transposedKey } from './keyname';
 import { KeyboardArea } from './KeyboardArea';
 import { allowFeature, allowSong } from '../account/gate';
 import { getAccount, openUpgrade, useAccount } from '../account/store';
+import { confirmReturn, fullXml, previewXml, refreshOwned, usd, type MarketItem } from '../market/store';
+import { Market } from './Market';
 import { Icon } from './Icon';
 import { icon, ReportCard } from './LessonView';
 import type { KeyMark } from './Piano';
@@ -113,6 +115,40 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   const pausedAt = useRef<number | null>(null);
   const [feed, setFeed] = useState<{ kind: Feedback['kind']; text: string; id: number }[]>([]);
   const [report, setReport] = useState<AssessmentReport | null>(null);
+  // the marketplace: the store page, and the piece from it that is open (a free preview or one you bought)
+  const [market, setMarket] = useState(false);
+  const [marketBuy, setMarketBuy] = useState<string | undefined>();
+  const [marketNote, setMarketNote] = useState('');
+  const [mctx, setMctx] = useState<{ item: MarketItem; preview: boolean } | null>(null);
+  const acctNow = useAccount();
+  useEffect(() => {
+    if (!acctNow.ready) return;
+    if (new URLSearchParams(location.search).get('market')) {
+      setMarket(true);
+      setMarketNote('Checking your payment…');
+      void confirmReturn().then((r) => setMarketNote(!r ? '' : r.ok ? "It's yours. Open it below, or download the PDF." : r.item ? "Your payment hasn't come through yet. If you paid, it will show up under Yours in a minute." : ''));
+    } else void refreshOwned();
+  }, [acctNow.ready, acctNow.user?.id]); // eslint-disable-line
+  const openMarket = async (it: MarketItem, preview: boolean) => {
+    try {
+      const x = preview ? await previewXml(it) : await fullXml(it);
+      if (load(x, false)) { setMctx({ item: it, preview }); setMarket(false); setMarketBuy(undefined); }
+    } catch (e) { setMarketNote(humanError(e, preview ? 'The preview' : 'Opening the piece')); }
+  };
+  const marketPdf = async (it: MarketItem) => {
+    setMarketNote('Making the PDF…');
+    try {
+      const { scorePdf } = await import('../market/pdf');
+      const p = getAccount().profile;
+      const blob = await scorePdf(await fullXml(it), { title: it.title, composer: it.composer, licensedTo: p?.display_name || p?.email || 'you' });
+      const saved = await saveBlob(blob, `${it.title.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'score'}.pdf`);
+      setMarketNote(`The PDF is in ${saved.where}.`);
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') { setMarketNote(''); return; }
+      setMarketNote(e instanceof NeedsUpdate ? (e as Error).message : humanError(e, 'Making the PDF'));
+    }
+  };
+  const closeScore = () => { stop(); setScore(null); setNaming(null); if (mctx) { setMctx(null); setMarket(true); } };
   // the guide hands' feelings: a correct note makes its fingertips glow, a pass makes them celebrate
   const [right, setRight] = useState({ n: 0, ev: 0 });
   const [win, setWin] = useState(0);
@@ -642,6 +678,10 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   const measOpts = score?.measures.map((m, i) => <option key={i} value={i}>{i + 1}{m.number !== String(i + 1) ? ` (bar ${m.number})` : ''}</option>);
   const input = sing ? 'Voice' : midiIn.devices.length ? 'MIDI' : mic.active ? 'Microphone' : 'Touch / keys';
 
+  if (!score && market) {
+    return <Market notice={marketNote} buyFirst={marketBuy} onClose={() => { setMarket(false); setMarketNote(''); setMarketBuy(undefined); }}
+      onPreview={(it) => void openMarket(it, true)} onOpen={(it) => void openMarket(it, false)} onPdf={(it) => void marketPdf(it)} />;
+  }
   if (!score) {
     return (
       <div className="page">
@@ -679,6 +719,11 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
           {err && <p className="small tip">{err}</p>}
           <input ref={fileIn} type="file" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }} />
         </div>}
+        <div className="card market-entry">
+          <Icon name="bag" size={34} stroke={1.4} />
+          <div className="market-entry-text"><b>Marketplace</b><small className="muted">Sheet music you buy once and keep. Hear the first bars free.</small></div>
+          <button className="btn lime" onClick={() => { setMarketNote(''); setMarket(true); }}>Browse</button>
+        </div>
         <SongShelf onOpen={openSong} />
       </div>
     );
@@ -741,8 +786,18 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
         ['Parts', score.parts.length],
       ]}>
         {curItem.current && naming?.id !== curItem.current.id && <button className="icon-btn head-rename" onClick={() => setNaming({ id: curItem.current!.id, text: score.title })} aria-label="Rename this score" title="Rename"><Icon name="edit" size={15} /></button>}
-        <button className="icon-btn head-close" onClick={() => { stop(); setScore(null); setNaming(null); }} aria-label="Close this score" title="Close this score"><Icon name="close" size={16} /></button>
+        <button className="icon-btn head-close" onClick={closeScore} aria-label="Close this score" title="Close this score"><Icon name="close" size={16} /></button>
       </PageHead>
+      {mctx && (
+        <div className="market-strip">
+          {mctx.preview
+            ? <><span>Free preview: the first {mctx.item.preview_bars} bars of <b>{mctx.item.title}</b>.</span>
+                <button className="btn lime" onClick={() => { setMarketBuy(mctx.item.id); closeScore(); }}>Buy it · {usd(mctx.item.price_usd_cents)}</button></>
+            : <><span><b>{mctx.item.title}</b> is yours, from the marketplace.</span>
+                <button className="btn" onClick={() => void marketPdf(mctx.item)}><Icon name="download" size={14} /> PDF</button></>}
+          {marketNote && <small className="muted">{marketNote}</small>}
+        </div>
+      )}
       {curItem.current && naming?.id === curItem.current.id && (
         <form className="rename-row head" onSubmit={(e) => { e.preventDefault(); void rename(curItem.current!, naming.text); }}>
           <input autoFocus value={naming.text} onChange={(e) => setNaming({ id: naming.id, text: e.target.value })} aria-label="New name" maxLength={120} />

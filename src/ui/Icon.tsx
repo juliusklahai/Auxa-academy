@@ -49,6 +49,7 @@ const P: Record<string, string> = {
   edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   pin: 'M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   bookmark: 'M6 3h12v18l-6-4-6 4z',
+  bag: 'M5 8h14l-1.2 13H6.2z M9 8V6.5a3 3 0 0 1 6 0V8',
   expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
 };
 

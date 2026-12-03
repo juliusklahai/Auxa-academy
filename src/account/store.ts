@@ -167,7 +167,7 @@ export async function signInWithGoogle() {
 export async function signOut() {
   try { localStorage.removeItem('maestro.guest.v1'); } catch { /* ignore */ } await (await supabase()).auth.signOut(); }
 
-async function callFn(name: string, body: Record<string, unknown>) {
+export async function callFn(name: string, body: Record<string, unknown>) {
   const sb = await supabase();
   const { data, error } = await sb.functions.invoke(name, { body, headers: { 'x-return-to': location.origin + location.pathname } });
   if (error) throw new Error((data as { error?: string })?.error ?? error.message);

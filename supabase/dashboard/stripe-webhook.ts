@@ -29,6 +29,12 @@ const APP_URL = (req?: Request) => {
   return r.startsWith(BASE_URL) && !r.includes('?') ? r : BASE_URL;
 };
 
+/** Record a marketplace purchase once (the same payment or the same piece twice does nothing). */
+async function creditMarket(p: { user: string; item: string; provider: 'stripe' | 'monime'; external: string; amount: number | null; currency: string }) {
+  const { error } = await admin().from('market_purchases').insert({ user_id: p.user, item_id: p.item, provider: p.provider, external_id: p.external, amount_minor: p.amount, currency: p.currency });
+  return error ? 'already owned' : 'credited';
+}
+
 // ---- function ----
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, { apiVersion: '2025-02-24.acacia' });
 const crypto = Stripe.createSubtleCryptoProvider();
@@ -64,6 +70,10 @@ Deno.serve(async (req) => {
     case 'checkout.session.completed': {
       const s = event.data.object as Stripe.Checkout.Session;
       if (s.subscription) await sync(String(s.subscription));
+      // a marketplace piece (one-time payment)
+      if (s.mode === 'payment' && s.metadata?.kind === 'market' && s.payment_status === 'paid' && s.metadata.user_id && s.metadata.item_id) {
+        await creditMarket({ user: s.metadata.user_id, item: s.metadata.item_id, provider: 'stripe', external: s.id, amount: s.amount_total, currency: s.currency ?? 'usd' });
+      }
       break;
     }
     case 'invoice.paid': {

@@ -1,4 +1,5 @@
 // Account UI: sign in, plan status, upgrade (Stripe subscriptions or Monime passes), and the admin page.
+import { AdminMarket } from './AdminMarket';
 import { humanError } from './copy';
 import { isNativeApp, native, storeBilling } from '../native/bridge';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -476,6 +477,7 @@ export function AdminView() {
         </table>
       </div>
       <NewsAdmin />
+      <AdminMarket />
       <PaymentTest onDone={() => adminPayments().then(setPays).catch(() => undefined)} />
       <Payments pays={pays} people={rows} />
     </div>
