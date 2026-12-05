@@ -4,6 +4,7 @@
 //   { action: 'confirm', provider, id } -> re-reads the payment from the provider and records the purchase
 // The Stripe webhook and the Monime webhook record purchases too; whichever comes first wins, once.
 // Prices always come from the database, never from the app.
+// a placeholder until the key is added, so the function still starts and can say card payments aren't set up
 import Stripe from 'npm:stripe@17';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -39,7 +40,8 @@ async function creditMarket(p: { user: string; item: string; provider: 'stripe' 
 }
 
 // ---- function ----
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, { apiVersion: '2025-02-24.acacia' });
+const STRIPE_KEY = Deno.env.get('STRIPE_SECRET_KEY');
+const stripe = new Stripe(STRIPE_KEY ?? 'sk_not_set', { apiVersion: '2025-02-24.acacia' });
 const MONIME = () => ({ Authorization: `Bearer ${Deno.env.get('MONIME_ACCESS_TOKEN')}`, 'Monime-Space-Id': Deno.env.get('MONIME_SPACE_ID')! });
 
 Deno.serve(async (req) => {
@@ -51,6 +53,7 @@ Deno.serve(async (req) => {
 
   if (body.action === 'confirm') {
     if (body.provider === 'stripe' && body.id) {
+      if (!STRIPE_KEY) return json({ ok: false, status: 'card payments not set up' });
       const s = await stripe.checkout.sessions.retrieve(body.id).catch(() => null);
       if (!s || s.payment_status !== 'paid' || s.metadata?.kind !== 'market' || s.metadata.user_id !== user.id) return json({ ok: false, status: s?.payment_status ?? 'unknown' });
       return json({ ok: true, item: s.metadata.item_id, status: await creditMarket({ user: user.id, item: s.metadata.item_id, provider: 'stripe', external: s.id, amount: s.amount_total, currency: s.currency ?? 'usd' }) });
@@ -74,6 +77,7 @@ Deno.serve(async (req) => {
   const back = APP_URL(req);
 
   if (body.provider === 'stripe') {
+    if (!STRIPE_KEY) return json({ error: "Card payments aren't set up yet. Try mobile money for now." }, 503);
     const { data: prof } = await db.from('profiles').select('stripe_customer_id,email').eq('id', user.id).single();
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',

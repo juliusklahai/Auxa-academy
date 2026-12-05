@@ -11,8 +11,10 @@ for (const name of readdirSync(root).filter((d) => !d.startsWith('_') && !d.incl
   const head = src.filter((l) => l.startsWith('//'));
   const imports = src.filter((l) => l.startsWith('import ') && !l.includes('_shared'));
   const body = src.filter((l) => !l.startsWith('//') && !l.startsWith('import ')).join('\n').trim();
-  const allImports = [...new Set([...imports, ...utilImports])];
-  const out = [`// ${name}: paste this whole file into Supabase → Edge Functions → ${name} (generated, do not edit here)`, ...head, ...allImports, '', '// ---- shared helpers ----', utilBody, '', '// ---- function ----', body, ''].join('\n');
+  // a function that keeps its own helpers (no _shared import) is copied as it is
+  const usesUtil = src.some((l) => l.startsWith('import ') && l.includes('_shared/util'));
+  const allImports = usesUtil ? [...new Set([...imports, ...utilImports])] : imports;
+  const out = [`// ${name}: paste this whole file into Supabase → Edge Functions → ${name} (generated, do not edit here)`, ...head, ...allImports, '', ...(usesUtil ? ['// ---- shared helpers ----', utilBody, ''] : []), '// ---- function ----', body, ''].join('\n');
   writeFileSync(`supabase/dashboard/${name}.ts`, out);
   console.log(name, out.length);
 }

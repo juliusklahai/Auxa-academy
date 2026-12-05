@@ -3,11 +3,14 @@
 import Stripe from 'npm:stripe@17';
 import { admin, creditMarket } from '../_shared/util.ts';
 
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, { apiVersion: '2025-02-24.acacia' });
+const STRIPE_KEY = Deno.env.get('STRIPE_SECRET_KEY');
+// a placeholder until the key is added, so the function still starts and can say card payments aren't set up
+const stripe = new Stripe(STRIPE_KEY ?? 'sk_not_set', { apiVersion: '2025-02-24.acacia' });
 const crypto = Stripe.createSubtleCryptoProvider();
 const PLUS_PRICE = Deno.env.get('STRIPE_PRICE_PLUS');
 
 Deno.serve(async (req) => {
+  if (!STRIPE_KEY) return new Response('Stripe is not set up', { status: 503 });
   const sig = req.headers.get('Stripe-Signature') ?? '';
   const body = await req.text();
   let event: Stripe.Event;
