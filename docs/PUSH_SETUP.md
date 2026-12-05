@@ -20,6 +20,9 @@ Until Firebase is set up, the Android app checks for news every hour.
 
 Browser push now works. Nothing else is needed: the function makes its own browser push keys on first use.
 
+
+> **After any redeploy from the dashboard editor**, open the function's Settings and check "Verify JWT". Redeploying can turn it back on. It must stay **off** for `push-send`, `stripe-webhook` and `monime-verify` (they are called by the database, Stripe and Monime, which send no sign-in), and **on** for everything else.
+
 ## 2. Firebase for the Android app (about 10 minutes, free)
 
 Firebase is Google's free service that delivers notifications to Android phones instantly.

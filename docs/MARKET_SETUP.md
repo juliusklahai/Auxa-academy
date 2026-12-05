@@ -27,6 +27,9 @@ Paste each file from `supabase/dashboard/` into the function of the same name, t
 
 Your Stripe and Monime webhooks stay exactly as they are.
 
+
+> **After any redeploy from the dashboard editor**, open the function's Settings and check "Verify JWT". Redeploying can turn it back on. It must stay **off** for `push-send`, `stripe-webhook` and `monime-verify` (they are called by the database, Stripe and Monime, which send no sign-in), and **on** for everything else.
+
 ## 3. Sell something
 
 1. Go to **Admin → Marketplace → Upload a piece**.
