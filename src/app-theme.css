@@ -1497,3 +1497,14 @@ html .lib-card .lib, html.native .lib-card .lib { scrollbar-width: thin !importa
 .news-pop li { padding: 10px 12px; gap: var(--s-4); }
 .news-pop li b { font-size: var(--fs-15); }
 .news-pop li small { font-size: var(--fs-11); letter-spacing: .02em; }
+/* plans: yearly, lifetime and passes */
+.pw-plan-wrap { display: grid; gap: var(--s-6); }
+.pw-group { color: var(--muted); font-size: var(--fs-12); text-transform: uppercase; letter-spacing: .08em; margin-top: var(--s-8); }
+.pw-plan b { display: flex; align-items: center; gap: var(--s-6); flex-wrap: wrap; }
+.pw-save, .pw-trial { font-style: normal; font-size: var(--fs-11); font-weight: 600; padding: 2px var(--s-6); border-radius: var(--r-pill); line-height: 1.4; }
+.pw-save { background: color-mix(in srgb, var(--warm) 22%, transparent); color: var(--ink); }
+.pw-trial { background: color-mix(in srgb, var(--lime) 22%, transparent); color: var(--ink); }
+.tier-buy .tier-opt { display: flex; justify-content: space-between; gap: var(--s-8); text-align: left; height: auto; min-height: 42px; padding-top: var(--s-8); padding-bottom: var(--s-8); }
+.tier-buy .tier-opt span { font-size: var(--fs-13); }
+.pw-plan.main .pw-save, .pw-plan.main .pw-trial { background: rgba(20, 20, 20, .12); color: #141414; }
+.tier-buy .tier-opt b { white-space: nowrap; align-self: center; } .tier-buy .tier-opt span { flex: 1; min-width: 0; }

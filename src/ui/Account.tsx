@@ -4,7 +4,8 @@ import { humanError } from './copy';
 import { isNativeApp, native, storeBilling } from '../native/bridge';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Select } from './Select';
-import { ACCOUNTS_ENABLED, MONIME_ENABLED, PLANS, type PlanOption } from '../account/config';
+import { useOffers } from '../account/available';
+import { ACCOUNTS_ENABLED, MONIME_ENABLED, PLANS, TRIAL_DAYS, type PlanOption } from '../account/config';
 import { deleteNews, fetchNews, postNews, type News } from '../notify';
 import { TIER_NAME } from '../account/gate';
 import { toggleTheme, useTheme } from './theme';
@@ -137,12 +138,12 @@ export function AccountCard({ bare }: { bare?: boolean }) {
         <>
           <div className="acct-who">
             <span className="avatar">{(p?.email ?? '?')[0].toUpperCase()}</span>
-            <div><b>{p?.email}</b><small className="muted">{a.ent.admin ? 'Admin: every course unlocked' : a.ent.pro ? `${TIER_NAME[a.ent.tier]} until ${fmtDate((a.ent.plus ? p?.plus_until : p?.pro_until) ?? null)}${p?.pro_source === 'stripe' ? ' (renews automatically)' : ''}` : 'Free plan'}</small></div>
+            <div><b>{p?.email}</b><small className="muted">{a.ent.admin ? 'Admin: every course unlocked' : a.ent.plus && p?.plus_until && new Date(p.plus_until).getFullYear() >= 2900 ? 'Plus for life' : a.ent.pro ? `${TIER_NAME[a.ent.tier]} until ${fmtDate((a.ent.plus ? p?.plus_until : p?.pro_until) ?? null)}${p?.pro_source === 'stripe' && p?.stripe_status && p.stripe_status !== 'canceled' ? ' (renews automatically)' : ''}` : 'Free plan'}</small></div>
           </div>
           <div className="acct-actions">
             {!a.ent.pro && <button className="btn lime" onClick={() => openUpgrade('Choose your plan')}>Upgrade</button>}
             {a.ent.pro && !a.ent.plus && !a.ent.admin && <button className="btn lime" onClick={() => openUpgrade('Go further with Plus')}>Upgrade to Plus</button>}
-            {p?.pro_source === 'monime' && a.ent.pro && !a.ent.admin && <button className="btn ghost" onClick={() => openUpgrade('Add another month')}>Add a month</button>}
+            {p?.pro_source === 'monime' && a.ent.pro && !a.ent.admin && <button className="btn ghost" onClick={() => openUpgrade('Add more time')}>Add more time</button>}
             {p?.stripe_status && <button className="btn ghost" onClick={() => openBillingPortal().catch((e) => alert(e.message))}>Manage card subscription</button>}
             <button className="btn ghost" onClick={() => void refreshProfile()}>Refresh</button>
             <button className="btn ghost" onClick={() => void signOut()}>Sign out</button>
@@ -230,6 +231,7 @@ export const PERKS: Record<'pro' | 'plus', readonly string[]> = { pro: PLAN_ITEM
 export function UpgradeSheet() {
   const reason = useUpgrade();
   const a = useAccount();
+  const offers = useOffers();
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   if (!reason || !ACCOUNTS_ENABLED) return null;
@@ -246,16 +248,16 @@ export function UpgradeSheet() {
         <div className="tier-grid">
           {tiers.map((t) => {
             // installed from an app store: that store's own billing only (outside payment links are not allowed)
-            const opts = storeBilling ? [] : PLANS.filter((p) => p.tier === t && (p.provider === 'stripe' || MONIME_ENABLED));
+            const opts = storeBilling ? [] : offers(t, { monime: MONIME_ENABLED });
             return (
               <div key={t} className={`tier ${t}`}>
                 <div className="tier-head"><b>{TIER_NAME[t]}</b>{t === 'plus' && <span className="tag">Everything</span>}</div>
                 <ul className="pro-list">{PERKS[t].map((x) => <li key={x}><Icon name="check" size={14} /> {x}</li>)}</ul>
                 <div className="tier-buy">
                   {opts.map((p) => (
-                    <button key={p.id} className={`btn ${p.provider === 'stripe' ? (t === 'plus' ? 'lime' : 'dark') : 'ghost'}`} disabled={!a.user || !!busy} onClick={() => void buy(p)}
+                    <button key={p.id} className={`btn tier-opt ${p.provider === 'stripe' && p.best ? (t === 'plus' ? 'lime' : 'dark') : 'ghost'}`} disabled={!a.user || !!busy} onClick={() => void buy(p)}
                       title={p.note}>
-                      {busy === p.id ? 'Opening…' : <>{p.provider === 'stripe' ? 'Card' : 'Mobile money'} · {p.price}</>}
+                      {busy === p.id ? 'Opening…' : <><span>{p.provider === 'stripe' ? 'Card' : 'Mobile money'} · {p.title}{p.save ? ` · ${p.save}` : ''}{p.trial ? ` · ${TRIAL_DAYS} days free` : ''}</span><b>{p.price}</b></>}
                     </button>
                   ))}
                 </div>
@@ -265,7 +267,7 @@ export function UpgradeSheet() {
         </div>
         {storeBilling && <p className="small tip">Buying {storeBilling === 'play' ? 'through Google Play' : 'through the App Store'} is coming to this version soon. A plan you already have on your account works here too.</p>}
         {err && <p className="err small">{err}</p>}
-        <p className="muted small">{a.user ? 'Card plans renew monthly and can be cancelled any time. Mobile money passes last 1 month and never auto-renew.' : 'Sign in first, then pick a plan.'} {FREE_LINE}</p>
+        <p className="muted small">{a.user ? 'Card plans renew monthly or yearly until you cancel, any time. Yearly plans start with a free week. Mobile money passes never renew.' : 'Sign in first, then pick a plan.'} {FREE_LINE}</p>
       </div>
     </div>
   );
@@ -388,7 +390,7 @@ function PaymentTest({ onDone }: { onDone: () => void }) {
     <div className="card">
       <div className="card-head"><b>Payment test</b><span className="muted small">Real links, your account</span></div>
       <p className="muted small">Each button starts the real checkout, exactly as a learner would. You can stop on the payment page to check the link and the price, or pay a small amount to test the whole path: when it completes, the payment appears under Recent payments and your account is credited (harmless for an admin). Stripe in test mode accepts the card 4242 4242 4242 4242.</p>
-      <div className="pay-test-btns">{PLANS.map((p) => <button key={p.id} className="btn" disabled={!!busy} onClick={() => void open(p.id, p.provider)}>{busy === p.id ? 'Opening…' : `${p.title} (${p.provider === 'stripe' ? 'card' : 'Monime'})`}</button>)}</div>
+      <div className="pay-test-btns">{PLANS.map((p) => <button key={p.id} className="btn" disabled={!!busy} onClick={() => void open(p.id, p.provider)}>{busy === p.id ? 'Opening…' : `${TIER_NAME[p.tier]} ${p.title.toLowerCase()} (${p.provider === 'stripe' ? 'card' : 'Monime'})`}</button>)}</div>
       <form className="acct-row pay-test-check" onSubmit={(e) => { e.preventDefault(); void check(); }}>
         <input placeholder="Monime checkout session id (cs_…)" value={sid} onChange={(e) => setSid(e.target.value)} />
         <button className="btn dark" disabled={busy === 'check'}>{busy === 'check' ? 'Checking…' : 'Check session'}</button>

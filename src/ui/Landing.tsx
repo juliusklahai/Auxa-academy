@@ -23,7 +23,7 @@ const FAQ: [string, string][] = [
   ['How does it hear me?', 'Your phone’s microphone. Auxa picks out the notes you play, even softly, and tells you right away which were right.'],
   ['I have never played before. Is that fine?', 'Yes. Level 0 starts with finding middle C. Every new key comes with short songs where the band plays and you add just that key.'],
   ['Can I learn to sing too?', 'Yes. The singing coach starts gentle and encouraging, and gets strict about pitch only when you ask it to.'],
-  ['What is free?', `Everything you need to start: the basics, beginner songs and the Easy singing coach. Pro is ${price('pro') || 'monthly'}, or ${price('pass_pro') || 'a monthly pass'} by mobile money.`],
+  ['What is free?', `Everything you need to start: the basics, beginner songs and the Easy singing coach. Pro is ${price('pro') || 'monthly'} or ${price('pro_year') || 'yearly'}, or ${price('pass_pro') || 'a monthly pass'} by mobile money. Yearly plans start with a free week.`],
   ['Can I pay with Orange Money or Afrimoney?', 'Yes. Mobile money buys a one-month pass that never renews by itself. Cards renew monthly and you can cancel any time.'],
   ['Does it work offline?', 'Once opened, lessons keep working without data. Your progress syncs when you are back online.'],
 ];
@@ -91,8 +91,8 @@ export function Landing({ onStart, returning = false }: { onStart: () => void; r
         </div>
         <div className="lp-plans">
           <Plan name="Free" price="SLE 0" note="Free for good" who={PLAN_WHO.free} items={PLAN_ITEMS.free} onPick={start} cta="Start free" />
-          <Plan name="Pro" price={price('pro')} note={`or ${price('pass_pro')} a month by mobile money`} who={PLAN_WHO.pro} items={PLAN_ITEMS.pro} onPick={() => setAuth('signup')} cta="Get Pro" />
-          <Plan name="Plus" price={price('plus')} note={`or ${price('pass_plus')} a month by mobile money`} who={PLAN_WHO.plus} items={PLAN_ITEMS.plus} onPick={() => setAuth('signup')} cta="Get Plus" best />
+          <Plan name="Pro" price={price('pro')} note={`or ${price('pro_year')} (${PLANS.find((x) => x.id === 'pro_year')?.save?.toLowerCase() ?? 'save'}), or ${price('pass_pro')} a month by mobile money`} who={PLAN_WHO.pro} items={PLAN_ITEMS.pro} onPick={() => setAuth('signup')} cta="Get Pro" />
+          <Plan name="Plus" price={price('plus')} note={`or ${price('plus_year')} (${PLANS.find((x) => x.id === 'plus_year')?.save?.toLowerCase() ?? 'save'}), or ${price('pass_plus')} a month by mobile money`} who={PLAN_WHO.plus} items={PLAN_ITEMS.plus} onPick={() => setAuth('signup')} cta="Get Plus" best />
         </div>
       </section>
 

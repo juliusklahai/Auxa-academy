@@ -4,7 +4,8 @@ import { AuxaWord } from './Brand';
 import { useEffect, useRef, useState } from 'react';
 import { audio } from '../audio/engine';
 import { onBack } from '../native/bridge';
-import { ACCOUNTS_ENABLED, MONIME_ENABLED, PLANS, type PlanOption } from '../account/config';
+import { useOffers } from '../account/available';
+import { ACCOUNTS_ENABLED, MONIME_ENABLED, TRIAL_DAYS, type PlanOption } from '../account/config';
 import { TIER_NAME } from '../account/gate';
 import { closeUpgrade, refreshProfile, startCheckout, useAccount } from '../account/store';
 import { PERKS, SignInForm } from './Account';
@@ -278,7 +279,8 @@ export function Paywall({ reason, onClose }: { reason?: string | null; onClose: 
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   const [showSignIn, setShowSignIn] = useState(false);
-  const opts = PLANS.filter((p) => p.tier === tier && (p.provider === 'stripe' || MONIME_ENABLED));
+  const offers = useOffers();
+  const opts = offers(tier, { monime: MONIME_ENABLED });
   const buy = async (p: PlanOption) => {
     setBusy(p.id); setErr('');
     try { await startCheckout(p.id, p.provider); } catch (x) { setErr((x as Error).message); setBusy(''); }
@@ -304,11 +306,17 @@ export function Paywall({ reason, onClose }: { reason?: string | null; onClose: 
         <ul className="pw-perks">{PERKS[tier].map((x) => <li key={x}><span><Icon name="check" size={14} /></span>{x}</li>)}</ul>
         {a.ent[tier] ? <p className="pw-have"><Icon name="check" size={16} /> You have {TIER_NAME[tier]}. Enjoy!</p> : (
           <div className="pw-buy">
-            {opts.map((p) => (
-              <button key={p.id} className={`pw-plan ${p.provider === 'stripe' ? 'main' : ''}`} disabled={!!busy || !a.user} onClick={() => void buy(p)}>
-                <span><b>{p.provider === 'stripe' ? 'Monthly' : '1-month pass'}</b><small>{p.note}</small></span>
-                <strong>{busy === p.id ? 'Opening…' : p.price}</strong>
-              </button>
+            {opts.map((p, i) => (
+              <div key={p.id} className="pw-plan-wrap">
+                {p.provider === 'monime' && opts[i - 1]?.provider !== 'monime' && <small className="pw-group">Mobile money</small>}
+                <button className={`pw-plan ${p.best && p.provider === 'stripe' ? 'main' : ''}`} disabled={!!busy || !a.user} onClick={() => void buy(p)}>
+                  <span>
+                    <b>{p.title}{p.save && <em className="pw-save">{p.save}</em>}{p.trial && <em className="pw-trial">{TRIAL_DAYS} days free</em>}</b>
+                    <small>{p.perMonth ? `${p.perMonth}. ` : ''}{p.note}</small>
+                  </span>
+                  <strong>{busy === p.id ? 'Opening…' : p.price}</strong>
+                </button>
+              </div>
             ))}
             {!a.user && (showSignIn ? <div className="ob-form"><SignInForm compact start="signup" /></div> : <button className="btn dark pw-signin" onClick={() => setShowSignIn(true)}>Sign in or create an account to choose a plan</button>)}
           </div>
@@ -317,7 +325,7 @@ export function Paywall({ reason, onClose }: { reason?: string | null; onClose: 
       </div>
       <div className="ob-foot col">
         <button className="btn ghost ob-free" onClick={onClose}>Continue with Free</button>
-        <p className="pw-fine">{FREE_LINE} Monthly plans renew until cancelled; passes never renew. <button onClick={() => void restore()} disabled={busy === 'restore'}>{busy === 'restore' ? 'Checking…' : 'Restore purchases'}</button> · <a href="#/terms">Terms</a> · <a href="#/privacy">Privacy</a> · <a href="#/subscriptions">Subscriptions and refunds</a></p>
+        <p className="pw-fine">{FREE_LINE} Monthly and yearly card plans renew until cancelled; a free week on a first yearly plan is cancelled free any time before it ends. Passes never renew. <button onClick={() => void restore()} disabled={busy === 'restore'}>{busy === 'restore' ? 'Checking…' : 'Restore purchases'}</button> · <a href="#/terms">Terms</a> · <a href="#/privacy">Privacy</a> · <a href="#/subscriptions">Subscriptions and refunds</a></p>
       </div>
     </div>
   );

@@ -6,8 +6,8 @@
 // and it must be "completed" with our metadata. Each session can be credited only once.
 import { admin, caller, cors, creditMarket, json } from '../_shared/util.ts';
 
-const DAYS: Record<string, number> = { pass_pro: 31, pass_plus: 31 };
-const TIER: Record<string, string> = { pass_pro: 'pro', pass_plus: 'plus' };
+const DAYS: Record<string, number> = { pass_pro: 31, pass_plus: 31, pass_pro_year: 366, pass_plus_year: 366 };
+const TIER: Record<string, string> = { pass_pro: 'pro', pass_plus: 'plus', pass_pro_year: 'pro', pass_plus_year: 'plus' };
 const H = () => ({ Authorization: `Bearer ${Deno.env.get('MONIME_ACCESS_TOKEN')}`, 'Monime-Space-Id': Deno.env.get('MONIME_SPACE_ID')! });
 
 async function credit(sessionId: string, expectUser?: string) {
