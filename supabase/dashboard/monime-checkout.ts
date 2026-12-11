@@ -1,6 +1,7 @@
 // monime-checkout: paste this whole file into Supabase → Edge Functions → monime-checkout (generated, do not edit here)
 // Mobile money / local card payment through Monime: buys a 1-month or 12-month Pro or Plus pass (no auto-renewal).
-// { action: 'available' } lists the passes whose prices are set, so the app only shows those.
+// Monime has no price ids: the admin sets each pass's price in the Auxa portal (table pass_prices) and the
+// amount goes with the checkout. { action: 'available' } lists the passes on sale and their prices.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 // ---- shared helpers ----
@@ -35,23 +36,32 @@ async function creditMarket(p: { user: string; item: string; provider: 'stripe' 
 }
 
 // ---- function ----
-const PASSES: Record<string, { name: string; env: string }> = {
-  pass_pro: { name: 'Auxa Pro, 1 month', env: 'MONIME_PRICE_PRO' },
-  pass_plus: { name: 'Auxa Plus, 1 month', env: 'MONIME_PRICE_PLUS' },
-  pass_pro_year: { name: 'Auxa Pro, 12 months', env: 'MONIME_PRICE_PRO_YEAR' },
-  pass_plus_year: { name: 'Auxa Plus, 12 months', env: 'MONIME_PRICE_PLUS_YEAR' },
+const PASSES: Record<string, { name: string }> = {
+  pass_pro: { name: 'Auxa Pro, 1 month' },
+  pass_plus: { name: 'Auxa Plus, 1 month' },
+  pass_pro_year: { name: 'Auxa Pro, 12 months' },
+  pass_plus_year: { name: 'Auxa Plus, 12 months' },
 };
 const ready = () => !!Deno.env.get('MONIME_ACCESS_TOKEN') && !!Deno.env.get('MONIME_SPACE_ID');
+/** active pass prices from the admin portal, in minor units of SLE (100 = SLE 1) */
+async function prices(): Promise<Record<string, number>> {
+  const { data } = await admin().from('pass_prices').select('plan, amount_minor').eq('active', true);
+  return Object.fromEntries((data ?? []).filter((r) => PASSES[r.plan] && r.amount_minor > 0).map((r) => [r.plan, r.amount_minor]));
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const { plan, action } = await req.json().catch(() => ({})) as { plan?: string; action?: string };
-  if (action === 'available') return json({ plans: ready() ? Object.keys(PASSES).filter((k) => Number.isFinite(Number(Deno.env.get(PASSES[k].env) ?? NaN))) : [] });
+  if (action === 'available') {
+    if (!ready()) return json({ plans: [], prices: {} });
+    const p = await prices();
+    return json({ plans: Object.keys(p), prices: p });
+  }
   const user = await caller(req);
   if (!user) return json({ error: 'Please sign in first.' }, 401);
   const pass = PASSES[plan ?? ''];
-  const value = Number(Deno.env.get(pass?.env ?? '') ?? NaN); // in minor units of SLE (100 = SLE 1)
-  if (!pass || !Number.isFinite(value)) return json({ error: "That plan isn't available right now." }, 400);
+  const value = pass ? (await prices())[plan!] : undefined; // set by the admin, in minor units of SLE
+  if (!pass || !value || !ready()) return json({ error: "That plan isn't available right now." }, 400);
   const res = await fetch('https://api.monime.io/v1/checkout-sessions', {
     method: 'POST',
     headers: {

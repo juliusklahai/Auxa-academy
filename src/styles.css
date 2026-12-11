@@ -947,3 +947,5 @@ html, body { overflow-x: clip; max-width: 100%; }
 .light.black small { color: inherit; opacity: .7; }
 .light.black.correct { background: color-mix(in srgb, var(--ok) 55%, var(--key-black)); }
 .light.black.wrong, .light.black.missed { background: color-mix(in srgb, var(--bad) 55%, var(--key-black)); }
+/* admin: a short money field in a table */
+.admin-table .price-in { width: 120px; }

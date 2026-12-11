@@ -35,7 +35,8 @@ const P = {
 };
 const CARD = 'Card. Renews until you cancel, any time.';
 const MOMO = 'Orange Money, Afrimoney, bank or card. Never renews.';
-/** Prices shown to people. The real amounts live in Stripe, Monime and the server secrets. */
+/** Prices shown to people. Card prices live in Stripe; mobile money prices are set by the admin in the portal
+ *  (the labels here are only a fallback until the server answers). */
 export const PLANS: PlanOption[] = [
   { id: 'pro_year', tier: 'pro', provider: 'stripe', period: 'year', title: 'Yearly', price: P.proYear, note: CARD, trial: true, best: true, ...yearly(P.pro, P.proYear) },
   { id: 'pro', tier: 'pro', provider: 'stripe', period: 'month', title: 'Monthly', price: P.pro, note: CARD },
@@ -47,6 +48,16 @@ export const PLANS: PlanOption[] = [
   { id: 'pass_plus_year', tier: 'plus', provider: 'monime', period: 'year', title: '12-month pass', price: P.passPlusYear, note: MOMO, ...yearly(P.passPlus, P.passPlusYear) },
   { id: 'pass_plus', tier: 'plus', provider: 'monime', period: 'month', title: '1-month pass', price: P.passPlus, note: MOMO },
 ];
+/** A mobile money pass with the price the admin set in the portal (minor units of SLE). The per-month
+ *  and savings lines are worked out against the matching 1-month pass. */
+export function withPassPrice(p: PlanOption, prices: Record<string, number>): PlanOption {
+  if (p.provider !== 'monime' || !prices[p.id]) return p;
+  const label = (minor: number) => `SLE ${(minor / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+  const price = label(prices[p.id]);
+  if (p.period !== 'year') return { ...p, price };
+  const month = prices[p.id.replace('_year', '')];
+  return { ...p, price, perMonth: undefined, save: undefined, ...(month ? yearly(label(month), price) : {}) };
+}
 export const TRIAL_DAYS = 7;
 /** For lines like "Pro is $8.99 / month": the monthly card price of a tier. */
 export const monthlyLabel = (tier: 'pro' | 'plus') => PLANS.find((p) => p.tier === tier && p.provider === 'stripe' && p.period === 'month')?.price ?? '';

@@ -36,9 +36,6 @@ STRIPE_PRICE_PRO         the $8.99 price ID
 STRIPE_PRICE_PLUS        the $15.99 price ID
 MONIME_ACCESS_TOKEN      from Monime → Developers
 MONIME_SPACE_ID          spc-k6WbE8dEk5g4mAdq9fsFYzoKk8h
-MONIME_PRICE_PRO         20000
-MONIME_PRICE_PLUS        40000
-MONIME_WEBHOOK_SECRET    any long random text you make up
 APP_URL                  https://juliusklahai.github.io/Auxa-academy/
 APP_ORIGIN               https://juliusklahai.github.io
 ```
@@ -52,7 +49,8 @@ APP_ORIGIN               https://juliusklahai.github.io
 - **Monime:** add a webhook.
   - URL: `https://doanokaruapkzzskwiuj.supabase.co/functions/v1/monime-verify`
   - Event: `checkout_session.completed`
-  - Header: `x-maestro-secret`, set to the same value as `MONIME_WEBHOOK_SECRET`.
+  - No secret or header: the function re-reads every session from Monime before giving credit.
+  - Monime has no price ids. Set the pass prices in the Auxa portal: Account → Admin → Mobile money prices.
 
 ## 5. Sign-in
 

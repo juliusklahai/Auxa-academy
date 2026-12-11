@@ -16,3 +16,13 @@ describe('plans', () => {
     expect(lifetimeOpen(Date.UTC(2027, 1, 2), true)).toBe(false);
   });
 });
+
+describe('mobile money prices from the portal', () => {
+  it('shows the admin price and works out the yearly saving from it', async () => {
+    const { PLANS, withPassPrice } = await import('./config');
+    const year = withPassPrice(PLANS.find((p) => p.id === 'pass_pro_year')!, { pass_pro: 25000, pass_pro_year: 200000 });
+    expect(year.price).toBe('SLE 2,000');
+    expect(year.save).toBe('Save 33%');
+    expect(withPassPrice(PLANS.find((p) => p.id === 'pro')!, { pro: 1 }).price).toBe(PLANS.find((p) => p.id === 'pro')!.price);
+  });
+});

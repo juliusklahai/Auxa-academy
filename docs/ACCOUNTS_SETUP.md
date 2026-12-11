@@ -41,9 +41,6 @@ Enter them in **Edge Functions → Secrets**, or with `supabase secrets set NAME
 | STRIPE_PRICE_PLUS | The ID of the $15.99/month price |
 | MONIME_ACCESS_TOKEN | Monime dashboard → Developers |
 | MONIME_SPACE_ID | Monime dashboard (`spc-...`) |
-| MONIME_PRICE_PRO | Pro pass in minor units of SLE: `20000` (SLE 200) |
-| MONIME_PRICE_PLUS | Plus pass in minor units of SLE: `40000` (SLE 400) |
-| MONIME_WEBHOOK_SECRET | Any long random string you make up |
 | APP_URL | `https://juliusklahai.github.io/Auxa-academy/` |
 | APP_ORIGIN | `https://juliusklahai.github.io` |
 
@@ -52,17 +49,19 @@ Enter them in **Edge Functions → Secrets**, or with `supabase secrets set NAME
 1. Go to **Products**. You have two monthly prices: $8.99 (Pro) and $15.99 (Plus).
    Check which ID is which before setting STRIPE_PRICE_PRO and STRIPE_PRICE_PLUS.
 2. Go to **Developers → Webhooks → Add endpoint**:
-   - URL: `https://<ref>.supabase.co/functions/v1/stripe-webhook`
+   - URL: `https://doanokaruapkzzskwiuj.supabase.co/functions/v1/stripe-webhook`
    - Events: `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`
 3. Go to **Settings → Billing → Customer portal** and turn it on, so subscribers can cancel or change their card.
 
 ## 5. Monime
 
-Monime has no auto-renewal, so these are sold as 31-day passes: Pro for SLE 200, Plus for SLE 400.
+Monime has no auto-renewal, so these are sold as passes: 1 month or 12 months of Pro or Plus.
 
-1. Create a webhook pointing to `https://<ref>.supabase.co/functions/v1/monime-verify`.
+Monime has no price ids either. The amount is sent with each checkout, so **the admin sets the pass prices in the Auxa portal**: Account → Admin → Mobile money prices (run `supabase/migrations/0015_pass_prices.sql` once first; it starts them at SLE 200, 400, 1,600 and 3,200). A pass that isn't on sale there is hidden from learners.
+
+1. Create a webhook pointing to `https://doanokaruapkzzskwiuj.supabase.co/functions/v1/monime-verify`.
 2. Use the event `checkout_session.completed`.
-3. Add a custom header `x-maestro-secret` with the value of MONIME_WEBHOOK_SECRET.
+3. No secret or header is needed: the function never trusts the webhook's body and re-reads the session from Monime with your access token.
 
 Even without the webhook, the app checks the payment itself when the buyer returns, and the server always re-fetches the session from Monime before giving credit.
 
