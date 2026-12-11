@@ -41,6 +41,7 @@ Enter them in **Edge Functions → Secrets**, or with `supabase secrets set NAME
 | STRIPE_PRICE_PLUS | The ID of the $15.99/month price |
 | MONIME_ACCESS_TOKEN | Monime dashboard → Developers |
 | MONIME_SPACE_ID | Monime dashboard (`spc-...`) |
+| MONIME_WEBHOOK_PUBLIC_KEY | The ECDSA P-256 public key Monime shows after you create the webhook (not secret, but kept here) |
 | APP_URL | `https://juliusklahai.github.io/Auxa-academy/` |
 | APP_ORIGIN | `https://juliusklahai.github.io` |
 
@@ -61,7 +62,7 @@ Monime has no price ids either. The amount is sent with each checkout, so **the 
 
 1. Create a webhook pointing to `https://doanokaruapkzzskwiuj.supabase.co/functions/v1/monime-verify`.
 2. Use the event `checkout_session.completed`.
-3. No secret or header is needed: the function never trusts the webhook's body and re-reads the session from Monime with your access token.
+3. Signing: choose **ECDSA P-256**. Monime shows a public key once the webhook is created. Add it as the secret `MONIME_WEBHOOK_PUBLIC_KEY` (paste the whole block, BEGIN and END lines included). Deliveries without a valid, fresh `Monime-Signature` are then refused. The function also re-reads every session from Monime before giving credit.
 
 Even without the webhook, the app checks the payment itself when the buyer returns, and the server always re-fetches the session from Monime before giving credit.
 

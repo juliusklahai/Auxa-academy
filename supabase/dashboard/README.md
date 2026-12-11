@@ -49,7 +49,7 @@ APP_ORIGIN               https://juliusklahai.github.io
 - **Monime:** add a webhook.
   - URL: `https://doanokaruapkzzskwiuj.supabase.co/functions/v1/monime-verify`
   - Event: `checkout_session.completed`
-  - No secret or header: the function re-reads every session from Monime before giving credit.
+  - Signing: ECDSA P-256. Copy the public key Monime shows into the secret `MONIME_WEBHOOK_PUBLIC_KEY` (whole block, BEGIN and END lines included). No custom header.
   - Monime has no price ids. Set the pass prices in the Auxa portal: Account → Admin → Mobile money prices.
 
 ## 5. Sign-in
