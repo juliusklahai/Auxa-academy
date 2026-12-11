@@ -11,6 +11,7 @@ import { CHURCH_LESSONS } from './church';
 import { CRAFT_LESSONS, STYLE_LESSONS } from './styles';
 import { playAlongs, type PlayAlongSpec } from './playalong';
 import { conceptsTaught } from './coverage';
+import { buildFoundations, FOLDED_IDS, FOUNDATION_IDS, LIGHTS_IDS } from './foundations';
 import { R } from './rhythmCards';
 
 /** Build events from "C4:1 D4:1 E4:2 R:1 C4+E4+G4:4" (name:beats, R = rest, + = chord). */
@@ -322,10 +323,17 @@ function after(list: Lesson[], id: string, add: Lesson[]): Lesson[] {
   const i = list.findIndex((l) => l.id === id);
   return i < 0 ? [...list, ...add] : [...list.slice(0, i + 1), ...add, ...list.slice(i + 1)];
 }
-// the foundation, in order: sit well, note values, the staff, the keys, then one key in every value
-let piano: Lesson[] = [pa(SETUP_LESSON), pa(VALUES_LESSON), pa(STAFF_LESSON), ...pianoBase, ...more, ...CHURCH_LESSONS.map(pa), ...STYLE_LESSONS.map(pa)];
-piano = after(piano, 'L1-2', [pa(COUNT_LESSON)]);
-piano = after(piano, 'L1-3', [pa(LANDMARK_LESSON)]);
+// Foundations: the first 10 lessons, sound before symbol (foundations.ts). They are built from the
+// lessons they replace, keeping those lessons' ids, steps, exercises and play-along pieces.
+const oldLessons = [...BASE_LESSONS, SETUP_LESSON, VALUES_LESSON, STAFF_LESSON, COUNT_LESSON, LANDMARK_LESSON] as Lesson[];
+const oldLesson = (id: string) => { const l = oldLessons.find((x) => x.id === id); if (!l) throw new Error(`no lesson ${id}`); return l; };
+const { foundations: FOUNDATIONS, after: AFTER_FOUNDATIONS } = buildFoundations(oldLesson);
+const replaced = new Set([...FOUNDATION_IDS, ...FOLDED_IDS, 'L0-6']);
+const specFor = (id: string) => BASE_PLAYALONG[id] ?? (oldLessons.find((x) => x.id === id) as LessonDef | undefined)?.playAlong;
+let piano: Lesson[] = [
+  ...FOUNDATIONS.map((l) => withPlayAlong(l, specFor(l.id))), ...AFTER_FOUNDATIONS,
+  ...pianoBase.filter((l) => !replaced.has(l.id)), ...more, ...CHURCH_LESSONS.map(pa), ...STYLE_LESSONS.map(pa),
+];
 piano = after(piano, 'L5-2', [pa(KEYSIG_LESSON)]);
 piano = after(piano, 'L9-4', CRAFT_LESSONS.map(pa));
 piano = after(piano, 'L4-5', RHYTHM_LESSONS.map(pa));
@@ -341,14 +349,19 @@ piano = piano.map((l, i) => [l, i] as const).sort((a, b) => a[0].level - b[0].le
     const known = Object.entries(BEATS).filter(([k]) => taught.has(`value:${k}`)).map(([, b]) => b);
     // a lesson can keep its piece simpler than everything taught so far
     const values = spec.values ? spec.values.filter((v) => known.includes(v)) : known;
-    return { ...l, exercises: [...l.exercises, ...playAlongs(l.id, { ...spec, values: values.length ? values : [1] })] };
+    const made = playAlongs(l.id, { ...spec, values: values.length ? values : [1] });
+    // pieces in the follow-the-lights lessons follow the lights too
+    const byLights = LIGHTS_IDS.includes(l.id);
+    return { ...l, exercises: [...l.exercises, ...(byLights ? made.map((e) => ({ ...e, byLights: true })) : made)] };
   });
 }
 // from here on, key lessons show their key signature
 for (const l of piano) if (l.id === 'L5-3') l.exercises.forEach((e) => { if (!e.drill && e.fifths === undefined) e.fifths = 2; });
 export const LESSONS: Lesson[] = [...piano, ...BASE_LESSONS.filter((l) => l.track === 'voice')];
 
-export const lessonById = (id: string) => LESSONS.find((l) => l.id === id);
+/** lessons folded into the rebuilt foundations: old links (teacher assignments, glossary, saved places) land on their new home */
+const MOVED: Record<string, string> = { 'L0-5': 'L0-4', 'L1-6': 'L0-4', 'L1-2': 'L1-1', 'L1-7': 'L1-1' };
+export const lessonById = (id: string) => LESSONS.find((l) => l.id === id) ?? LESSONS.find((l) => l.id === MOVED[id]);
 export const PIANO_LESSONS = LESSONS.filter((l) => (l.track ?? 'piano') === 'piano');
 export const VOICE_LESSONS = LESSONS.filter((l) => l.track === 'voice');
 export const ALL_EXERCISES = LESSONS.flatMap((l) => l.exercises);

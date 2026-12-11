@@ -70,7 +70,8 @@ describe('ear, jazz and arranging levels', () => {
 describe('voice coach', () => {
   it('has a simple spoken explanation for every lesson step', async () => {
     const { NARRATION } = await import('../src/curriculum/narration');
-    const missing = LESSONS.flatMap((l) => l.teach.map((_, i) => `${l.id}#${i}`)).filter((k) => !NARRATION[k]);
+    const missing = LESSONS.flatMap((l) => l.teach.map((st, i) => (st.narration || NARRATION[`${l.id}#${i}`] ? '' : `${l.id}#${i}`))).filter(Boolean);
+    for (const l of LESSONS) for (const st of l.teach) if (st.narration) { expect(st.narration.split(/\s+/).length).toBeLessThan(70); expect(st.narration).not.toMatch(/[–—]/); }
     expect(missing).toEqual([]);
     for (const t of Object.values(NARRATION)) { expect(t.split(/\s+/).length).toBeLessThan(70); expect(t).not.toMatch(/[–—]/); }
   });

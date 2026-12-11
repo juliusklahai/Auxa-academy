@@ -931,3 +931,19 @@ html, body { overflow-x: clip; max-width: 100%; }
 .market-file span { color: var(--ink); font-size: var(--fs-14); }
 .market-file input { font-size: var(--fs-13); }
 .market-lvl { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--s-8); border-radius: var(--r-pill); border: 1px solid var(--hair); color: var(--ink); font-size: var(--fs-12); }
+
+/* Follow the lights: the keys to play, in order, before reading (foundation lessons 1 to 5) */
+.lights { display: flex; flex-wrap: wrap; gap: var(--s-6); padding: var(--s-12) 0; min-height: 96px; align-content: center; }
+.light { display: inline-grid; place-items: center; min-width: 44px; height: 52px; padding: 0 var(--s-8); border-radius: var(--r-14); border: 1px solid var(--hair); background: var(--card); color: var(--ink); transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+.light.long { min-width: 64px; }
+.light b { font: 600 var(--fs-18)/1 var(--head); }
+.light small { font-size: var(--fs-11); color: inherit; opacity: .6; margin-top: -4px; }
+.light.now { border-color: var(--accent); box-shadow: var(--glow); transform: translateY(-2px); }
+.light.correct { background: color-mix(in srgb, var(--ok) 28%, var(--key-white)); }
+.light.partial { background: color-mix(in srgb, var(--amber) 28%, var(--key-white)); }
+.light.wrong, .light.missed { background: color-mix(in srgb, var(--bad) 28%, var(--key-white)); }
+.light { background: var(--key-white); color: var(--key-black); }
+.light.black { background: var(--key-black); color: var(--on-key-black); border-color: var(--key-black); }
+.light.black small { color: inherit; opacity: .7; }
+.light.black.correct { background: color-mix(in srgb, var(--ok) 55%, var(--key-black)); }
+.light.black.wrong, .light.black.missed { background: color-mix(in srgb, var(--bad) 55%, var(--key-black)); }

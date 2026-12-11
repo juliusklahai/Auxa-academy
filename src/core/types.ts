@@ -63,6 +63,8 @@ export interface Exercise {
   backing?: BackNote[];
   /** show treble and bass staves together (hands together) */
   grand?: boolean;
+  /** follow the lights: no reading yet, so the staff steps back and a strip shows each key's letter and finger */
+  byLights?: boolean;
   /** sung notes this many semitones away still count as the target (gentle singing levels) */
   pitchSlack?: number;
   /** in wait mode, move on after this many tries on one note (encouraging levels) */
@@ -107,6 +109,10 @@ export interface TeachStep {
   meters?: string[];
   /** ideas this step teaches that its text and demos do not already show (for the teach-before-test check) */
   teaches?: string[];
+  /** what the voice coach says for this step (a step moved from another lesson keeps its own words and recording) */
+  narration?: string;
+  /** a hand demonstration for this step (see hands3d/demos) */
+  demo?: string;
 }
 
 /** One bar or more of rhythm, drawn and animated on the staff. */
@@ -131,6 +137,11 @@ export interface Lesson {
   prerequisites: string[]; // lesson ids
   teach: TeachStep[];
   exercises: Exercise[];
+  /** exercises from before the course was reshaped: mastering all of them also completes this lesson,
+   *  so learners keep their place */
+  carryFrom?: string[];
+  /** set on the lesson screen when a review from the lesson before leads the path */
+  reviewId?: string;
 }
 
 /** A note the learner performed (never one the app played). */

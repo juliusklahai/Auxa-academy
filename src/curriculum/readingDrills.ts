@@ -227,6 +227,8 @@ const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const WHITE = (lo: number, hi: number) => { const out: number[] = []; for (let m = lo; m <= hi; m++) if (![1, 3, 6, 8, 10].includes(m % 12)) out.push(m); return out; };
 const RANGES: Record<string, { clef: 'treble' | 'bass'; notes: number[]; tip: string }> = {
   // the lines alone and the spaces alone first, then around the landmarks, the whole staff, ledger lines
+  'treble-c5': { clef: 'treble', notes: [60, 62, 64, 65, 67], tip: 'C position on the treble staff: middle C on its ledger line, then D, E, F and G, one step at a time.' },
+  'bass-c5': { clef: 'bass', notes: [48, 50, 52, 53, 55], tip: 'C position on the bass staff: C in the second space, then D, E, F and G, one step at a time.' },
   'treble-lines': { clef: 'treble', notes: [64, 67, 71, 74, 77], tip: 'Treble lines, bottom to top: E G B D F ("Every Good Boy Does Fine").' },
   'treble-spaces': { clef: 'treble', notes: [65, 69, 72, 76], tip: 'Treble spaces, bottom to top, spell F A C E.' },
   'bass-lines': { clef: 'bass', notes: [43, 47, 50, 53, 57], tip: 'Bass lines, bottom to top: G B D F A ("Good Boys Do Fine Always").' },

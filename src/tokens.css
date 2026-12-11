@@ -31,6 +31,8 @@
   --r-2: 2px; --r-6: 6px; --r-10: 10px; --r-14: 14px; --r-20: 20px; --r-28: 28px; --r-pill: 999px;
   /* the one accent: teal light. --lime is its older name and stays as an alias */
   --accent: #1ee3dc; --accent-2: #0cc4cf; --on-accent: #062a29;
+  /* the keys themselves: paper-white and ink-black in both themes */
+  --key-white: #fbfaf6; --key-black: #161615; --on-key-black: #fff;
   --glow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 24px -4px color-mix(in srgb, var(--accent) 55%, transparent);
   --warm: #e8a33d; /* lamplight: streaks and celebrations, never for errors */
   /* motion: things settle like real objects; nothing bounces */

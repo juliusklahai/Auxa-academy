@@ -46,6 +46,8 @@ export function conceptsNeeded(ex: Exercise): Set<Concept> {
     }
     return c;
   }
+  // follow the lights: nothing is read, so no notation is needed yet
+  if (ex.byLights) return c;
   // a score to read and play
   for (const e of ex.events) {
     const v = valueName(e.beats);

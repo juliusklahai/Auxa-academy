@@ -12,11 +12,11 @@ describe('method-book foundations', () => {
   it('new lessons sit in teaching order', () => {
     const ids = PIANO_LESSONS.map((l) => l.id);
     expect(ids[0]).toBe('L0-0');
-    expect(ids.indexOf('L1-6')).toBe(ids.indexOf('L1-2') + 1);
+    expect(ids.slice(0, 12)).toEqual(['L0-0', 'L0-1', 'L0-2', 'L0-4', 'L1-4', 'L1-1', 'L1-3', 'L0-3', 'L2-2', 'L1-5', 'L1-8', 'L0-6']);
     expect(ids.slice(ids.indexOf('L4-5') + 1, ids.indexOf('L4-5') + 5)).toEqual(['L4-6', 'L4-7', 'L4-8', 'L4-9']);
   });
   it('new steps all have narration', () => {
-    for (const id of ['L0-0', 'L1-6', 'L1-7', 'L5-6', 'L4-6', 'L4-7', 'L4-8', 'L4-9']) lessonById(id)!.teach.forEach((_, i) => expect(NARRATION[`${id}#${i}`], `${id}#${i}`).toBeTruthy());
+    for (const id of ['L0-0', 'L0-4', 'L1-1', 'L5-6', 'L4-6', 'L4-7', 'L4-8', 'L4-9']) lessonById(id)!.teach.forEach((st, i) => expect(st.narration ?? NARRATION[`${id}#${i}`], `${id}#${i}`).toBeTruthy());
   });
   it('reading drills always offer the right answer among distinct choices', () => {
     const rnd = seeded(7);
@@ -80,7 +80,7 @@ describe('styles and craft', () => {
     }
   });
   it('every step has narration', () => {
-    for (const id of ids) lessonById(id)!.teach.forEach((_, i) => expect(NARRATION[`${id}#${i}`], `${id}#${i}`).toBeTruthy());
+    for (const id of ids) lessonById(id)!.teach.forEach((st, i) => expect(st.narration ?? NARRATION[`${id}#${i}`], `${id}#${i}`).toBeTruthy());
   });
 });
 

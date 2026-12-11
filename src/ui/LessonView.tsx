@@ -17,12 +17,15 @@ import { Piano, type KeyMark } from './Piano';
 import { aloneFrom, isMasteryAttempt } from '../hands3d/alone';
 import { noteTrouble } from '../outside';
 import { bumpProgress, progress, setSettings, useProgressVersion, useSettings } from './settings';
+import { LightsStrip } from './LightsStrip';
 import { Staff } from './Staff';
 import { RhythmDemo } from './RhythmDemo';
 import { MeterDemo, TempoDemo } from './PulseDemos';
 import { EarDrill } from './EarDrill';
 import { coachOn, say, stopSpeaking } from './voice';
 import { demoFor } from '../curriculum/teachDemos';
+import { pathOrder, reviewFor, STAGES, stageExercises, watchStep, type StageKey } from '../curriculum/stages';
+import { lessonById } from '../curriculum/lessons';
 import { witnessStart } from '../account/witness';
 import { SyncNotice } from './SyncNotice';
 import { MicFab } from './MicFab';
@@ -64,38 +67,57 @@ function Ring({ value, done, size = 112, children }: { value: number; done?: boo
   );
 }
 
-const exIcon = (e: Exercise): string => (e.drill ? 'ear' : e.backing ? 'wave' : e.mode === 'timed' ? 'metro' : e.events.some((v) => v.pitches.length > 1) ? 'chord' : 'note');
 const exProgress = (e: Exercise) => { const p = progress.ex(e.id); return { p, done: p.passes >= e.requiredPasses, value: p.passes >= e.requiredPasses ? 1 : Math.min(0.95, p.best / Math.max(1, e.passScore)) }; };
 
 /** The lesson at a glance: one circle per step, the ring shows how far you are. */
 const greeted = new Set<string>();
 
-function LessonHub({ lesson, onLearn, onExercise }: { lesson: Lesson; onLearn: () => void; onExercise: (i: number) => void }) {
+function LessonHub({ lesson, view, review, onLearn, onWatch, onExercise }: { lesson: Lesson; view: Lesson; review: Exercise | null; onLearn: () => void; onWatch: () => void; onExercise: (i: number) => void }) {
   useProgressVersion();
   const seen = learnSeen(lesson.id);
-  const nodes = [{ key: 'learn', title: 'Learn', sub: `${lesson.teach.length} short steps`, icon: 'play' as string, value: seen ? 1 : 0, done: seen, go: onLearn },
-    ...lesson.exercises.map((e, i) => { const x = exProgress(e); return { key: e.id, title: e.title, sub: x.done ? 'Passed' : x.p.best ? `Best ${Math.round(x.p.best)}%` : 'Not started', icon: exIcon(e), value: x.value, done: x.done, go: () => onExercise(i) }; })];
-  const next = nodes.findIndex((n) => !n.done);
+  const st = stageExercises(lesson);
+  const at = (e: Exercise) => view.exercises.indexOf(e);
+  const group = (list: Exercise[], none: string) => {
+    if (!list.length) return { sub: none, value: 1, done: true, empty: true, go: undefined as undefined | (() => void) };
+    const done = list.filter((e) => exProgress(e).done).length;
+    const open = list.find((e) => !exProgress(e).done) ?? list[0];
+    const value = list.reduce((t, e) => t + exProgress(e).value, 0) / list.length;
+    const sub = done === list.length ? (list.length > 1 ? `All ${list.length} passed` : 'Passed') : list.length > 1 ? `${done} of ${list.length} passed` : open.title;
+    return { sub, value, done: done === list.length, empty: false, go: () => onExercise(at(open)) };
+  };
+  const fresh = review ? progress.ex(review.id).passes > 0 && (progress.ex(review.id).reviewDue ?? 0) > Date.now() : true;
+  const parts: Record<StageKey, { sub: string; value: number; done: boolean; empty?: boolean; go?: () => void }> = {
+    review: review ? { sub: fresh ? 'Fresh in your mind' : review.title, value: fresh ? 1 : 0, done: fresh, go: () => onExercise(at(review)) } : { sub: 'Your first lesson', value: 1, done: true, empty: true },
+    learn: { sub: `${lesson.teach.length} short steps`, value: seen ? 1 : 0, done: seen, go: onLearn },
+    watch: { sub: 'See and hear it', value: seen ? 1 : 0, done: seen, go: onWatch },
+    guided: group(st.guided, 'Nothing guided here'),
+    own: group(st.own, 'Nothing extra here'),
+    piece: group(st.piece, 'Pieces come next'),
+    check: group(st.check, 'Nothing to check'),
+  };
+  const nodes = STAGES.map((g, i) => ({ ...g, n: i + 1, ...parts[g.key] }));
+  const next = nodes.findIndex((n) => !n.done && n.go);
   // greet once when the lesson opens; coming back from an exercise (Exit) stays quiet
   useEffect(() => { if (greeted.has(lesson.id)) return; greeted.add(lesson.id); void say(hubLine(lesson)); return () => stopSpeaking(); }, [lesson.id]); // eslint-disable-line
   const passed = lesson.exercises.filter((e) => exProgress(e).done).length;
+  const start = nodes[next >= 0 ? next : 1].go!;
   return (
     <section className="hub">
       <div className="hub-head">
         <small>Level {lesson.level} · {passed}/{lesson.exercises.length} passed</small>
         <h1>{lesson.title}</h1>
         <p>{lesson.summary}</p>
-        <button className="btn lime hub-go" onClick={nodes[next >= 0 ? next : 0].go}><Icon name="play" size={16} />{next <= 0 ? (seen ? 'Start again' : 'Start') : 'Continue'}</button>
+        <button className="btn lime hub-go" onClick={start}><Icon name="play" size={16} />{next < 0 ? 'Start again' : passed || seen ? 'Continue' : 'Start'}</button>
       </div>
       <div className="hub-path" role="list">
         {nodes.map((n, i) => (
-          <button key={n.key} role="listitem" className={`hub-node ${i === next ? 'next' : ''}`} onClick={n.go}>
-            <Ring value={n.value} done={n.done}>
-              <span className="hub-title">{n.title}</span>
-              <span className="hub-icon"><Icon name={n.done ? 'check' : n.icon} size={22} /></span>
+          <button key={n.key} role="listitem" className={`hub-node ${i === next ? 'next' : ''} ${n.empty ? 'empty' : ''}`} onClick={n.go} disabled={!n.go}>
+            <Ring value={n.value} done={n.done && !n.empty}>
+              <span className="hub-title"><small className="hub-step">{n.n}</small>{n.title}</span>
+              <span className="hub-icon"><Icon name={n.done && !n.empty ? 'check' : n.icon} size={22} /></span>
             </Ring>
-            <span className={`hub-badge ${n.done ? 'done' : ''}`}><Icon name={n.done ? 'check' : n.icon} size={16} /></span>
-            <span className="hub-label"><b>{n.title}</b><small className="hub-sub">{n.sub}</small></span>
+            <span className={`hub-badge ${n.done && !n.empty ? 'done' : ''}`}><Icon name={n.done && !n.empty ? 'check' : n.icon} size={16} /></span>
+            <span className="hub-label"><b>{n.n}. {n.title}</b><small className="hub-sub">{n.sub}</small></span>
           </button>
         ))}
       </div>
@@ -103,12 +125,16 @@ function LessonHub({ lesson, onLearn, onExercise }: { lesson: Lesson; onLearn: (
   );
 }
 
-export function LessonView({ lesson, onNextLesson, nextLocked, initialExercise }: { lesson: Lesson; onNextLesson?: () => void; nextLocked?: boolean; initialExercise?: number }) {
+export function LessonView({ lesson: base, onNextLesson, nextLocked, initialExercise: initial }: { lesson: Lesson; onNextLesson?: () => void; nextLocked?: boolean; initialExercise?: number }) {
+  // the same seven stages in every lesson: a review from last time first, then the lesson's own exercises in path order
+  const review = useMemo(() => reviewFor(base, lessonById, (id) => progress.dueReviews().includes(id)), [base.id]); // eslint-disable-line
+  const lesson = useMemo(() => ({ ...base, exercises: pathOrder(base, review), reviewId: review?.id }), [base, review]);
+  const initialExercise = initial === undefined ? undefined : lesson.exercises.indexOf(base.exercises[initial]);
   const [place0] = useState(() => (initialExercise === undefined ? readPlace(lesson.id) : null));
   const [phase, setPhase] = useState<'hub' | 'teach' | 'practice'>(place0?.phase ?? (initialExercise !== undefined ? 'practice' : 'hub'));
   const [step, setStep] = useState(place0?.step ?? 0);
   const [exIdx, setExIdx] = useState(place0?.ex ?? initialExercise ?? 0);
-  const ex = lesson.exercises[exIdx];
+  const ex = lesson.exercises[exIdx] ?? lesson.exercises[0];
   useProgressVersion();
   const firstId = useRef(lesson.id);
   useEffect(() => {
@@ -137,20 +163,24 @@ export function LessonView({ lesson, onNextLesson, nextLocked, initialExercise }
     </div>
   );
 
-  const nextEx = exIdx < lesson.exercises.length - 1 ? () => setExIdx(exIdx + 1) : onNextLesson;
+  // after the review comes Learn; after that the exercises in path order
+  const nextEx = review && exIdx === 0 && !learnSeen(lesson.id) ? () => { setStep(0); setPhase('teach'); } : exIdx < lesson.exercises.length - 1 ? () => setExIdx(exIdx + 1) : onNextLesson;
   return (
     <div className="page lesson">
       {phase !== 'teach' && <SyncNotice />}
       {phase === 'hub'
-        ? <LessonHub lesson={lesson} onLearn={() => { setStep(0); setPhase('teach'); }} onExercise={(i) => { setExIdx(i); setPhase('practice'); }} />
+        ? <LessonHub lesson={base} view={lesson} review={review} onLearn={() => { setStep(0); setPhase('teach'); }} onWatch={() => { setStep(watchStep(base, (i) => base.teach[i]?.demo ?? demoFor(base.id, i))); setPhase('teach'); }} onExercise={(i) => { setExIdx(i); setPhase('practice'); }} />
         : phase === 'teach'
-          ? <TeachPanel lesson={lesson} step={step} setStep={setStep} onDone={() => { markLearn(lesson.id); setPhase('practice'); }} chips={chips} />
+          ? <TeachPanel lesson={lesson} step={step} setStep={setStep} onDone={() => { markLearn(lesson.id); setExIdx(review ? 1 : 0); setPhase('practice'); }} chips={chips} />
           : ex.drill
             ? <DrillPanel key={ex.id} lesson={lesson} exercise={ex} index={exIdx} chips={chips} onNext={nextEx} />
             : <PracticePanel key={ex.id} lesson={lesson} exercise={ex} index={exIdx} chips={chips} onExit={() => setPhase('hub')} onNext={nextEx} nextLocked={exIdx === lesson.exercises.length - 1 && !!nextLocked} />}
     </div>
   );
 }
+
+/** Review from last time, or where this exercise sits in the lesson */
+const kickerFor = (l: Lesson, e: Exercise, i: number) => (l.reviewId === e.id ? 'Review from last time' : `Exercise ${l.reviewId ? i : i + 1} of ${l.exercises.length - (l.reviewId ? 1 : 0)}`);
 
 /** A tidy heading: what this is, its goal and a few small numbers. */
 function ExHead({ kicker, title, goal, stats }: { kicker: string; title: string; goal?: string; stats?: [string, string][] }) {
@@ -170,7 +200,7 @@ function DrillPanel({ lesson, exercise, index, chips, onNext }: { lesson: Lesson
   return (
     <>
       {chips}
-      <ExHead kicker={`Exercise ${index + 1} of ${lesson.exercises.length}`} title={exercise.title} goal={exercise.objective} stats={[['Best', `${Math.round(p.best)}%`], ['Pass', `${exercise.passScore}%`]]} />
+      <ExHead kicker={kickerFor(lesson, exercise, index)} title={exercise.title} goal={exercise.objective} stats={[['Best', `${Math.round(p.best)}%`], ['Pass', `${exercise.passScore}%`]]} />
       <EarDrill exercise={exercise} onNext={onNext} />
     </>
   );
@@ -196,7 +226,7 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
     const b = beatsOf(q) * 480;
     audio.playNotes(q.flatMap((c, i) => c.map((m) => ({ midi: m, startMs: i * b, durMs: b * 0.94 }))));
   };
-  const demoId = demoFor(lesson.id, step);
+  const demoId = (lesson.teach[step]?.demo as ReturnType<typeof demoFor>) ?? demoFor(lesson.id, step);
   const [restart, setRestart] = useState(0);
   // animated demos (rhythm on the staff, tempo pulses, meter beats) start from one play counter
   const [demoKey, setDemoKey] = useState(0);
@@ -611,7 +641,7 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
       </>} onNext={onNext ? () => { if (index < lesson.exercises.length - 1) carryFocus(); onNext(); } : undefined} nextLocked={nextLocked} nextLabel={index < lesson.exercises.length - 1 ? 'Next' : 'Next lesson'} />}
       {fm.focus && fm.rotateHint && <RotateHint onDismiss={fm.dismissRotate} />}
       {fm.focus ? chips : <div className="ex-toolbar">{chips}{dock}</div>}
-      <ExHead kicker={`Exercise ${index + 1} of ${lesson.exercises.length}`} title={exercise.title} goal={exercise.objective}
+      <ExHead kicker={kickerFor(lesson, exercise, index)} title={exercise.title} goal={exercise.objective}
         stats={[['Tempo', `${Math.round(bpm)} bpm`], ['Best', `${Math.round(best)}%`], ['Try', `${s.attempt}`], ['Slips', `${s.consecutive}/${exercise.maxConsecutiveMistakes > 10 ? '∞' : exercise.maxConsecutiveMistakes}`]]} />
       {prep && <RhythmTap events={exercise.events} bpm={bpm} timeSig={exercise.timeSig} onClose={() => setPrep(false)} />}
       <section className="play-grid">
@@ -623,7 +653,7 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
             </div>
             {nice && <span key={nice.id} className="nice">{nice.text}</span>}
             <MicFab voice={!!exercise.voice} />
-            <Staff events={exercise.events} clef={exercise.clef} timeSig={exercise.timeSig} statuses={statuses} current={glowIdx} playhead={playhead} highContrast={settings.highContrast} height={exercise.grand ? 260 : 168} measureWidth={fm.focus ? 340 : 250} backing={exercise.backing} grand={exercise.grand} hidePending={exercise.byEar} flats={exercise.flats} fifths={exercise.fifths} />
+            {exercise.byLights ? <LightsStrip events={exercise.events} statuses={statuses} current={glowIdx ?? -1} hideLabels={exercise.hideLabels} /> : <Staff events={exercise.events} clef={exercise.clef} timeSig={exercise.timeSig} statuses={statuses} current={glowIdx} playhead={playhead} highContrast={settings.highContrast} height={exercise.grand ? 260 : 168} measureWidth={fm.focus ? 340 : 250} backing={exercise.backing} grand={exercise.grand} hidePending={exercise.byEar} flats={exercise.flats} fifths={exercise.fifths} />}
             {feed[0] && !report && <div key={feed[0].id} className={`latest fb ${feed[0].kind}`}><span className="ic">{icon(feed[0].kind)}</span>{feed[0].text}</div>}
             {report && <div className={`latest fb ${report.passed ? 'correct' : 'wrong'}`}><span className="ic">{report.passed ? '✓' : '✗'}</span>Score {Math.round(report.score)}/100 · {report.grade}{report.passed ? '' : '. 80 needed to pass.'}</div>}
           </div>

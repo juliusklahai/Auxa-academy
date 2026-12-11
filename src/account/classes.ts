@@ -80,8 +80,8 @@ const SAMPLE_CLASSES = {
   joined: [{ id: 'c2', owner: 't', name: 'St. George choir pianists', code: 'H4P8RT', created_at: '2026-09-12T10:00:00Z' }],
 };
 const SAMPLE_ASSIGN: Assignment[] = [
-  { id: 'a1', class_id: 'c1', lesson_id: 'L1-6', note: 'Say the rhythm words out loud!', due: '2026-11-20', created_at: '2026-11-10T10:00:00Z' },
-  { id: 'a2', class_id: 'c1', lesson_id: 'L1-7', note: null, due: null, created_at: '2026-11-08T10:00:00Z' },
+  { id: 'a1', class_id: 'c1', lesson_id: 'L0-4', note: 'Say the rhythm words out loud!', due: '2026-11-20', created_at: '2026-11-10T10:00:00Z' },
+  { id: 'a2', class_id: 'c1', lesson_id: 'L1-1', note: null, due: null, created_at: '2026-11-08T10:00:00Z' },
   { id: 'a3', class_id: 'c2', lesson_id: 'C13-1', note: 'For Sunday: Old Hundredth, tune and bass.', due: '2026-11-15', created_at: '2026-11-09T10:00:00Z' },
 ];
 const SAMPLE_ROSTER = (list: Assignment[]): Student[] => [

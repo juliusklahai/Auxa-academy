@@ -20,6 +20,8 @@ export interface ProgressData {
 
 const KEY = 'maestro.progress.v1';
 const DAY = 86400000;
+/** the first ten lessons were rebuilt on this day: passes from before it carry over to the reshaped lessons */
+export const FOUNDATIONS_REBUILT = Date.UTC(2026, 11, 12);
 const LEITNER_DAYS = [1, 3, 7, 14, 30, 60];
 
 export const dayKey = (t: number) => new Date(t).toISOString().slice(0, 10);
@@ -79,8 +81,16 @@ export class ProgressStore {
     return this.ex(id).passes >= requiredPasses;
   }
 
+  /** passed at least once before a date (only the last 50 attempts are kept, so an older first record counts too) */
+  passedBefore(id: string, t: number): boolean {
+    const p = this.ex(id);
+    return p.passes > 0 && (p.attempts.some((a) => a.passed && a.at < t) || (p.attempts[0]?.at ?? Infinity) < t);
+  }
+
   /** Core exercises all mastered, plus at least one play-along piece (when the lesson has them). */
   lessonComplete(lesson: Lesson): boolean {
+    // learners who mastered the lessons this one was reshaped from keep their place
+    if (lesson.carryFrom?.length && lesson.carryFrom.every((id) => this.passedBefore(id, FOUNDATIONS_REBUILT))) return true;
     const core = lesson.exercises.filter((e) => !e.backing);
     const pieces = lesson.exercises.filter((e) => e.backing);
     return core.every((e) => this.exerciseMastered(e.id, e.requiredPasses)) && (!pieces.length || pieces.some((e) => this.exerciseMastered(e.id, e.requiredPasses)));

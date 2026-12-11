@@ -1,24 +1,21 @@
 // What the coach says when a lesson opens: written to be heard, not read. Short, warm, and in plain words.
 export const HUB_SPOKEN: Record<string, string> = {
-  // Level 0
-  'L0-0': "Welcome! Before we play, let's get you sitting well, with soft round hands. Then you'll make your very first music on the black keys.",
-  'L0-1': "Let's meet the keyboard. You'll find the groups of black keys, and the most important note of all, middle C.",
-  'L0-2': "Now every white key. A, B, C, D, E, F and G, how to find each one from the black keys, in every octave, and how they match the staff.",
-  'L0-3': "Time for the black keys. A sharp is the key just to the right, and a flat is the key just to the left. So every black key has two names.",
-  'L0-4': "Now we put it all together on one key. Middle C as whole notes, half notes, quarter notes and eighth notes, then mixed, always right on the click.",
-  'L0-5': "Before we read or play, let's learn how long notes last. Whole notes, half notes, quarter notes and eighth notes. You'll see each one and hear it.",
-  'L0-6': "Now the staff. Five lines, four spaces, the treble clef and the bass clef, and the name of every line and space.",
+  // The first ten lessons: sound before symbol
+  'L0-0': "Welcome! Today you'll meet the piano: the black key groups, high and low sounds, and you'll play real music right away by following the lights.",
+  'L0-1': "Seven letters name every white key: A, B, C, D, E, F and G. You'll find each one, and the most important note of all, middle C.",
+  'L0-2': "Let's give your fingers numbers, one to five, and put your right hand in C position. Soft, curved fingers, one hand at a time.",
+  'L0-4': "Music has a steady heartbeat called the beat. You'll count it, clap it, and play it, with notes that last one, two and four beats.",
+  'L1-4': "Your first melody! Ode to Joy, every note the same length, so you can feel the tune before we add its real rhythm.",
+  'L1-1': "Now we read. The staff, the treble clef and the bass clef, and the notes C to G you already know by ear and by hand.",
+  'L1-3': "Your left hand joins in. First on its own, then both hands together, side by side and in mirror image.",
+  'L0-3': "Time for the black keys' names. Sharps, flats and naturals, and the smallest steps in music: half steps and whole steps.",
+  'L2-2': "Your first scale, C major. Eight notes, a pattern of whole and half steps, and the thumb that tucks under so it flows.",
+  'L1-5': "Melody and harmony. You'll build chords from a root, a third and a fifth, hear major and minor, and play C, G, A minor and F.",
   // Level 1
-  'L1-1': "Let's read some music! You'll learn the treble staff, and play C to G just by reading the notes.",
-  'L1-2': "Some notes are long and some are short. Today you'll hold half notes and whole notes for just the right time.",
-  'L1-6': "Rhythms have words you can say out loud. Say them, clap them, then play them. You'll also learn the words that tell you how fast to go.",
-  'L1-3': "Now it's your left hand's turn. You'll meet the bass clef and play the low notes.",
-  'L1-7': "Here's a reading shortcut. Learn three landmark notes, then find every other note by stepping and skipping from them.",
-  'L1-4': "Your first real melody! You'll play the famous Ode to Joy, slowly and in time.",
-  'L1-5': "Two notes at once, then three. Today you'll play your very first chords.",
+  'L1-8': "Remember Ode to Joy? Now you'll play it in its real rhythm, with the long notes and the little dotted skip.",
+  'L0-6': "Let's learn the whole staff: every line and every space, in both clefs, so you can read any note you meet.",
   // Level 2
   'L2-1': "Let's make every finger strong and independent, so each one plays clearly on its own.",
-  'L2-2': "Your thumb learns a new trick today: tucking under, so you can play a whole scale smoothly.",
   'L2-3': "Short and bouncy, then rolling and smooth. You'll learn staccato and broken chords with the right hand.",
   'L2-4': "Your left hand learns its five-finger patterns, up and down, nice and even.",
   'L2-5': "The left hand crosses over today, so it can play the whole scale too.",

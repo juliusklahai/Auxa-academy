@@ -6,7 +6,7 @@ import { NARRATION } from './narration';
 
 /** what the coach says when a lesson opens: its own spoken welcome, written to be heard */
 export const hubLine = (l: Lesson) => HUB_SPOKEN[l.id] ?? `${l.title}. ${l.summary}`;
-export const stepLine = (l: Lesson, i: number) => NARRATION[`${l.id}#${i}`] ?? `${l.teach[i].title}. ${l.teach[i].body.replace(/\n+/g, ' ')}`;
+export const stepLine = (l: Lesson, i: number) => l.teach[i].narration ?? NARRATION[`${l.id}#${i}`] ?? `${l.teach[i].title}. ${l.teach[i].body.replace(/\n+/g, ' ')}`;
 /** said when an exercise opens: what it is, then how this kind of exercise works */
 export const exerciseLine = (e: Exercise) => `Next up: ${e.title}. ${e.objective} ${
   e.byEar ? 'Press listen first, then play what you hear.'

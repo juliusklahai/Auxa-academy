@@ -7,7 +7,7 @@ const rep = (id: string, score: number, passed = score >= 80): AssessmentReport 
   uncertainIgnored: 0, problemEvents: [], advice: [], hadThreeConsecutive: false,
 });
 // the first lesson with exercises that later lessons depend on, and the one after it
-const L1 = lessonById('L0-1')!, L2 = lessonById('L0-2')!;
+const L1 = lessonById('L0-0')!, L2 = lessonById('L0-1')!;
 
 describe('Test 4 (progression): 80% mastery gate', () => {
   it('first lesson is open, the next is locked', () => {
@@ -22,13 +22,30 @@ describe('Test 4 (progression): 80% mastery gate', () => {
   });
   it('foundational exercises need repeated passes', () => {
     const p = new ProgressStore(memoryKV());
-    const [a, b] = L1.exercises; // a requires 2 passes
-    p.record(rep(a.id, 90)); p.record(rep(b.id, 90));
-    expect(p.lessonUnlocked(L2, LESSONS)).toBe(false);
-    p.record(rep(a.id, 85));
+    const NOW = Date.UTC(2027, 0, 1); // after the rebuild, so nothing carries over
+    const L1 = lessonById('L0-1')!, L2 = lessonById('L0-2')!; // the alphabet lesson has a two-pass exercise
+    const core = L1.exercises.filter((e) => !e.backing);
+    const multi = core.find((e) => e.requiredPasses > 1)!;
+    expect(multi).toBeTruthy();
+    for (const e of core) for (let i = 0; i < (e === multi ? e.requiredPasses - 1 : e.requiredPasses); i++) p.record(rep(e.id, 90), NOW);
+    expect(p.lessonUnlocked(L2, LESSONS)).toBe(false); // one pass short
+    p.record(rep(multi.id, 85), NOW);
     expect(p.lessonUnlocked(L2, LESSONS)).toBe(false); // one play-along piece is part of mastery
-    p.record(rep(L1.exercises.find((e) => e.backing)!.id, 88));
+    const piece = L1.exercises.find((e) => e.backing)!;
+    for (let i = 0; i < piece.requiredPasses; i++) p.record(rep(piece.id, 88), NOW);
     expect(p.lessonUnlocked(L2, LESSONS)).toBe(true);
+  });
+});
+
+describe('rebuilt foundations', () => {
+  it('learners who finished the old lessons keep their place, new learners do the new exercises', () => {
+    const L = lessonById('L0-1')!, next = lessonById('L0-2')!;
+    const old = new ProgressStore(memoryKV());
+    for (const id of L.carryFrom!) old.record(rep(id, 90), Date.UTC(2026, 5, 1));
+    expect(old.lessonUnlocked(next, LESSONS)).toBe(true);
+    const fresh = new ProgressStore(memoryKV());
+    for (const id of L.carryFrom!) fresh.record(rep(id, 90), Date.UTC(2027, 0, 1));
+    expect(fresh.lessonUnlocked(next, LESSONS)).toBe(false);
   });
 });
 
