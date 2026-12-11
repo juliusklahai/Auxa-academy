@@ -282,5 +282,7 @@ export function buildFoundations(get: Get): { foundations: Lesson[]; after: Less
     exercises: [...get('L0-6').exercises, ...exs('L1-7', 'L1-7-a', 'L1-7-b', 'L1-7-e')],
   } as Lesson;
 
-  return { foundations: [lights(one), lights(two), lights(three), four, lights(five), six, seven, eight, nine, ten], after: [odeReal, wholeStaff] };
+  // Level 0 is the four basics before any melody or reading; from Ode to Joy on it's Level 1, First notes and melodies
+  const up = (l: Lesson): Lesson => ({ ...l, level: 1 });
+  return { foundations: [lights(one), lights(two), lights(three), four, up(lights(five)), up(six), up(seven), up(eight), up(nine), up(ten)], after: [odeReal, wholeStaff] };
 }
