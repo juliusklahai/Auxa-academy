@@ -1,7 +1,7 @@
 [
  {
-  "key": "16862a9b",
-  "text": "Welcome! Before we play, let's get you sitting well, with soft round hands. Then you'll make your very first music on the black keys."
+  "key": "ef3c943e",
+  "text": "Welcome! Today you'll meet the piano, the black key groups, high and low sounds, and you'll play real music right away by following the lights."
  },
  {
   "key": "418c1ac9",
@@ -12,12 +12,16 @@
   "text": "Let your arms hang down loose. Now lift your hands up to the keys, but keep that same soft shape. Round fingers, like holding a ball. That is your piano hand."
  },
  {
-  "key": "9337c80e",
-  "text": "Put your thumb behind your middle finger to help it. Now let your whole arm drop into a black key, like a heavy feather, then float back up. Drop, and let go. The sound comes from weight, not from pushing."
+  "key": "5d73b201",
+  "text": "Look at the black keys. They come in little groups, two together, then three together, again and again. This pattern is like a map. It helps you find any key on the piano."
  },
  {
-  "key": "126fe05c",
-  "text": "Every round note on the screen is a key to play, and the same key lights up on the keyboard. So for now, just follow the lights. Notes for your right hand are on the top lines, and notes for your left hand are on the bottom lines. Watch the notes appear, one beat each."
+  "key": "fc2dc3bd",
+  "text": "For now you do not need to read anything. Every key you should play lights up on the keyboard, so just follow the lights. Reading music comes a little later, once you know the keys."
+ },
+ {
+  "key": "9337c80e",
+  "text": "Put your thumb behind your middle finger to help it. Now let your whole arm drop into a black key, like a heavy feather, then float back up. Drop, and let go. The sound comes from weight, not from pushing."
  },
  {
   "key": "47fa8070",
@@ -32,6 +36,14 @@
   "text": "Next up, Way down low, way up high. Two black keys low with the left hand, then high with the right. Take your time. The music waits for you on every note."
  },
  {
+  "key": "72f3b289",
+  "text": "Next up, Every group of two. Play every group of two black keys, from the bottom of the piano to the top. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "f7affc3c",
+  "text": "Next up, Every group of three. Now every group of three black keys, low to high. Take your time. The music waits for you on every note."
+ },
+ {
   "key": "4b16ebb4",
   "text": "Next up, Play along, Velvet Market March. The band plays each phrase, you answer with your notes at the end of the bar. Take your time. The music waits for you on every note."
  },
@@ -40,120 +52,28 @@
   "text": "Next up, Play along, Silver Carousel Rag. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
  },
  {
-  "key": "b2daf5c1",
-  "text": "Before we read or play, let's learn how long notes last. Whole notes, half notes, quarter notes and eighth notes. You'll see each one and hear it."
+  "key": "e52f10f3",
+  "text": "Seven letters name every white key, A, B, C, D, E, F and G. You'll find each one, and the most important note of all, middle C."
  },
  {
-  "key": "5e39c3e0",
-  "text": "Every note tells you two things. Which key to play, and how long to hold it. We count length in beats, the steady pulse you tap your foot to. Count one, two, three, four with the numbers."
- },
- {
-  "key": "83bc8164",
-  "text": "This round, hollow note with no stick is a whole note. It lasts four beats, a whole bar. Play it on one, and keep holding through two, three and four."
- },
- {
-  "key": "0af74713",
-  "text": "Add a stick to the hollow note, and you have a half note. It lasts two beats. Two of them fill a bar. Play on one and hold through two. Play on three and hold through four."
- },
- {
-  "key": "a1a83226",
-  "text": "Fill the note in, and you have a quarter note. It lasts one beat. Four of them fill a bar, one on every count."
- },
- {
-  "key": "174bcf1a",
-  "text": "Add a little flag, and you have an eighth note. It lasts half a beat, so two of them share one beat. They are often joined by a line called a beam. Count one and two and three and four and."
- },
- {
-  "key": "5d04088e",
-  "text": "One bar of four beats can hold one whole note, or two half notes, or four quarter notes, or eight eighth notes. Each one is half as long as the one before. Watch the bar fill up four ways."
- },
- {
-  "key": "956aad77",
-  "text": "Every note has a rest that lasts just as long. A rest is a silence. Lift your hand, but keep counting. Watch the whole rest, the half rest, the quarter rest and the eighth rest."
- },
- {
-  "key": "f56aa11f",
-  "text": "Next up, Long or short?. Hear one bar on one key, whole, half or quarter notes? Listen, then pick your answer."
- },
- {
-  "key": "c435b5c6",
-  "text": "Next up, All four values. Whole, half, quarter or eighth notes? Listen, then pick your answer."
- },
- {
-  "key": "51c07850",
-  "text": "Now the staff. Five lines, four spaces, the treble clef and the bass clef, and the name of every line and space."
- },
- {
-  "key": "62d26cd1",
-  "text": "Music is written on the staff. Five lines, with four spaces in between. A note sits on a line, or in a space. Each step up is the next note up. The higher it sits, the higher it sounds."
- },
- {
-  "key": "fe4eebe0",
-  "text": "This is the treble clef. Its curl wraps around the second line and tells you that line is G, the G just above middle C. High notes for the right hand live here."
- },
- {
-  "key": "3735f0b7",
-  "text": "The treble lines, from the bottom, are E, G, B, D, F. Every Good Boy Does fee-nay. Say the letters as each note appears."
- },
- {
-  "key": "c17a0ade",
-  "text": "The treble spaces spell a word. F, A, C, E. Face."
- },
- {
-  "key": "deb17f5c",
-  "text": "This is the bass clef. Its two dots sit around the fourth line and tell you that line is F, the F just below middle C. Low notes for the left hand live here."
- },
- {
-  "key": "184a487d",
-  "text": "The bass lines, from the bottom, are G, B, D, F, A. Good Boys Do fee-nay Always. They are different from the treble lines, so be careful."
- },
- {
-  "key": "51949e05",
-  "text": "The bass spaces, from the bottom, are A, C, E, G. All Cows Eat Grass."
- },
- {
-  "key": "318ad452",
-  "text": "Put the two staves together, and you have the grand staff. Middle C sits on its own little line between them. Above it come D, then E on the bottom line. Next, you will find all these notes on the keyboard."
- },
- {
-  "key": "39f3a062",
-  "text": "Next up, Treble lines and spaces. Name each note on the treble staff. Listen, then pick your answer."
- },
- {
-  "key": "420c2388",
-  "text": "Next up, Bass lines and spaces. Name each note on the bass staff. Listen, then pick your answer."
- },
- {
-  "key": "f06961e3",
-  "text": "Next up, Both staves. Treble or bass, line or space, name it. Listen, then pick your answer."
- },
- {
-  "key": "e88c450a",
-  "text": "Let's meet the keyboard. You'll find the groups of black keys, and the most important note of all, middle C."
- },
- {
-  "key": "6fb9bf96",
-  "text": "Before we play, let's sit nicely. Sit in the middle of the piano, with your arms level with the keys. Make your fingers round, like you are holding a little ball. If your hands feel tight, shake them out and try again."
- },
- {
-  "key": "5d73b201",
-  "text": "Look at the black keys. They come in little groups, two together, then three together, again and again. This pattern is like a map. It helps you find any key on the piano."
+  "key": "e164e7f1",
+  "text": "Music only uses seven letters, A, B, C, D, E, F, G. Then they start again. From C we go C, D, E, F, G, A, B, and then C again."
  },
  {
   "key": "ea3e162e",
   "text": "Find a group of two black keys. The white key just to the left of them is called C. The C in the middle of the piano is called middle C. It is our home base. Listen."
  },
  {
-  "key": "fd09edf6",
-  "text": "You met middle C on its little line between the two staves. Here it is four times, as quarter notes, one beat each. Find it on the keyboard, the white key just left of the two black keys, right in the middle."
+  "key": "ae5b041a",
+  "text": "Here are some easy landmarks. D sits between the two black keys. E is just to the right of them. F is just to the left of the three black keys. G is next to F."
  },
  {
-  "key": "a010201c",
-  "text": "Every finger has a number. Your thumb is one, then two, three, four, and your little finger is five. Now put your right thumb on middle C and let it sink gently into the key."
+  "key": "b6365814",
+  "text": "A is the next gap inside the three black keys, just after G. B is just to the right of the three. Then C comes again."
  },
  {
-  "key": "4afc6920",
-  "text": "Going to the right makes the sound go higher, like a bird. Going to the left makes it lower, like a bear. Listen, low, middle, high."
+  "key": "c29cdf65",
+  "text": "The pattern repeats all the way up and down the piano, and so do the names. Every key just left of two black keys is a C. Every key between them is a D. From one C to the next C is called an octave. Listen to the D's, low to high."
  },
  {
   "key": "788fc119",
@@ -162,6 +82,18 @@
  {
   "key": "d40b8ad8",
   "text": "Next up, Low, middle, high C. Find C in three octaves. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "9fa9d213",
+  "text": "Next up, Find the letters. Play named notes in mixed order without key labels. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "3c1e1573",
+  "text": "Next up, Every D, every F, every A. The same letter in different octaves, low with the left hand, higher with the right. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "02fce6e6",
+  "text": "Next up, Twenty keys, no labels. Play each named key without labels, all over the piano. 18 of 20 right 90% shows you know them. Take your time. The music waits for you on every note."
  },
  {
   "key": "d6cca579",
@@ -180,44 +112,44 @@
   "text": "Next up, Play along, Wandering Lighthouse Song. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
  },
  {
-  "key": "75bdd537",
-  "text": "Now every white key. A, B, C, D, E, F and G, how to find each one from the black keys, in every octave, and how they match the staff."
+  "key": "a6dad9e5",
+  "text": "Let's give your fingers numbers, one to five, and put your right hand in C position. Soft, curved fingers, one hand at a time."
  },
  {
-  "key": "e164e7f1",
-  "text": "Music only uses seven letters, A, B, C, D, E, F, G. Then they start again. From C we go C, D, E, F, G, A, B, and then C again."
+  "key": "a010201c",
+  "text": "Every finger has a number. Your thumb is one, then two, three, four, and your little finger is five. Now put your right thumb on middle C and let it sink gently into the key."
  },
  {
-  "key": "ae5b041a",
-  "text": "Here are some easy landmarks. D sits between the two black keys. E is just to the right of them. F is just to the left of the three black keys. G is next to F."
- },
- {
-  "key": "b6365814",
-  "text": "A is the next gap inside the three black keys, just after G. B is just to the right of the three. Then C comes again."
- },
- {
-  "key": "c29cdf65",
-  "text": "The pattern repeats all the way up and down the piano, and so do the names. Every key just left of two black keys is a C. Every key between them is a D. From one C to the next C is called an octave. Listen to the D's, low to high."
+  "key": "dbddbe36",
+  "text": "Keep each finger gently curved, as if holding a small ball, and play on the fingertip. Only the finger that plays moves. If your wrist or shoulder tightens, stop, shake your hands out and start again slowly."
  },
  {
   "key": "9dee58bc",
   "text": "Put your right thumb on middle C. Let your other fingers rest on D, E, F and G, one finger on each key. This is called C position. Listen to it go up and down."
  },
  {
+  "key": "b1e5bcd7",
+  "text": "Now the left hand. Put your little finger, number five, on the C below middle C. The other fingers rest on D, E, F and G. Your thumb ends up on G."
+ },
+ {
+  "key": "772511a2",
+  "text": "Practice each hand on its own first. Say the finger numbers out loud as you play, 1 2 3 4 5 4 3 2 1 in the right hand, 5 4 3 2 1 2 3 4 5 in the left. Slow and even is the goal, not fast."
+ },
+ {
   "key": "51a4a423",
   "text": "Next up, C position up and down. Play C D E F G F E D C with fingers one, two, three, four, five, four, three, two, one. Take your time. The music waits for you on every note."
  },
  {
-  "key": "9fa9d213",
-  "text": "Next up, Find the letters. Play named notes in mixed order without key labels. Take your time. The music waits for you on every note."
+  "key": "f0c2e1cb",
+  "text": "Next up, left hand C position. Play C D E F G F E D C with left hand fingers five, four, three, two, one, two, three, four, five. Take your time. The music waits for you on every note."
  },
  {
-  "key": "3c1e1573",
-  "text": "Next up, Every D, every F, every A. The same letter in different octaves, low with the left hand, higher with the right. Take your time. The music waits for you on every note."
+  "key": "797d3243",
+  "text": "Next up, Five in a row, right hand. C to G and back, five times without stopping. Keep the hand loose. Take your time. The music waits for you on every note."
  },
  {
-  "key": "870480a9",
-  "text": "Next up, All seven, A to A. Read each note from the staff and play A B C D E F G A. No letters on the keys. Take your time. The music waits for you on every note."
+  "key": "1fdb088e",
+  "text": "Next up, Five in a row, left hand. The same in the left hand, 5 4 3 2 1 and back, five times. Take your time. The music waits for you on every note."
  },
  {
   "key": "8c1387be",
@@ -232,56 +164,56 @@
   "text": "Next up, Play along, Paper Fox Rag. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
  },
  {
-  "key": "96fa4f41",
-  "text": "Time for the black keys. A sharp is the key just to the right, and a flat is the key just to the left. So every black key has two names."
- },
- {
-  "key": "39fd13a9",
-  "text": "A sharp means one key higher, to the right. The black key just right of C is called C sharp. The black key just right of F is F sharp."
- },
- {
-  "key": "c3abe0c5",
-  "text": "In the group of two black keys we have C sharp and D sharp. In the group of three we have F sharp, G sharp and A sharp."
- },
- {
-  "key": "1e7c0cd4",
-  "text": "A flat means one key lower, to the left. The black key just left of E is E flat. The one left of B is B flat. So every black key has two names. C sharp and D flat are the same key."
- },
- {
-  "key": "148e6fd1",
-  "text": "Next up, Two-group and three-group. Play C sharp D sharp then F sharp G sharp A sharp. Take your time. The music waits for you on every note."
- },
- {
-  "key": "483a1776",
-  "text": "Next up, The same keys as flats. Play D flat E flat then G flat A flat B flat. Take your time. The music waits for you on every note."
- },
- {
-  "key": "904914cf",
-  "text": "Next up, Play along, Midnight Comet Rag. The band plays each phrase, you answer with your notes at the end of the bar. Take your time. The music waits for you on every note."
- },
- {
-  "key": "8b70b559",
-  "text": "Next up, Play along, Rainy Train Dance. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
- },
- {
-  "key": "9816712d",
-  "text": "Now we put it all together on one key. Middle C as whole notes, half notes, quarter notes and eighth notes, then mixed, always right on the click."
+  "key": "cd023566",
+  "text": "Music has a steady heartbeat called the beat. You'll count it, clap it, and play it, with notes that last one, two and four beats."
  },
  {
   "key": "ae54b378",
   "text": "Music has a steady beat, like your heartbeat. You will hear four clicks to get ready. Then play middle C right on each click. Tick, tick, tick, tick."
  },
  {
-  "key": "acd87002",
-  "text": "Quarter notes last one beat, so you play one note on every click. Count out loud, one, two, three, four."
+  "key": "bfcb0edd",
+  "text": "The beat can be slow or fast. That speed is called the tempo, and the words are Italian. Adagio is slow. Andante is walking speed. Allegro is quick and happy. Presto is very fast. Tap each word to hear it."
  },
  {
-  "key": "a4414d4f",
-  "text": "Staying on one key means you only think about how long. Here is middle C as a whole note, then half notes, quarter notes, and eighth notes. Hold each one for its full length."
+  "key": "8a2fdfc8",
+  "text": "Sometimes the music gives a number, like eighty-four. That's how many beats fit in one minute. Sixty is one beat every second."
  },
  {
-  "key": "601ba9ac",
-  "text": "Now the lengths change inside the bar. Keep counting the beat underneath, and let each note last as long as its shape says."
+  "key": "83bc8164",
+  "text": "This round, hollow note with no stick is a whole note. It lasts four beats, a whole bar. Play it on one, and keep holding through two, three and four."
+ },
+ {
+  "key": "0af74713",
+  "text": "Add a stick to the hollow note, and you have a half note. It lasts two beats. Two of them fill a bar. Play on one and hold through two. Play on three and hold through four."
+ },
+ {
+  "key": "a1a83226",
+  "text": "Fill the note in, and you have a quarter note. It lasts one beat. Four of them fill a bar, one on every count."
+ },
+ {
+  "key": "174bcf1a",
+  "text": "Add a little flag, and you have an eighth note. It lasts half a beat, so two of them share one beat. They are often joined by a line called a beam. Count one and two and three and four and."
+ },
+ {
+  "key": "0ce5a907",
+  "text": "Rhythms have words you can say. The quarter note says tah. One beat, one tah. Watch each note appear, and say tah with it."
+ },
+ {
+  "key": "956aad77",
+  "text": "Every note has a rest that lasts just as long. A rest is a silence. Lift your hand, but keep counting. Watch the whole rest, the half rest, the quarter rest and the eighth rest."
+ },
+ {
+  "key": "6aafe169",
+  "text": "Count the numbers too, one, two, three, four, in every bar. Clap and say the rhythm words while you count. When they line up, your rhythm is right."
+ },
+ {
+  "key": "0e93c1d2",
+  "text": "Before you play a rhythm, clap it and say the counts. When your hands can clap it, your fingers can play it. Use the Clap button before each piece."
+ },
+ {
+  "key": "f56aa11f",
+  "text": "Next up, Long or short?. Hear one bar on one key, whole, half or quarter notes? Listen, then pick your answer."
  },
  {
   "key": "f20249ab",
@@ -296,116 +228,8 @@
   "text": "Next up, All quarter notes. One note on every click at 60 beats per minute. Press start. You will hear a count in, then play along with the click."
  },
  {
-  "key": "15ac67c8",
-  "text": "Next up, All eighth notes. Two even notes in every beat, 1 and 2 and. Press start. You will hear a count in, then play along with the click."
- },
- {
   "key": "c5e075f2",
   "text": "Next up, Mix, whole, half and quarter. The value changes, the beat does not. Press start. You will hear a count in, then play along with the click."
- },
- {
-  "key": "4bb7c471",
-  "text": "Next up, Mix with eighth notes. All four values in three bars. Press start. You will hear a count in, then play along with the click."
- },
- {
-  "key": "fa085879",
-  "text": "Next up, Play along, Paper River March. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
- },
- {
-  "key": "73534c7d",
-  "text": "Next up, Play along, Midnight River Song. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
- },
- {
-  "key": "f53546c8",
-  "text": "Let's read some music! You'll learn the treble staff, and play C to G just by reading the notes."
- },
- {
-  "key": "ef7e8991",
-  "text": "Music is written on five lines, called the staff. The higher a note sits, the higher it sounds. This curly sign is the treble clef. It shows us where G lives."
- },
- {
-  "key": "d7d84e85",
-  "text": "Middle C sits on its own little line under the staff. Each step up on the staff is the next white key to the right, C, D, E, F, G. Line, space, line, space."
- },
- {
-  "key": "0fbf6f2e",
-  "text": "Next up, Read and play. Read notes from the staff and play them. Key labels are hidden. Take your time. The music waits for you on every note."
- },
- {
-  "key": "22427a9b",
-  "text": "Next up, Play along, Copper Harbor Lullaby. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
- },
- {
-  "key": "7c4dcfc4",
-  "text": "Next up, Play along, Jolly Fox Tune. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
- },
- {
-  "key": "2226f06d",
-  "text": "Some notes are long and some are short. Today you'll hold half notes and whole notes for just the right time."
- },
- {
-  "key": "b9b882d1",
-  "text": "A half note is a hollow dot with a stick. It lasts two beats. Play it, and keep holding while you count one, two."
- },
- {
-  "key": "60d5518a",
-  "text": "A whole note is a hollow dot with no stick. It lasts four beats, a whole bar. Play it, and hold it while you count one, two, three, four."
- },
- {
-  "key": "a0d1b6b0",
-  "text": "Now all three together, short, short, long. Watch how long each note stays lit. This is exactly what you'll play next."
- },
- {
-  "key": "a71b992d",
-  "text": "Next up, Quarter, half, whole. Play with correct onsets and hold each note for its full value. Press start. You will hear a count in, then play along with the click."
- },
- {
-  "key": "f86decac",
-  "text": "Next up, Play along, Wandering Meadow Rag. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
- },
- {
-  "key": "c8c2aeb9",
-  "text": "Next up, Play along, Velvet Parade March. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
- },
- {
-  "key": "84d8bdf2",
-  "text": "Rhythms have words you can say out loud. Say them, clap them, then play them. You'll also learn the words that tell you how fast to go."
- },
- {
-  "key": "0ce5a907",
-  "text": "Rhythms have words you can say. The quarter note says tah. One beat, one tah. Watch each note appear, and say tah with it."
- },
- {
-  "key": "4aff5e92",
-  "text": "The half note lasts two beats, so its word lasts two beats too. tah-ah. Keep the key down until the word ends."
- },
- {
-  "key": "9f3ebae7",
-  "text": "A dot makes a note longer by half. A dotted half lasts three beats. tah-ah-ah."
- },
- {
-  "key": "a15b46f4",
-  "text": "The whole note fills the whole bar. Four beats. tah-ah-ah-ah."
- },
- {
-  "key": "63e3d6dd",
-  "text": "A rest is a quiet beat. Lift your hand and whisper shush. A quarter rest is one quiet beat. A half rest is two, and a whole rest is a whole bar."
- },
- {
-  "key": "862160d0",
-  "text": "Now the words make a tune! tah, tah, tah-ah. tah-ah, tah-ah. tah, shush, tah, shush. tah-ah-ah-ah. Say it with the notes as they appear."
- },
- {
-  "key": "6aafe169",
-  "text": "Count the numbers too, one, two, three, four, in every bar. Clap and say the rhythm words while you count. When they line up, your rhythm is right."
- },
- {
-  "key": "bfcb0edd",
-  "text": "The beat can be slow or fast. That speed is called the tempo, and the words are Italian. Adagio is slow. Andante is walking speed. Allegro is quick and happy. Presto is very fast. Tap each word to hear it."
- },
- {
-  "key": "8a2fdfc8",
-  "text": "Sometimes the music gives a number, like eighty-four. That's how many beats fit in one minute. Sixty is one beat every second."
  },
  {
   "key": "17d356ca",
@@ -416,52 +240,92 @@
   "text": "Next up, Play and say it. Play while saying tah tah tah-ah, tah-ah tah-ah, tah shush tah shush, tah-ah-ah-ah. Press start. You will hear a count in, then play along with the click."
  },
  {
+  "key": "15ac67c8",
+  "text": "Next up, All eighth notes. Two even notes in every beat, 1 and 2 and. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "4bb7c471",
+  "text": "Next up, Mix with eighth notes. All four values in three bars. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "c435b5c6",
+  "text": "Next up, All four values. Whole, half, quarter or eighth notes? Listen, then pick your answer."
+ },
+ {
   "key": "b97faa10",
   "text": "Next up, Name the tempo. Listen to the speed and pick the tempo word. Listen, then pick your answer."
  },
  {
-  "key": "b0d4209e",
-  "text": "Next up, Play along, Lucky River Tune. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
+  "key": "fa085879",
+  "text": "Next up, Play along, Paper River March. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
  },
  {
-  "key": "a3f2b915",
-  "text": "Next up, Play along, Velvet Comet Song. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
+  "key": "73534c7d",
+  "text": "Next up, Play along, Midnight River Song. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
  },
  {
-  "key": "5e99a542",
-  "text": "Now it's your left hand's turn. You'll meet the bass clef and play the low notes."
+  "key": "b9d3be3e",
+  "text": "Your first melody! Ode to Joy, every note the same length, so you can feel the tune before we add its real rhythm."
+ },
+ {
+  "key": "2be71e12",
+  "text": "A melody is one note after another that you could sing. Ode to Joy, by Beethoven, uses only the five notes of C position, so your hand never has to move."
+ },
+ {
+  "key": "bc5a8168",
+  "text": "Most of this tune moves by step, to the very next key, up or down. Some notes repeat. It comes in two phrases, like two sentences, the first ends up on D, the second comes home to C."
+ },
+ {
+  "key": "78eb095f",
+  "text": "Press Demo and listen to each phrase first. Hum it. Then play it with the fingers shown. In this lesson every note gets one beat, except the last note of each phrase, which you hold for two."
+ },
+ {
+  "key": "c78ecf80",
+  "text": "Next up, Phrase one, by ear and finger. The first phrase, one beat per note, holding the last note for two. Labels are on. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "9ce4734c",
+  "text": "Next up, Phrase two, coming home. The second phrase ends on C, home. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "36f33def",
+  "text": "Next up, The whole tune in time. Both phrases in steady beats at 66 beats per minute, without stopping. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "d5e0a8a7",
+  "text": "Next up, Play along, Silver Fox Tune. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "a2e023f9",
+  "text": "Next up, Play along, Misty Lantern Dance. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "f25bc974",
+  "text": "Now we read. The staff, the treble clef and the bass clef, and the notes C to G you already know by ear and by hand."
+ },
+ {
+  "key": "62d26cd1",
+  "text": "Music is written on the staff. Five lines, with four spaces in between. A note sits on a line, or in a space. Each step up is the next note up. The higher it sits, the higher it sounds."
+ },
+ {
+  "key": "fe4eebe0",
+  "text": "This is the treble clef. Its curl wraps around the second line and tells you that line is G, the G just above middle C. High notes for the right hand live here."
+ },
+ {
+  "key": "d7d84e85",
+  "text": "Middle C sits on its own little line under the staff. Each step up on the staff is the next white key to the right, C, D, E, F, G. Line, space, line, space."
+ },
+ {
+  "key": "deb17f5c",
+  "text": "This is the bass clef. Its two dots sit around the fourth line and tell you that line is F, the F just below middle C. Low notes for the left hand live here."
  },
  {
   "key": "c06d8765",
   "text": "Low notes are written on the bass staff. Its sign has two dots, and they hug the line called F. Your left hand usually plays these low notes."
  },
  {
-  "key": "b1e5bcd7",
-  "text": "Now the left hand. Put your little finger, number five, on the C below middle C. The other fingers rest on D, E, F and G. Your thumb ends up on G."
- },
- {
-  "key": "f0c2e1cb",
-  "text": "Next up, left hand C position. Play C D E F G F E D C with left hand fingers five, four, three, two, one, two, three, four, five. Take your time. The music waits for you on every note."
- },
- {
-  "key": "c9a9332e",
-  "text": "Next up, Read the bass staff. Mixed bass notes, labels hidden. Take your time. The music waits for you on every note."
- },
- {
-  "key": "5db0eaf9",
-  "text": "Next up, Play along, Sleepy Kite Blues. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
- },
- {
-  "key": "9b5bf350",
-  "text": "Next up, Play along, Wandering Kite Blues. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
- },
- {
-  "key": "02ef5880",
-  "text": "Next up, Play along, Wandering River March. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
- },
- {
-  "key": "5153cf6d",
-  "text": "Here's a reading shortcut. Learn three landmark notes, then find every other note by stepping and skipping from them."
+  "key": "318ad452",
+  "text": "Put the two staves together, and you have the grand staff. Middle C sits on its own little line between them. Above it come D, then E on the bottom line. Next, you will find all these notes on the keyboard."
  },
  {
   "key": "2ff6c38b",
@@ -476,16 +340,24 @@
   "text": "A skip goes from a line to the next line, jumping over one key. One skip up from G is B. Look which way the notes go and how far, and your finger will find it."
  },
  {
-  "key": "b26fc5dc",
-  "text": "Next up, Name it from the landmark, treble. Notes near treble G. Listen, then pick your answer."
+  "key": "2b966f5b",
+  "text": "Next up, Name it, treble C to G. Name each note in C position on the treble staff. Listen, then pick your answer."
  },
  {
-  "key": "9e97c935",
-  "text": "Next up, Name it from the landmark, bass. Notes near bass F. Listen, then pick your answer."
+  "key": "0fbf6f2e",
+  "text": "Next up, Read and play. Read notes from the staff and play them. Key labels are hidden. Take your time. The music waits for you on every note."
  },
  {
-  "key": "f200bbf9",
-  "text": "Next up, The whole staff. Any note on the treble or bass staff, plus ledger lines. Listen, then pick your answer."
+  "key": "c50ba49d",
+  "text": "Next up, Name it, bass C to G. Name each note in C position on the bass staff. Listen, then pick your answer."
+ },
+ {
+  "key": "c9a9332e",
+  "text": "Next up, Read the bass staff. Mixed bass notes, labels hidden. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "a71b992d",
+  "text": "Next up, Quarter, half, whole. Play with correct onsets and hold each note for its full value. Press start. You will hear a count in, then play along with the click."
  },
  {
   "key": "095b7043",
@@ -496,8 +368,236 @@
   "text": "Next up, Steps and skips from F. Left hand, reading from bass F. Take your time. The music waits for you on every note."
  },
  {
-  "key": "969a7aa7",
-  "text": "Your first real melody! You'll play the famous Ode to Joy, slowly and in time."
+  "key": "22427a9b",
+  "text": "Next up, Play along, Copper Harbor Lullaby. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "7c4dcfc4",
+  "text": "Next up, Play along, Jolly Fox Tune. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "53c20116",
+  "text": "Your left hand joins in. First on its own, then both hands together, side by side and in mirror image."
+ },
+ {
+  "key": "7cf34ad9",
+  "text": "In the left hand the little finger plays the lowest note, so the numbers run backwards, 5 on C, 1 on G. Both thumbs point to the middle of the piano."
+ },
+ {
+  "key": "dc235f1f",
+  "text": "Both hands can play the same letters at the same time, an octave apart. Thumb with little finger, index with ring, each hand uses its own numbers."
+ },
+ {
+  "key": "3f45a519",
+  "text": "Put both thumbs near middle C and move outwards, the right hand goes up while the left goes down. This is called contrary motion, and it feels natural because the hands mirror each other."
+ },
+ {
+  "key": "c3c251bf",
+  "text": "Now the left hand plays one long note and holds it while the right hand plays the tune. That long low note is a simple accompaniment, the melody on top, support underneath."
+ },
+ {
+  "key": "0931f44f",
+  "text": "Next up, Same notes, both hands. C to G and back with both hands together, an octave apart. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "578cf5b9",
+  "text": "Next up, Opposite directions. Both hands start on middle C. The right hand goes up while the left hand goes down, then both come back. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "f81108c1",
+  "text": "Next up, Hold C, play the tune. The left hand holds low C for each whole bar while the right hand plays phrase one of Ode to Joy. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "5dc93573",
+  "text": "Next up, C or G underneath. Now the left hand changes between C and G under the whole tune. Do not lose the beat. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "5db0eaf9",
+  "text": "Next up, Play along, Sleepy Kite Blues. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "9b5bf350",
+  "text": "Next up, Play along, Wandering Kite Blues. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "02ef5880",
+  "text": "Next up, Play along, Wandering River March. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "013e9ad3",
+  "text": "Time for the black keys' names. Sharps, flats and naturals, and the smallest steps in music, half steps and whole steps."
+ },
+ {
+  "key": "39fd13a9",
+  "text": "A sharp means one key higher, to the right. The black key just right of C is called C sharp. The black key just right of F is F sharp."
+ },
+ {
+  "key": "c3abe0c5",
+  "text": "In the group of two black keys we have C sharp and D sharp. In the group of three we have F sharp, G sharp and A sharp."
+ },
+ {
+  "key": "1e7c0cd4",
+  "text": "A flat means one key lower, to the left. The black key just left of E is E flat. The one left of B is B flat. So every black key has two names. C sharp and D flat are the same key."
+ },
+ {
+  "key": "9ab59bc7",
+  "text": "A natural sign ♮ takes away a sharp or flat, the note goes back to its white key. C sharp with a natural in front is plain C again."
+ },
+ {
+  "key": "bebeeb40",
+  "text": "Every black key has two names. The key between C and D is C sharp C raised and also D flat D lowered. Same key, same sound. These are called enharmonic notes."
+ },
+ {
+  "key": "025ec2e9",
+  "text": "From any key to the very next key, black or white, is a half step a semitone. Two half steps make a whole step a tone. E to F and B to C are half steps with no black key between them."
+ },
+ {
+  "key": "8fd3106a",
+  "text": "Two notes close together sound like a step. Further apart they sound like a leap. Listen to a half step, a whole step, then wider gaps. Your ear will learn the size of each one."
+ },
+ {
+  "key": "148e6fd1",
+  "text": "Next up, Two-group and three-group. Play C sharp D sharp then F sharp G sharp A sharp. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "483a1776",
+  "text": "Next up, The same keys as flats. Play D flat E flat then G flat A flat B flat. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "0194babd",
+  "text": "Next up, All 12 keys. Every key from middle C up to the next C, white and black, one after another. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "016540ac",
+  "text": "Next up, Half step or whole step?. Play each pair, E to F and B to C are half steps, the others are whole steps. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "0ea1d0c0",
+  "text": "Next up, Hear it, half or whole step?. Listen to two notes. Is it a half step minor second or a whole step major second? Listen, then pick your answer."
+ },
+ {
+  "key": "904914cf",
+  "text": "Next up, Play along, Midnight Comet Rag. The band plays each phrase, you answer with your notes at the end of the bar. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "8b70b559",
+  "text": "Next up, Play along, Rainy Train Dance. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "962abad5",
+  "text": "Your first scale, C major. Eight notes, a pattern of whole and half steps, and the thumb that tucks under so it flows."
+ },
+ {
+  "key": "276e263b",
+  "text": "A scale is the notes of a key in order, from home to home. C major starts and ends on C, the home note the tonic, and uses only white keys."
+ },
+ {
+  "key": "0b38391f",
+  "text": "Every major scale follows the same pattern of steps, W W H W W W H. In C major the half steps fall between E and F, and between B and C, exactly where there is no black key."
+ },
+ {
+  "key": "dcfa5e70",
+  "text": "Each note of the scale has a number, its scale degree, from 1 C to 8 C again. Singers use names for them too, Do Re Mi Fa Sol La Ti Do. Do is always home."
+ },
+ {
+  "key": "99a11d03",
+  "text": "Here is a magic trick for playing more than five notes. Play C, D, E with fingers one, two, three. Then slide your thumb under your hand to play F. Now keep going up. Listen."
+ },
+ {
+  "key": "b452d393",
+  "text": "Coming down, your middle finger crosses over your thumb. Get your thumb ready early, so there is no gap in the sound."
+ },
+ {
+  "key": "1a546079",
+  "text": "Next up, C scale up and down. Fingering one, two, three, one, two, three, four, five, then five, four, three, two, one, three, two, one. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "0d90c295",
+  "text": "Next up, Scale in time, legato. Connected quarter notes at 66 beats per minute. Hold each key until the next sounds. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "f182d362",
+  "text": "Next up, Play along, Sunny Fox Dance. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "6d33aa96",
+  "text": "Next up, Play along, Misty Parade Blues. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "5ee35782",
+  "text": "Melody and harmony. You'll build chords from a root, a third and a fifth, hear major and minor, and play C, G, A minor and F."
+ },
+ {
+  "key": "c7eb4c48",
+  "text": "The melody is the tune you sing. Harmony is the notes that sound with it and give it color. A chord is three or more notes played together, and chords are the most common harmony."
+ },
+ {
+  "key": "ed20b42b",
+  "text": "Now let's press two keys at the same time, so they make one sound together. Try C and E. Then try C and G. Press them exactly together."
+ },
+ {
+  "key": "19dfd960",
+  "text": "A basic chord is three notes, each a skip apart, the root it names the chord, the third and the fifth. C major is C, E and G, skip a key, skip a key."
+ },
+ {
+  "key": "a50a0c68",
+  "text": "Add one more note in the middle, C, E and G together. That is a chord, the C major chord. It sounds happy and settled, like home. Use fingers one, three and five."
+ },
+ {
+  "key": "f86ee27c",
+  "text": "The same hand shape works in other places. Here is F major, and here is G major. Listen to C, then F, then G, and back home to C."
+ },
+ {
+  "key": "f00dac55",
+  "text": "Major chords sound bright. Minor chords sound softer and sadder. A minor is A, C and E, the same shape on different keys. Listen to C major, then A minor."
+ },
+ {
+  "key": "9ca885a8",
+  "text": "Play all three notes together and it is a block chord. Play them one after another and it is a broken chord. Same chord, two textures."
+ },
+ {
+  "key": "c2f455c9",
+  "text": "Chords in a row make a progression. C, G, A minor, F I, five, six, four is one of the most used progressions in songs everywhere. Play each chord for four beats and change without stopping the beat."
+ },
+ {
+  "key": "335309e9",
+  "text": "The app listens for every note in the chord. If one is missing, it will tell you which one. Listen to how full it sounds when the left hand adds a low C."
+ },
+ {
+  "key": "b6b7751c",
+  "text": "Next up, Intervals, two notes at once. Play each pair together. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "30e527c3",
+  "text": "Next up, C, F and G chords. Play every note of each chord together. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "405e63c4",
+  "text": "Next up, Chords in time. Change chords on the beat at 60 beats per minute. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "b681d952",
+  "text": "Next up, Add A minor. C, then A minor, then F, then G, each held for a whole bar. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "738be2dd",
+  "text": "Next up, C, G, A minor, F in the left hand. Four beats each at 60 beats per minute, changing on beat 1 without stopping. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "19f868a7",
+  "text": "Next up, Chords under a melody. The left hand holds each chord for a bar while the right hand plays a simple tune on top. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "e020fae4",
+  "text": "Next up, Play along, Little Bridge Dance. The band plays the tune, you play the chords. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "8ae586ca",
+  "text": "Next up, Play along, Misty Train Rag. The band plays the tune, you play the chords. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "33714b6f",
+  "text": "Remember Ode to Joy? Now you'll play it in its real rhythm, with the long notes and the little dotted skip."
  },
  {
   "key": "ddf1584e",
@@ -520,52 +620,48 @@
   "text": "Next up, Performance in time. Perform both phrases in time at 72 beats per minute. 80% to pass. Press start. You will hear a count in, then play along with the click."
  },
  {
-  "key": "d5e0a8a7",
-  "text": "Next up, Play along, Silver Fox Tune. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
+  "key": "f2a71977",
+  "text": "Let's learn the whole staff, every line and every space, in both clefs, so you can read any note you meet."
  },
  {
-  "key": "a2e023f9",
-  "text": "Next up, Play along, Misty Lantern Dance. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
+  "key": "3735f0b7",
+  "text": "The treble lines, from the bottom, are E, G, B, D, F. Every Good Boy Does fee-nay. Say the letters as each note appears."
  },
  {
-  "key": "7c5bd21e",
-  "text": "Two notes at once, then three. Today you'll play your very first chords."
+  "key": "c17a0ade",
+  "text": "The treble spaces spell a word. F, A, C, E. Face."
  },
  {
-  "key": "ed20b42b",
-  "text": "Now let's press two keys at the same time, so they make one sound together. Try C and E. Then try C and G. Press them exactly together."
+  "key": "184a487d",
+  "text": "The bass lines, from the bottom, are G, B, D, F, A. Good Boys Do fee-nay Always. They are different from the treble lines, so be careful."
  },
  {
-  "key": "a50a0c68",
-  "text": "Add one more note in the middle, C, E and G together. That is a chord, the C major chord. It sounds happy and settled, like home. Use fingers one, three and five."
+  "key": "51949e05",
+  "text": "The bass spaces, from the bottom, are A, C, E, G. All Cows Eat Grass."
  },
  {
-  "key": "f86ee27c",
-  "text": "The same hand shape works in other places. Here is F major, and here is G major. Listen to C, then F, then G, and back home to C."
+  "key": "39f3a062",
+  "text": "Next up, Treble lines and spaces. Name each note on the treble staff. Listen, then pick your answer."
  },
  {
-  "key": "335309e9",
-  "text": "The app listens for every note in the chord. If one is missing, it will tell you which one. Listen to how full it sounds when the left hand adds a low C."
+  "key": "420c2388",
+  "text": "Next up, Bass lines and spaces. Name each note on the bass staff. Listen, then pick your answer."
  },
  {
-  "key": "b6b7751c",
-  "text": "Next up, Intervals, two notes at once. Play each pair together. Take your time. The music waits for you on every note."
+  "key": "f06961e3",
+  "text": "Next up, Both staves. Treble or bass, line or space, name it. Listen, then pick your answer."
  },
  {
-  "key": "30e527c3",
-  "text": "Next up, C, F and G chords. Play every note of each chord together. Take your time. The music waits for you on every note."
+  "key": "b26fc5dc",
+  "text": "Next up, Name it from the landmark, treble. Notes near treble G. Listen, then pick your answer."
  },
  {
-  "key": "405e63c4",
-  "text": "Next up, Chords in time. Change chords on the beat at 60 beats per minute. Press start. You will hear a count in, then play along with the click."
+  "key": "9e97c935",
+  "text": "Next up, Name it from the landmark, bass. Notes near bass F. Listen, then pick your answer."
  },
  {
-  "key": "e020fae4",
-  "text": "Next up, Play along, Little Bridge Dance. The band plays the tune, you play the chords. Take your time. The music waits for you on every note."
- },
- {
-  "key": "8ae586ca",
-  "text": "Next up, Play along, Misty Train Rag. The band plays the tune, you play the chords. Take your time. The music waits for you on every note."
+  "key": "f200bbf9",
+  "text": "Next up, The whole staff. Any note on the treble or bass staff, plus ledger lines. Listen, then pick your answer."
  },
  {
   "key": "28187297",
@@ -594,34 +690,6 @@
  {
   "key": "6c87d564",
   "text": "Next up, Play along, Rainy Carousel Song. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
- },
- {
-  "key": "e6c7c6b9",
-  "text": "Your thumb learns a new trick today, tucking under, so you can play a whole scale smoothly."
- },
- {
-  "key": "99a11d03",
-  "text": "Here is a magic trick for playing more than five notes. Play C, D, E with fingers one, two, three. Then slide your thumb under your hand to play F. Now keep going up. Listen."
- },
- {
-  "key": "b452d393",
-  "text": "Coming down, your middle finger crosses over your thumb. Get your thumb ready early, so there is no gap in the sound."
- },
- {
-  "key": "1a546079",
-  "text": "Next up, C scale up and down. Fingering one, two, three, one, two, three, four, five, then five, four, three, two, one, three, two, one. Take your time. The music waits for you on every note."
- },
- {
-  "key": "0d90c295",
-  "text": "Next up, Scale in time, legato. Connected quarter notes at 66 beats per minute. Hold each key until the next sounds. Press start. You will hear a count in, then play along with the click."
- },
- {
-  "key": "f182d362",
-  "text": "Next up, Play along, Sunny Fox Dance. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
- },
- {
-  "key": "6d33aa96",
-  "text": "Next up, Play along, Misty Parade Blues. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
  },
  {
   "key": "923cb65e",
