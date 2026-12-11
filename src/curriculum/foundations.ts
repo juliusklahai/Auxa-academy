@@ -47,7 +47,7 @@ export function buildFoundations(get: Get): { foundations: Lesson[]; after: Less
   });
   const L = (l: Omit<Lesson, 'level'>): Lesson => ({ ...l, level: 0 });
   /** before lesson 6 nobody reads yet: these exercises follow the lights instead of a staff */
-  const lights = (l: Lesson): Lesson => ({ ...l, exercises: l.exercises.map((e) => (e.drill ? e : { ...e, byLights: true })) });
+  const lights = (l: Lesson): Lesson => ({ ...l, exercises: l.exercises.map((e) => (e.drill ? e : { ...e, byLights: true, hideLabels: false })) });
 
   // ---------------- 1. The piano ----------------
   const one = L({
@@ -84,9 +84,6 @@ export function buildFoundations(get: Get): { foundations: Lesson[]; after: Less
     exercises: [
       ...exs('L0-1', 'L0-1-a', 'L0-1-b'),
       ...exs('L0-2', 'L0-2-b', 'L0-2-c'),
-      ex('L0-1-c', 'Twenty keys, no labels', 'Play each named key without labels, all over the piano. 18 of 20 right (90%) shows you know them.', 'treble', 'wait',
-        hands('R:10 E4:1 A4:1 C5:1 G4:1 D5:1 B4:1 F4:1 A5:1 C4:1 E5:1', 'C3:1 F3:1 D3:1 G3:1 B2:1 E3:1 A3:1 C2:1 G2:1 F2:1 R:10'),
-        ['keyboardGeography'], { grand: true, hideLabels: true, passScore: 90 }),
     ],
     carryFrom: ['L0-1-a', 'L0-1-b', 'L0-2-b'],
   });

@@ -17,9 +17,9 @@ describe('Play-along mastery pieces', () => {
       expect(n, l.id).toBeLessThanOrEqual(5);
     }
   });
-  it('middle C lesson: you play only middle C, the band plays the rest', () => {
-    const l = LESSONS.find((x) => x.id === 'L0-1')!;
-    const pa = l.exercises.filter((e) => e.backing);
+  it('middle C pieces: you play only middle C, the band plays the rest (they wait for the staff lessons)', () => {
+    expect(LESSONS.find((x) => x.id === 'L0-1')!.exercises.some((e) => e.backing)).toBe(false);
+    const pa = LESSONS.find((x) => x.id === 'L0-6')!.exercises.filter((e) => e.id.startsWith('L0-1-pa'));
     expect(pa.length).toBeGreaterThanOrEqual(2);
     for (const e of pa) {
       expect(new Set(e.events.flatMap((x) => x.pitches))).toEqual(new Set([60]));
@@ -28,10 +28,14 @@ describe('Play-along mastery pieces', () => {
     }
   });
   it('C position lesson: only C D E F G for you; the left hand lesson stays in the bass', () => {
-    const rh = LESSONS.find((x) => x.id === 'L0-2')!.exercises.filter((e) => e.backing);
+    const rh = LESSONS.find((x) => x.id === 'L1-1')!.exercises.filter((e) => e.id.startsWith('L0-2-pa'));
+    expect(rh.length).toBeGreaterThan(0);
     for (const e of rh) expect(e.events.flatMap((x) => x.pitches).every((p) => [60, 62, 64, 65, 67].includes(p))).toBe(true);
-    const lh = LESSONS.find((x) => x.id === 'L1-3')!.exercises.filter((e) => e.backing);
+    const lh = LESSONS.find((x) => x.id === 'L1-3')!.exercises.filter((e) => e.id.startsWith('L1-3-pa'));
     for (const e of lh) { expect(e.clef).toBe('bass'); expect(e.events.flatMap((x) => x.pitches).every((p) => [48, 50, 52, 53, 55].includes(p))).toBe(true); }
+  });
+  it('no pieces in the follow-the-lights lessons: you cannot play what you cannot see', () => {
+    for (const id of ['L0-0', 'L0-1', 'L0-2', 'L0-4', 'L1-4']) expect(LESSONS.find((x) => x.id === id)!.exercises.some((e) => e.backing), id).toBe(false);
   });
   it('pieces are the same every time (seeded)', () => {
     const spec = { keys: [60, 62, 64], hand: 'RH' as const, styles: ['melody' as const] };

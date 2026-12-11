@@ -253,8 +253,12 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
   const seqShow = s.sequential ? (s.play ?? show) : show;
   const staffEvents = useMemo(() => {
     if (seq) { const b = beatsOf(seq); return seq.slice(0, 8).map((c, i) => ({ pitches: c, beat: i * b, beats: b })); }
-    const notes = s.sequential || show.length > 4 ? seqShow.slice(0, 8) : show;
-    return s.sequential || show.length > 4 ? notes.map((m, i) => ({ pitches: [m], beat: i, beats: 1 })) : [{ pitches: notes, beat: 0, beats: 4 }];
+    // notes stack as one chord only when they are a real chord; neighbors (D E F G) read left to right
+    const sorted = [...show].sort((x, y) => x - y);
+    const chord = sorted.length > 1 && sorted.every((m, i) => i === 0 || m - sorted[i - 1] >= 3);
+    const inRow = s.sequential || show.length > 4 || !chord;
+    const notes = inRow ? (s.sequential ? seqShow : sorted).slice(0, 8) : show;
+    return inRow ? notes.map((m, i) => ({ pitches: [m], beat: i, beats: 1 })) : [{ pitches: notes, beat: 0, beats: 4 }];
   }, [step]); // eslint-disable-line
   const allStaff = staffEvents.flatMap((e) => e.pitches);
   const allStaffNotes = staffEvents.length > 0 && allStaff.length > 0;
@@ -286,7 +290,7 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
             : s.tempos ? <TempoDemo key={step} words={s.tempos} playKey={demoKey} />
             : s.meters ? <MeterDemo key={step} meters={s.meters} playKey={demoKey} />
             : staffEvents.length > 0 && allStaff.length > 0
-            ? <Staff events={staffEvents} clef={clef} grand={grand} timeSig={[4, 4]} highContrast={settings.highContrast} measureWidth={staffEvents.length > 1 ? 210 : 160} showTime={false} height={grand ? 260 : undefined} />
+            ? <Staff letters events={staffEvents} clef={clef} grand={grand} timeSig={[4, 4]} highContrast={settings.highContrast} measureWidth={staffEvents.length > 1 ? 210 : 160} showTime={false} height={grand ? 260 : undefined} />
             : demoId ? <div className="demo-note"><b>Watch the hands</b><p>{demoScript(demoId).caption}</p><button className="btn" onClick={play}><Icon name="play" size={14} />Play it with sound</button></div>
             : <p className="muted">This step is about listening and thinking. No notation needed.</p>}
         </div>

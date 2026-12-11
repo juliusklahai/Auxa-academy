@@ -23,7 +23,7 @@ describe('Test 4 (progression): 80% mastery gate', () => {
   it('foundational exercises need repeated passes', () => {
     const p = new ProgressStore(memoryKV());
     const NOW = Date.UTC(2027, 0, 1); // after the rebuild, so nothing carries over
-    const L1 = lessonById('L0-1')!, L2 = lessonById('L0-2')!; // the alphabet lesson has a two-pass exercise
+    const L1 = lessonById('L1-1')!, L2 = lessonById('L1-3')!; // reading has a two-pass exercise and pieces
     const core = L1.exercises.filter((e) => !e.backing);
     const multi = core.find((e) => e.requiredPasses > 1)!;
     expect(multi).toBeTruthy();

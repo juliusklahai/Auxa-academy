@@ -44,14 +44,6 @@
   "text": "Next up, Every group of three. Now every group of three black keys, low to high. Take your time. The music waits for you on every note."
  },
  {
-  "key": "4b16ebb4",
-  "text": "Next up, Play along, Velvet Market March. The band plays each phrase, you answer with your notes at the end of the bar. Take your time. The music waits for you on every note."
- },
- {
-  "key": "02025e6c",
-  "text": "Next up, Play along, Silver Carousel Rag. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
- },
- {
   "key": "e52f10f3",
   "text": "Seven letters name every white key, A, B, C, D, E, F and G. You'll find each one, and the most important note of all, middle C."
  },
@@ -92,26 +84,6 @@
   "text": "Next up, Every D, every F, every A. The same letter in different octaves, low with the left hand, higher with the right. Take your time. The music waits for you on every note."
  },
  {
-  "key": "02fce6e6",
-  "text": "Next up, Twenty keys, no labels. Play each named key without labels, all over the piano. 18 of 20 right 90% shows you know them. Take your time. The music waits for you on every note."
- },
- {
-  "key": "d6cca579",
-  "text": "Next up, Play along, Velvet Garden Dance. The band plays each phrase, you answer with your notes at the end of the bar. Take your time. The music waits for you on every note."
- },
- {
-  "key": "dac930e9",
-  "text": "Next up, Play along, Copper Market Lullaby. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
- },
- {
-  "key": "6aff5b59",
-  "text": "Next up, Play along, Sunny River Blues. The band plays each phrase, you answer with your notes at the end of the bar. Take your time. The music waits for you on every note."
- },
- {
-  "key": "ddf3b6b8",
-  "text": "Next up, Play along, Wandering Lighthouse Song. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
- },
- {
   "key": "a6dad9e5",
   "text": "Let's give your fingers numbers, one to five, and put your right hand in C position. Soft, curved fingers, one hand at a time."
  },
@@ -150,18 +122,6 @@
  {
   "key": "1fdb088e",
   "text": "Next up, Five in a row, left hand. The same in the left hand, 5 4 3 2 1 and back, five times. Take your time. The music waits for you on every note."
- },
- {
-  "key": "8c1387be",
-  "text": "Next up, Play along, Silver Teapot Dance. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
- },
- {
-  "key": "1ee66290",
-  "text": "Next up, Play along, Misty Train Blues. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
- },
- {
-  "key": "dbef6d4a",
-  "text": "Next up, Play along, Paper Fox Rag. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
  },
  {
   "key": "cd023566",
@@ -256,14 +216,6 @@
   "text": "Next up, Name the tempo. Listen to the speed and pick the tempo word. Listen, then pick your answer."
  },
  {
-  "key": "fa085879",
-  "text": "Next up, Play along, Paper River March. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
- },
- {
-  "key": "73534c7d",
-  "text": "Next up, Play along, Midnight River Song. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
- },
- {
   "key": "b9d3be3e",
   "text": "Your first melody! Ode to Joy, every note the same length, so you can feel the tune before we add its real rhythm."
  },
@@ -290,14 +242,6 @@
  {
   "key": "36f33def",
   "text": "Next up, The whole tune in time. Both phrases in steady beats at 66 beats per minute, without stopping. Press start. You will hear a count in, then play along with the click."
- },
- {
-  "key": "d5e0a8a7",
-  "text": "Next up, Play along, Silver Fox Tune. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
- },
- {
-  "key": "a2e023f9",
-  "text": "Next up, Play along, Misty Lantern Dance. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
  },
  {
   "key": "f25bc974",
@@ -376,6 +320,18 @@
   "text": "Next up, Play along, Jolly Fox Tune. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
  },
  {
+  "key": "8c1387be",
+  "text": "Next up, Play along, Silver Teapot Dance. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "1ee66290",
+  "text": "Next up, Play along, Misty Train Blues. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "dbef6d4a",
+  "text": "Next up, Play along, Paper Fox Rag. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
+ },
+ {
   "key": "53c20116",
   "text": "Your left hand joins in. First on its own, then both hands together, side by side and in mirror image."
  },
@@ -422,6 +378,14 @@
  {
   "key": "02ef5880",
   "text": "Next up, Play along, Wandering River March. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "fa085879",
+  "text": "Next up, Play along, Paper River March. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
+ },
+ {
+  "key": "73534c7d",
+  "text": "Next up, Play along, Midnight River Song. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
  },
  {
   "key": "013e9ad3",
@@ -482,6 +446,14 @@
  {
   "key": "8b70b559",
   "text": "Next up, Play along, Rainy Train Dance. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "4b16ebb4",
+  "text": "Next up, Play along, Velvet Market March. The band plays each phrase, you answer with your notes at the end of the bar. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "02025e6c",
+  "text": "Next up, Play along, Silver Carousel Rag. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
  },
  {
   "key": "962abad5",
@@ -620,6 +592,14 @@
   "text": "Next up, Performance in time. Perform both phrases in time at 72 beats per minute. 80% to pass. Press start. You will hear a count in, then play along with the click."
  },
  {
+  "key": "d5e0a8a7",
+  "text": "Next up, Play along, Silver Fox Tune. You play every note of the tune that uses your keys, the band fills in the rest. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "a2e023f9",
+  "text": "Next up, Play along, Misty Lantern Dance. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
+ },
+ {
   "key": "f2a71977",
   "text": "Let's learn the whole staff, every line and every space, in both clefs, so you can read any note you meet."
  },
@@ -662,6 +642,22 @@
  {
   "key": "f200bbf9",
   "text": "Next up, The whole staff. Any note on the treble or bass staff, plus ledger lines. Listen, then pick your answer."
+ },
+ {
+  "key": "d6cca579",
+  "text": "Next up, Play along, Velvet Garden Dance. The band plays each phrase, you answer with your notes at the end of the bar. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "dac930e9",
+  "text": "Next up, Play along, Copper Market Lullaby. The band plays, you play your notes on the strong beats. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "6aff5b59",
+  "text": "Next up, Play along, Sunny River Blues. The band plays each phrase, you answer with your notes at the end of the bar. Take your time. The music waits for you on every note."
+ },
+ {
+  "key": "ddf3b6b8",
+  "text": "Next up, Play along, Wandering Lighthouse Song. Keep time with the band, your notes come exactly on the beat. Press start. You will hear a count in, then play along with the click."
  },
  {
   "key": "28187297",

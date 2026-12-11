@@ -339,20 +339,25 @@ piano = after(piano, 'L9-4', CRAFT_LESSONS.map(pa));
 piano = after(piano, 'L4-5', RHYTHM_LESSONS.map(pa));
 // teaching order: level by level (lessons added later to an earlier level slot in at the end of that level)
 piano = piano.map((l, i) => [l, i] as const).sort((a, b) => a[0].level - b[0].level || a[1] - b[1]).map(([l]) => l);
+/** a piece needs the music in front of you, so the follow-the-lights lessons have none: their pieces wait
+ *  for the first lessons that read the staff */
+const PIECES_MOVE_TO: Record<string, string> = { 'L0-0': 'L0-3', 'L0-1': 'L0-6', 'L0-2': 'L1-1', 'L0-4': 'L1-3', 'L1-4': 'L1-8' };
 {
   const taught = new Set<string>();
   const BEATS: Record<string, number> = { whole: 4, dottedHalf: 3, half: 2, dottedQuarter: 1.5, quarter: 1, dottedEighth: 0.75, eighth: 0.5, sixteenth: 0.25 };
   piano = piano.map((l) => {
     for (const s of l.teach) conceptsTaught(s).forEach((c) => taught.add(c));
-    const spec = PA.get(l.id);
-    if (!spec) return l;
     const known = Object.entries(BEATS).filter(([k]) => taught.has(`value:${k}`)).map(([, b]) => b);
-    // a lesson can keep its piece simpler than everything taught so far
-    const values = spec.values ? spec.values.filter((v) => known.includes(v)) : known;
-    const made = playAlongs(l.id, { ...spec, values: values.length ? values : [1] });
-    // pieces in the follow-the-lights lessons follow the lights too
-    const byLights = LIGHTS_IDS.includes(l.id);
-    return { ...l, exercises: [...l.exercises, ...(byLights ? made.map((e) => ({ ...e, byLights: true })) : made)] };
+    const make = (id: string, spec: PlayAlongSpec) => {
+      // a lesson can keep its piece simpler than everything taught so far
+      const values = spec.values ? spec.values.filter((v) => known.includes(v)) : known;
+      return playAlongs(id, { ...spec, values: values.length ? values : [1] });
+    };
+    // pieces moved here from the follow-the-lights lessons keep their ids (and so everyone's progress)
+    const moved = Object.entries(PIECES_MOVE_TO).filter(([, to]) => to === l.id).flatMap(([from]) => (PA.get(from) ? make(from, PA.get(from)!) : []));
+    const spec = LIGHTS_IDS.includes(l.id) ? undefined : PA.get(l.id);
+    if (!spec && !moved.length) return l;
+    return { ...l, exercises: [...l.exercises, ...(spec ? make(l.id, spec) : []), ...moved] };
   });
 }
 // from here on, key lessons show their key signature
