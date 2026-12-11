@@ -2,6 +2,7 @@
 // with a cursor that follows playback/practice, automatic scrolling to the next system,
 // and per-note coloring (green / amber / red) of the learner's results.
 
+import { scoreEngine } from './scoreEngine';
 import { useEffect, useImperativeHandle, useRef, useState, forwardRef } from 'react';
 import type { OpenSheetMusicDisplay as OSMDType } from 'opensheetmusicdisplay';
 
@@ -101,10 +102,11 @@ export const ScoreView = forwardRef<ScoreViewHandle, Props>(function ScoreView({
     setLoading(true);
     (async () => {
       try {
-        const { OpenSheetMusicDisplay } = await import('opensheetmusicdisplay');
+        // usually already loaded in the background (scoreEngine.ts)
+        const mod = await scoreEngine();
+        const { OpenSheetMusicDisplay } = mod;
         if (dead || !host.current) return;
         host.current.innerHTML = '';
-        const mod = await import('opensheetmusicdisplay');
         const o = new OpenSheetMusicDisplay(host.current, { autoResize: false, backend: 'svg', drawTitle: false, drawSubtitle: false, drawComposer: false, drawLyricist: false, drawCredits: false, drawPartNames: true, followCursor: false, cursorsOptions: [{ type: 0, color: '#14b8a6', alpha: 0.55, follow: false }] });
         try { (o as unknown as { TransposeCalculator: unknown }).TransposeCalculator = new (mod as unknown as { TransposeCalculator: new () => unknown }).TransposeCalculator(); } catch { /* optional */ }
         await o.load(xml);

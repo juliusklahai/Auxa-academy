@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { preloadScoreEngine } from './ui/scoreEngine';
 import { AuxaWord } from './ui/Brand';
 import type { Lesson } from './core/types';
 import { LESSONS } from './curriculum/lessons';
@@ -96,6 +97,8 @@ export default function App() {
   useEffect(() => { setNativePianoWanted(appSettings.nativePiano !== false); }, [appSettings.nativePiano]);
   // notifications: the Android app schedules the reminder and news checks itself
   useEffect(() => { applyNotify({ remindOn: !!appSettings.remindOn, remindTime: appSettings.remindTime || '18:00', newsOn: appSettings.newsOn !== false }); }, [appSettings.remindOn, appSettings.remindTime, appSettings.newsOn]);
+  // the score engraver downloads in the background, so My Music scores draw the moment they open
+  useEffect(() => { preloadScoreEngine(4000); }, []);
   // instant news in browsers (Web Push), once notifications are allowed
   useEffect(() => { const t = window.setTimeout(() => void enableWebPush(appSettings.newsOn !== false), 3000); return () => clearTimeout(t); }, [appSettings.newsOn]);
   useEffect(() => { void browserNewsCheck(); let day = ''; return onLearnerNote(() => { const d = new Date().toDateString(); if (d !== day) { day = d; notePracticed(); practisedToday(); pushWidget(); } }); }, []);

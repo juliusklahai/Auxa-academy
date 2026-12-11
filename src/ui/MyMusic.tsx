@@ -2,6 +2,7 @@
 // Choose the part(s) you play or sing; the cursor waits for you (or follows the beat in timed mode),
 // listens through MIDI / microphone / touch, colors every note, and the other parts accompany you.
 
+import { preloadScoreEngine } from './scoreEngine';
 import { humanError } from './copy';
 import { PageHead } from './PageHead';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -196,6 +197,10 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     } catch { return null; }
   }, [score, targets, from, to, tr, bpm, sing]); // eslint-disable-line react-hooks/exhaustive-deps
   const shownXml = useMemo(() => (score ? displayXml(score.xml) : ''), [score]);
+  // Listen and Practice wait for the notes to be drawn, so sound and score always start together
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => { setDrawn(false); }, [shownXml]);
+  useEffect(() => { preloadScoreEngine(); }, []);
   const [fix, setFix] = useState(false);
   const [more, setMore] = useState(false);
   const [scan, setScan] = useState(false);
@@ -727,10 +732,10 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
 
   const dock = (
       <div className={`dock has-more ${more ? 'more-open' : ''}`}>
-        <button className={`dock-btn lime ${run === 'practice' ? 'live' : ''}`} onClick={run === 'practice' ? () => stop() : () => { if (settings.autoFocus && !fm.focus) fm.enter(); void practice(); }} disabled={!targets.size} aria-label={run === 'practice' ? 'Stop practicing' : 'Practice'}><Icon name={run === 'practice' ? 'pause' : 'play'} size={18} /></button>
+        <button className={`dock-btn lime ${run === 'practice' ? 'live' : ''}`} onClick={run === 'practice' ? () => stop() : () => { if (settings.autoFocus && !fm.focus) fm.enter(); void practice(); }} disabled={!targets.size || !drawn} aria-label={run === 'practice' ? 'Stop practicing' : 'Practice'}><Icon name={run === 'practice' ? 'pause' : 'play'} size={18} /></button>
         <span className="dock-label">{run === 'practice' ? 'Stop' : 'Practice'}</span>
-        <button className={`dock-btn dock-demo ${run === 'listen' || run === 'paused' ? 'on' : ''}`} onClick={run === 'listen' ? pause : run === 'paused' ? resume : () => { if (settings.autoFocus && settings.hands && settings.handsListen && !fm.focus) fm.enter(); listen(); }} aria-label={run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}><Icon name={run === 'listen' ? 'pause' : run === 'paused' ? 'play' : 'wave'} size={17} /></button>
-        <span className="dock-label">{run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}</span>
+        <button className={`dock-btn dock-demo ${run === 'listen' || run === 'paused' ? 'on' : ''}`} onClick={run === 'listen' ? pause : run === 'paused' ? resume : () => { if (settings.autoFocus && settings.hands && settings.handsListen && !fm.focus) fm.enter(); listen(); }} disabled={!drawn && run !== 'listen' && run !== 'paused'} aria-label={run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}><Icon name={run === 'listen' ? 'pause' : run === 'paused' ? 'play' : 'wave'} size={17} /></button>
+        <span className="dock-label">{!drawn ? 'Drawing…' : run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}</span>
         {(run === 'listen' || run === 'paused') && <button className="dock-btn sm dock-stop" onClick={() => stop()} aria-label="Stop"><Icon name="stop" size={14} /></button>}
         <span className="dock-sep" />
         <button className={`dock-btn ${more ? 'on' : ''}`} onClick={() => setMore(!more)} aria-expanded={more} aria-label="Tempo, bars, key, loop and click"><Icon name="sliders" size={16} /></button>
@@ -768,8 +773,8 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   return (
     <div className={`page practice-root ${fm.focus ? 'focus' : ''} ${fm.panel ? 'show-' + fm.panel : ''} ${fm.dockOpen ? 'dock-open' : ''}`}>
       {fm.focus && <FocusBar title={score.title} panel={fm.panel} onPanel={fm.togglePanel} onExit={fm.exit} infoLabel="Teacher" settingsLabel="Parts & mixer" settingsIcon="people" tools={<>
-        <button className={`fbtn tool lime ${run === 'practice' ? 'live' : ''}`} onClick={run === 'practice' ? () => stop() : () => void practice()} disabled={!targets.size} aria-label={run === 'practice' ? 'Stop practicing' : 'Practice'}><Icon name={run === 'practice' ? 'pause' : 'play'} size={16} /><span className="fl">{run === 'practice' ? 'Stop' : 'Practice'}</span></button>
-        <button className={`fbtn tool ${run === 'listen' || run === 'paused' ? 'on' : ''}`} onClick={run === 'listen' ? pause : run === 'paused' ? resume : () => listen()} aria-label={run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}><Icon name={run === 'listen' ? 'pause' : run === 'paused' ? 'play' : 'wave'} size={16} /><span className="fl">{run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}</span></button>
+        <button className={`fbtn tool lime ${run === 'practice' ? 'live' : ''}`} onClick={run === 'practice' ? () => stop() : () => void practice()} disabled={!targets.size || !drawn} aria-label={run === 'practice' ? 'Stop practicing' : 'Practice'}><Icon name={run === 'practice' ? 'pause' : 'play'} size={16} /><span className="fl">{run === 'practice' ? 'Stop' : 'Practice'}</span></button>
+        <button className={`fbtn tool ${run === 'listen' || run === 'paused' ? 'on' : ''}`} onClick={run === 'listen' ? pause : run === 'paused' ? resume : () => listen()} disabled={!drawn && run !== 'listen' && run !== 'paused'} aria-label={run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}><Icon name={run === 'listen' ? 'pause' : run === 'paused' ? 'play' : 'wave'} size={16} /><span className="fl">{run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}</span></button>
         {(run === 'listen' || run === 'paused') && <button className="fbtn tool" onClick={() => stop()} aria-label="Stop"><Icon name="stop" size={16} /><span className="fl">Stop</span></button>}
         <button className={`fbtn tool ${fm.dockOpen ? 'on' : ''}`} onClick={fm.toggleDock} aria-expanded={fm.dockOpen} aria-label="Options"><Icon name="sliders" size={16} /><span className="fl">Options</span></button>
       </>} />}
@@ -828,7 +833,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
               <span className="legend"><i className="lg correct" />correct <i className="lg partial" />timing/tuning <i className="lg wrong" />wrong</span>
               <div className="zoom"><button onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(2)))} aria-label="Zoom out">−</button><span>{Math.round(zoom * 100)}%</span><button onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.1).toFixed(2)))} aria-label="Zoom in">+</button></div>
             </div>
-            <ScoreView ref={view} onNoteTap={tapNote} xml={shownXml} zoom={zoom} transpose={tr} horizontal={fm.focus} onError={setErr} />
+            <ScoreView ref={view} onNoteTap={tapNote} xml={shownXml} zoom={zoom} transpose={tr} horizontal={fm.focus} onError={(m) => { setErr(m); setDrawn(true); }} onReady={() => setDrawn(true)} />
             {feed[0] && !report && <div key={feed[0].id} className={`latest fb ${feed[0].kind}`}><span className="ic">{icon(feed[0].kind)}</span>{feed[0].text}</div>}
           </div>
         </div>
