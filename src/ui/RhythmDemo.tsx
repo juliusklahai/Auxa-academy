@@ -82,6 +82,8 @@ export function RhythmDemo({ demo, playKey = 0, compact = false, onDone }: { dem
     r.resize(width, H);
     const ctx = r.getContext();
     const beams: Beam[] = [];
+    // beams go on before anything is drawn: a beamed note then draws without its flag
+    trips.forEach((t) => { try { beams.push(new Beam(t)); } catch { /* skip */ } });
     rows.current = [];
     const noteRow: number[] = new Array(items.length).fill(0);
     lines.forEach((line, li) => {
@@ -99,14 +101,14 @@ export function RhythmDemo({ demo, playKey = 0, compact = false, onDone }: { dem
         const bn = perBar[b];
         if (!bn.length) return;
         bn.forEach((n) => { noteRow[notes.indexOf(n)] = li; });
+        const straight = bn.filter((n) => !trips.some((t) => t.includes(n)));
+        try { beams.push(...Beam.generateBeams(straight, { groups: [new Fraction(1, 4)] })); } catch { /* unbeamable */ }
         const v = new Voice({ num_beats: ts[0], beat_value: ts[1] }).setMode(Voice.Mode.SOFT).addTickables(bn);
         new Formatter().joinVoices([v]).format([v], Math.max(20, stave.getNoteEndX() - stave.getNoteStartX() - 12));
         v.draw(ctx, stave);
-        const straight = bn.filter((n) => !trips.some((t) => t.includes(n)));
-        try { beams.push(...Beam.generateBeams(straight, { groups: [new Fraction(1, 4)] })); } catch { /* unbeamable */ }
       });
     });
-    trips.forEach((t) => { try { beams.push(new Beam(t)); new Tuplet(t, { num_notes: 3, notes_occupied: 2 }).setContext(ctx).draw(); } catch { /* skip */ } });
+    trips.forEach((t) => { try { new Tuplet(t, { num_notes: 3, notes_occupied: 2 }).setContext(ctx).draw(); } catch { /* skip */ } });
     beams.forEach((b) => b.setContext(ctx).draw());
     els.current = notes.map((n) => n.getSVGElement() as SVGElement | undefined);
     xs.current = notes.map((n) => n.getAbsoluteX());

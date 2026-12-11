@@ -290,7 +290,7 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
             : s.tempos ? <TempoDemo key={step} words={s.tempos} playKey={demoKey} />
             : s.meters ? <MeterDemo key={step} meters={s.meters} playKey={demoKey} />
             : staffEvents.length > 0 && allStaff.length > 0
-            ? <Staff letters events={staffEvents} clef={clef} grand={grand} timeSig={[4, 4]} highContrast={settings.highContrast} measureWidth={staffEvents.length > 1 ? 210 : 160} showTime={false} height={grand ? 260 : undefined} />
+            ? <Staff events={staffEvents} clef={clef} grand={grand} timeSig={[4, 4]} highContrast={settings.highContrast} measureWidth={staffEvents.length > 1 ? 210 : 160} showTime={false} height={grand ? 260 : undefined} />
             : demoId ? <div className="demo-note"><b>Watch the hands</b><p>{demoScript(demoId).caption}</p><button className="btn" onClick={play}><Icon name="play" size={14} />Play it with sound</button></div>
             : <p className="muted">This step is about listening and thinking. No notation needed.</p>}
         </div>

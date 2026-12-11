@@ -47,8 +47,6 @@ interface Props {
   fifths?: number;
   /** draw rests invisibly (drills that show only a key signature) */
   hideRests?: boolean;
-  /** teaching: each note's letter in a small circle above it */
-  letters?: boolean;
 }
 
 interface Layout { mx: [number, number][]; ex: number[]; total: number }
@@ -58,7 +56,7 @@ interface Layout { mx: [number, number][]; ex: number[]; total: number }
  * when you reach the last measure on screen, the strip slides so that measure moves to the left
  * and the next ones come into view. A playhead follows the beat in timed mode.
  */
-export function Staff({ events, clef, timeSig, statuses, current = -1, playhead, highContrast, measureWidth = 250, height = 168, showTime = true, backing, grand = false, hidePending = false, flats: flatsProp = false, fifths, hideRests = false, letters = false }: Props) {
+export function Staff({ events, clef, timeSig, statuses, current = -1, playhead, highContrast, measureWidth = 250, height = 168, showTime = true, backing, grand = false, hidePending = false, flats: flatsProp = false, fifths, hideRests = false }: Props) {
   const flats = fifths !== undefined ? fifths < 0 : flatsProp;
   const view = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -205,33 +203,10 @@ export function Staff({ events, clef, timeSig, statuses, current = -1, playhead,
       voices.forEach((v) => v.draw(ctx, staves[(v as unknown as { _lane: number })._lane]));
       extras.forEach((e) => e.setContext(ctx).draw());
       built.flat().forEach(({ n, idx }) => { if (idx !== null && !ex[idx]) ex[idx] = n.getAbsoluteX() + 7; });
-      // teaching: name each note in a small circle above it, clear of the staff, the stem and any ledger lines
-      if (letters) built.flat().forEach(({ n }) => {
-        if (n.isRest()) return;
-        const lane = voices.findIndex((v) => v.getTickables().includes(n));
-        const st = staves[(voices[lane] as unknown as { _lane: number })?._lane ?? 0];
-        const ys = n.getYs(), stemUp = n.getStemDirection() === 1;
-        const names = n.getKeys().map((k2) => { const nm = k2.split('/')[0]; return nm[0].toUpperCase() + nm.slice(1).replace('#', '♯').replace('b', '♭'); });
-        // one row above the staff; higher notes (and up-stems) lift their circle clear
-        const base = Math.min(st.getYForLine(0) - 20, Math.min(...ys) - (stemUp ? 49 : 16));
-        const cx = n.getAbsoluteX() + 6, r = 10;
-        ctx.save();
-        ctx.setLineWidth(1.4);
-        const circle = (label: string, x: number, y: number) => {
-          ctx.setFillStyle('#fff'); ctx.setStrokeStyle('#1d1d1b');
-          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2, false); ctx.fill(); ctx.stroke();
-          ctx.setFillStyle('#1d1d1b'); ctx.setFont('Inter, system-ui, sans-serif', label.length > 1 ? 10 : 12, 'bold');
-          ctx.fillText(label, x - ctx.measureText(label).width / 2, y + 4);
-        };
-        // one note: its letter above it. A chord: each letter beside its own note head, zig-zagging so neighbors don't touch
-        if (names.length === 1) circle(names[0], cx, base);
-        else names.forEach((label, k) => circle(label, cx + 26 + (k % 2) * 22, ys[k]));
-        ctx.restore();
-      });
     });
     layout.current = { mx, ex, total };
     if (strip.current) strip.current.style.width = `${total}px`;
-  }, [events, clef, timeSig, statuses, highContrast, measureWidth, height, bpb, showTime, backing, grand, hidePending, flats, fifths, hideRests, letters]);
+  }, [events, clef, timeSig, statuses, highContrast, measureWidth, height, bpb, showTime, backing, grand, hidePending, flats, fifths, hideRests]);
 
   // fit the staff to the space it gets: shrink it when the view is shorter (phones in landscape) and
   // center it when the view is taller
