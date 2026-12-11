@@ -170,7 +170,12 @@ export async function signOut() {
 export async function callFn(name: string, body: Record<string, unknown>) {
   const sb = await supabase();
   const { data, error } = await sb.functions.invoke(name, { body, headers: { 'x-return-to': location.origin + location.pathname } });
-  if (error) throw new Error((data as { error?: string })?.error ?? error.message);
+  if (error) {
+    // a non-2xx answer: show the server's own words ("That plan isn't available right now.") rather than the status
+    const ctx = (error as { context?: Response }).context;
+    const said = await ctx?.clone?.().json?.().then((j: { error?: string }) => j?.error).catch(() => undefined);
+    throw new Error(said ?? (data as { error?: string })?.error ?? error.message);
+  }
   return data as { url?: string; id?: string; ok?: boolean; status?: string; error?: string };
 }
 /** Card subscription (Stripe) or mobile money pass (Monime): opens the provider's checkout page. */
