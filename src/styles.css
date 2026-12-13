@@ -715,8 +715,11 @@ button.circle.brand:hover { transform: scale(1.05); }
   .practice-root.focus .score-scroll { min-height: 0; flex: 1 1 0; }
   .practice-root.focus .staff-view { flex: 1; }
   .practice-root.focus .keys-card { padding: 4px 8px 6px; }
-  .practice-root.focus .kb-bar { height: 28px; min-height: 0; padding: 0; gap: var(--s-6); }
-  .practice-root.focus .kb-bar .kb-btn, .practice-root.focus .kb-bar select { height: 26px; font-size: var(--fs-12); padding: 0 9px; }
+  /* full-screen practice: a slim bar, every pill the same height, centred, with a clear gap above the keys */
+  .practice-root.focus .kb-bar { height: auto; min-height: 0; padding: 3px 2px 6px; gap: var(--s-6); align-items: center; }
+  .practice-root.focus .kb-bar .kb-btn, .practice-root.focus .kb-bar select, .practice-root.focus .kb-bar .mselect,
+  .practice-root.focus .kb-bar .hands-chip { height: 28px; font-size: var(--fs-12); padding-top: 0; padding-bottom: 0; }
+  .practice-root.focus .kb-bar .kb-btn, .practice-root.focus .kb-bar select { padding: 0 9px; }
   .practice-root.focus .kb-bar .kb-btn span, .practice-root.focus .kb-bar > .muted { display: none; }
 }
 

@@ -232,7 +232,8 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
       setMix(Object.fromEntries(s.tracks.map((t) => [t.key, { mute: false, solo: false, vol: 0.8, inst: song?.colors[t.partId] ?? guessInstrument(s.parts.find((p) => p.id === t.partId)) }])));
       setGroove(song?.groove ?? 'none');
       // imported scores get a play-along band made from their own harmony (built-in songs have real parts)
-      setBand(song ? { pad: false, bass: false, melody: false } : { pad: true, bass: true, melody: false });
+      // the play-along band starts switched off; switch on chords, bass or melody in the mixer
+      setBand({ pad: false, bass: false, melody: false });
       setMix((x) => ({ ...x, [BAND_KEYS.pad]: { mute: false, solo: false, vol: 0.55, inst: 'strings' }, [BAND_KEYS.bass]: { mute: false, solo: false, vol: 0.7, inst: 'bass' }, [BAND_KEYS.melody]: { mute: false, solo: false, vol: 0.6, inst: 'violin' } }));
       // default part to practice: the piano right hand if there is a piano, otherwise the top line
       const pianoPart = s.parts.find((p) => p.staves === 2);

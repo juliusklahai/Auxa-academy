@@ -110,7 +110,7 @@ export function HandControls({ events, exerciseId, index }: { events: ScoreEvent
               <div className="seg">{(['real', 'drawn'] as const).map((v) => <button key={v} className={s.handLook === v ? 'on' : ''} onClick={() => setSettings({ handLook: v })}>{v === 'real' ? 'Realistic' : 'Drawn'}</button>)}</div>
             </div>
             <label className="hp-row"><span>Opacity <small>{Math.round(s.handOpacity * 100)}%</small></span>
-              <input type="range" min={0.3} max={1} step={0.05} value={s.handOpacity} onChange={(e) => setSettings({ handOpacity: +e.target.value })} /></label>
+              <input type="range" min={0.3} max={1} step={0.05} value={s.handOpacity} onChange={(e) => setSettings({ handOpacity: +e.target.value, handOpacityChosen: true })} /></label>
             {s.handLook === 'drawn' && <><div className="hp-row"><span>Colour</span>
               <div className="swatches">{(Object.keys(SWATCH) as AppColor[]).map((c) => <button key={c} className={`sw ${s.handColor === c ? 'on' : ''}`} style={{ background: SWATCH[c] }} onClick={() => setSettings({ handColor: c })} aria-label={c} title={c} />)}</div>
             </div>

@@ -38,11 +38,15 @@ export interface AppSettings {
   autoFocus: boolean;
   /** voice coach reads lesson steps aloud */
   coachVoice: boolean;
+  /** lessons: show each teaching step's text even while the coach reads it */
+  teachText?: boolean;
   /** which voice the coach speaks with: a recorded voice id, or 'device' for the phone's own speech */
   coachVoiceId: string;
   /** guide hands: anatomical 3D model or the older line drawing */
   handStyle: '3d' | '2d';
   handOpacity: number;
+  /** set once the learner moves the opacity slider */
+  handOpacityChosen?: boolean;
   handColor: 'white' | 'skin' | 'blue' | 'pink';
   /** realistic scanned hands, or the drawn sketch-style hands */
   handLook: 'real' | 'drawn';
@@ -64,7 +68,7 @@ const KEY = 'maestro.settings.v1';
 const DEFAULTS: AppSettings = {
   labels: 'letters', fingers: true, keyHints: false, highContrast: false, a4: 440, volume: 0.8, metronomeVolume: 0.6,
   latencyMs: 60, noiseGate: 0.002, micSensitivity: 0.85, wrongBeep: false, mistakePolicy: 'restart', hands: true, micMode: 'piano', voiceLow: 57, voiceHigh: 74, outputMode: 'headphones', latencyMode: 'low', mixLive: 1, mixBand: 1, mixGuide: 1, mixMetronome: 1, nativePiano: true, micDeviceId: '', micInstrument: 'piano', autoFocus: true, coachVoice: true, coachVoiceId: 'af_heart', remindOn: false, remindTime: '18:00', newsOn: true,
-  handStyle: '3d', handOpacity: 0.8, handColor: 'white', handLook: 'real', handStroke: 1, handsShow: 'both',
+  handStyle: '3d', handOpacity: 1, handColor: 'white', handLook: 'real', handStroke: 1, handsShow: 'both',
   handsListen: true, keyboard: true, kbScale: 1, kbKeys: 'auto', voiceLevel: 'easy', pianoSound: 'grand',
 };
 
@@ -76,6 +80,8 @@ let state: AppSettings = (() => {
     if (s.noiseGate > 0.005) s.noiseGate = DEFAULTS.noiseGate;
     // the old default traded delay for safety; the lowest delay is the default now unless chosen
     if (!s.latencyChosen) s.latencyMode = 'low';
+    // hands are fully solid unless the learner chose their own opacity
+    if (!s.handOpacityChosen) s.handOpacity = 1;
     return s;
   } catch { return DEFAULTS; }
 })();

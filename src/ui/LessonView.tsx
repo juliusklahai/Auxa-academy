@@ -22,7 +22,7 @@ import { Staff } from './Staff';
 import { RhythmDemo } from './RhythmDemo';
 import { MeterDemo, TempoDemo } from './PulseDemos';
 import { EarDrill } from './EarDrill';
-import { coachOn, say, stopSpeaking } from './voice';
+import { coachOn, say, stopSpeaking, useCoachSilent } from './voice';
 import { demoFor } from '../curriculum/teachDemos';
 import { pathOrder, reviewFor, STAGES, stageExercises, watchStep, type StageKey } from '../curriculum/stages';
 import { lessonById } from '../curriculum/lessons';
@@ -183,11 +183,11 @@ export function LessonView({ lesson: base, onNextLesson, nextLocked, initialExer
 const kickerFor = (l: Lesson, e: Exercise, i: number) => (l.reviewId === e.id ? 'Review from last time' : `Exercise ${l.reviewId ? i : i + 1} of ${l.exercises.length - (l.reviewId ? 1 : 0)}`);
 
 /** A tidy heading: what this is, its goal and a few small numbers. */
-function ExHead({ kicker, title, goal, stats }: { kicker: string; title: string; goal?: string; stats?: [string, string][] }) {
+function ExHead({ kicker, title, goal, stats, actions }: { kicker: string; title: string; goal?: string; stats?: [string, string][]; actions?: React.ReactNode }) {
   return (
-    <section className="ex-head">
+    <section className={`ex-head ${actions ? 'with-actions' : ''}`}>
       <small>{kicker}</small>
-      <h2>{title}</h2>
+      {actions ? <div className="ex-title-row"><h2>{title}</h2><div className="ex-actions">{actions}</div></div> : <h2>{title}</h2>}
       {goal && <p>{goal}</p>}
       {stats && <div className="ex-stats">{stats.map(([k, v]) => <span key={k}><i>{k}</i>{v}</span>)}</div>}
     </section>
@@ -242,6 +242,11 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
   };
   // voice coach: read the step, then play its example, every time a step opens
   const [voiceOn, setVoiceOn] = useState(coachOn());
+  // with the coach speaking, the step's text is optional ("Read" shows it); without a voice it is always there
+  const silent = useCoachSilent();
+  const listenOnly = voiceOn && !silent;
+  const textOpen = !!settings.teachText;
+  const showText = !listenOnly || textOpen;
   // when the coach and the example have finished, the next button pulses (and scrolls into view) so it's
   // clear what to do next
   const [nudge, setNudge] = useState(false);
@@ -291,23 +296,27 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
   return (
     <>
       {chips}
-      <ExHead kicker={`Learn · step ${step + 1} of ${lesson.teach.length}`} title={s.title} />
-      <section className="teach-grid">
-        <div className="card teach-card">
-          <div className="stage-row"><span>See it</span><span>Hear it</span><span>Understand it</span></div>
-          <div className="teach-title"><h2>{s.title}</h2>
-            <button className="coach-btn replay" onClick={() => { forced.current = true; setReplays((n) => n + 1); }} aria-label="Replay this step" title="Hear this step again"><Icon name="restart" size={17} /></button>
-            <button className={`coach-btn ${voiceOn ? 'on' : ''}`} onClick={() => { const v = !voiceOn; setVoiceOn(v); setSettings({ coachVoice: v }); if (!v) stopSpeaking(); }} aria-label={voiceOn ? 'Voice coach on' : 'Voice coach off'} title={voiceOn ? 'Voice coach is reading this aloud. Tap to mute.' : 'Turn on the voice coach'}><Icon name={voiceOn ? 'speaker' : 'mute'} size={17} /></button>
+      {/* the coach reads each step aloud, so the text waits behind "Read" and the staff and keyboard get the room */}
+      <ExHead kicker={`Learn · step ${step + 1} of ${lesson.teach.length}`} title={s.title} actions={<>
+        <button className="coach-btn replay" onClick={() => { forced.current = true; setReplays((n) => n + 1); }} aria-label="Replay this step" title="Hear this step again"><Icon name="restart" size={17} /></button>
+        <button className={`coach-btn ${voiceOn ? 'on' : ''}`} onClick={() => { const v = !voiceOn; setVoiceOn(v); setSettings({ coachVoice: v }); if (!v) stopSpeaking(); }} aria-label={voiceOn ? 'Voice coach on' : 'Voice coach off'} title={voiceOn ? 'Voice coach is reading this aloud. Tap to mute.' : 'Turn on the voice coach'}><Icon name={voiceOn ? 'speaker' : 'mute'} size={17} /></button>
+        {listenOnly && <button className={`coach-btn read ${textOpen ? 'on' : ''}`} onClick={() => setSettings({ teachText: !textOpen })} aria-pressed={textOpen} aria-label={textOpen ? 'Hide the text' : 'Read the text'} title={textOpen ? 'Hide the text' : 'Read this step'}><Icon name="doc" size={17} /></button>}
+      </>} />
+      {voiceOn && <VoiceHelp />}
+      <section className={`teach-grid ${showText || s.compare ? '' : 'no-text'}`}>
+        {(showText || s.compare) && (
+          <div className="card teach-card">
+            {showText && <>
+              {paras.map((p, i) => <p key={i}>{p}</p>)}
+              {s.tips && <ul className="teach-tips">{s.tips.map((t, i) => <li key={i}>{t}</li>)}</ul>}
+            </>}
+            {s.compare && (
+              <div className="teach-compare">
+                {s.compare.map((c, i) => <button key={i} className={`btn ${i === s.compare!.length - 1 ? 'lime' : ''}`} onClick={() => playSeq(c.seq)}><Icon name="play" size={14} />{c.label}</button>)}
+              </div>
+            )}
           </div>
-          {voiceOn && <VoiceHelp />}
-          {paras.map((p, i) => <p key={i}>{p}</p>)}
-          {s.tips && <ul className="teach-tips">{s.tips.map((t, i) => <li key={i}>{t}</li>)}</ul>}
-          {s.compare && (
-            <div className="teach-compare">
-              {s.compare.map((c, i) => <button key={i} className={`btn ${i === s.compare!.length - 1 ? 'lime' : ''}`} onClick={() => playSeq(c.seq)}><Icon name="play" size={14} />{c.label}</button>)}
-            </div>
-          )}
-        </div>
+        )}
         <div className="card staff-card">
           <div className="card-head"><b>{s.tempos ? 'How fast' : s.meters ? 'Strong and weak beats' : demoId && !allStaffNotes ? 'Demonstration' : 'On the staff'}</b></div>
           {s.rhythm ? <RhythmDemo key={step} demo={s.rhythm} playKey={demoKey} />
@@ -320,7 +329,7 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
         </div>
       </section>
       <section className="card keys-card">
-        {demoId && !seq && !s.play ? <TeachDemo id={demoId} restart={restart} /> : <Piano lo={lo} hi={hi} marks={marks} labels={settings.labels} scrollTo={show[0]} />}
+        {demoId && !seq && !s.play ? <TeachDemo id={demoId} restart={restart} caption={showText} /> : <Piano lo={lo} hi={hi} marks={marks} labels={settings.labels} scrollTo={show[0]} />}
       </section>
       <div className="dock teach-dock">
         <button className="dock-btn lime" onClick={play} disabled={!s.play && !seq && !demoId && !hasPulse} aria-label="Hear it"><Icon name="play" size={18} /></button>

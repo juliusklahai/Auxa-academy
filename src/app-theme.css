@@ -1527,3 +1527,12 @@ html .lib-card .lib, html.native .lib-card .lib { scrollbar-width: thin !importa
   .app-crumb .nav-io { width: 36px; height: 36px; }
 }
 .teach-title .coach-btn.replay { margin-left: auto; color: var(--ink2); }
+/* teaching steps: the title with its audio buttons (replay, coach, read) */
+.ex-title-row { display: flex; align-items: flex-start; gap: var(--s-12); }
+.ex-title-row h2 { flex: 1; min-width: 0; }
+.ex-actions { display: flex; gap: var(--s-8); flex: none; padding-top: 2px; }
+.ex-actions .coach-btn.replay, .ex-actions .coach-btn.read { color: var(--ink2); }
+.ex-actions .coach-btn.read.on { background: var(--ink); color: var(--card); border-color: transparent; }
+.ex-head.with-actions + .voice-help { margin: -6px 0 14px; }
+/* no text card: the staff takes the whole row */
+.teach-grid.no-text { grid-template-columns: 1fr; }

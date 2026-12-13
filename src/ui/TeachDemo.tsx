@@ -20,7 +20,7 @@ export function playDemo(id: DemoId) {
   }
 }
 
-export function TeachDemo({ id, restart }: { id: DemoId; restart: number }) {
+export function TeachDemo({ id, restart, caption = true }: { id: DemoId; restart: number; caption?: boolean }) {
   const s = useSettings();
   const d = useMemo(() => demoScript(id), [id]);
   const start = useRef(performance.now());
@@ -45,7 +45,7 @@ export function TeachDemo({ id, restart }: { id: DemoId; restart: number }) {
   const webgl = !failed;
   return (
     <div className="teach-demo">
-      <p className="teach-demo-cap"><b>Watch the hands.</b> {d.caption}</p>
+      {caption && <p className="teach-demo-cap"><b>Watch the hands.</b> {d.caption}</p>}
       <Piano lo={d.lo} hi={d.hi} scrollTo={Math.round((d.lo + d.hi) / 2)} marks={marks} labels={s.labels} maxKeyWidth={40} minKeyWidth={20}
         below={webgl ? (w) => handsBelow(w) : 0} minAspect={webgl ? HANDS_MIN_ASPECT : 0}
         overlay={webgl ? (g) => (
