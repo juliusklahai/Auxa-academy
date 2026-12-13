@@ -771,7 +771,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   );
 
   return (
-    <div className={`page practice-root ${fm.focus ? 'focus' : ''} ${fm.panel ? 'show-' + fm.panel : ''} ${fm.dockOpen ? 'dock-open' : ''}`}>
+    <div className={`page practice-root my-music ${fm.focus ? 'focus' : ''} ${fm.panel ? 'show-' + fm.panel : ''} ${fm.dockOpen ? 'dock-open' : ''}`}>
       {fm.focus && <FocusBar title={score.title} panel={fm.panel} onPanel={fm.togglePanel} onExit={fm.exit} infoLabel="Teacher" settingsLabel="Parts & mixer" settingsIcon="people" tools={<>
         <button className={`fbtn tool lime ${run === 'practice' ? 'live' : ''}`} onClick={run === 'practice' ? () => stop() : () => void practice()} disabled={!targets.size || !drawn} aria-label={run === 'practice' ? 'Stop practicing' : 'Practice'}><Icon name={run === 'practice' ? 'pause' : 'play'} size={16} /><span className="fl">{run === 'practice' ? 'Stop' : 'Practice'}</span></button>
         <button className={`fbtn tool ${run === 'listen' || run === 'paused' ? 'on' : ''}`} onClick={run === 'listen' ? pause : run === 'paused' ? resume : () => listen()} disabled={!drawn && run !== 'listen' && run !== 'paused'} aria-label={run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}><Icon name={run === 'listen' ? 'pause' : run === 'paused' ? 'play' : 'wave'} size={16} /><span className="fl">{run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}</span></button>

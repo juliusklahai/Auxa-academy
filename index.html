@@ -2,6 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Every page has its own address (…/lessons, …/my_music). GitHub Pages answers a deep address with this
+      // same file (404.html), so point relative files back at the app's root before anything else loads.
+      (function () {
+        var m = location.pathname.match(/^(.*?\/)(overview|lessons|my_music|voice|piano_studio|people|settings|admin)(\/.*)?$/);
+        var b = document.createElement('base');
+        b.href = m ? m[1] : location.pathname.replace(/[^/]*$/, '');
+        document.head.appendChild(b);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#14161c" />
     <link rel="manifest" href="./manifest.webmanifest" />

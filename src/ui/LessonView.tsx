@@ -242,14 +242,32 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
   };
   // voice coach: read the step, then play its example, every time a step opens
   const [voiceOn, setVoiceOn] = useState(coachOn());
+  // when the coach and the example have finished, the next button pulses (and scrolls into view) so it's
+  // clear what to do next
+  const [nudge, setNudge] = useState(false);
+  const nextBtn = useRef<HTMLButtonElement>(null);
+  const exampleMs = seq ? seq.length * 600 : s.play ? (s.sequential ? s.play.length * 550 : 1500) : demoId || hasPulse ? 4000 : 0;
   useEffect(() => {
     let live = true;
+    let t = 0;
+    const ready = (ms: number) => { t = window.setTimeout(() => { if (live) setNudge(true); }, ms); };
+    setNudge(false);
     if (voiceOn) {
       const text = stepLine(lesson, step);
-      void say(text).then(() => { if (live && (seq || s.play || demoId || hasPulse)) window.setTimeout(() => { if (live) play(); }, 250); });
-    }
-    return () => { live = false; stopSpeaking(); };
+      void say(text).then(() => {
+        if (!live) return;
+        if (seq || s.play || demoId || hasPulse) window.setTimeout(() => { if (live) play(); }, 250);
+        ready(250 + exampleMs + 700);
+      });
+    } else ready(5000);
+    return () => { live = false; clearTimeout(t); stopSpeaking(); };
   }, [step, voiceOn]); // eslint-disable-line
+  useEffect(() => {
+    const b = nextBtn.current;
+    if (!nudge || !b) return;
+    const r = b.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [nudge]);
   const seqShow = s.sequential ? (s.play ?? show) : show;
   const staffEvents = useMemo(() => {
     if (seq) { const b = beatsOf(seq); return seq.slice(0, 8).map((c, i) => ({ pitches: c, beat: i * b, beats: b })); }
@@ -298,18 +316,18 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
       <section className="card keys-card">
         {demoId && !seq && !s.play ? <TeachDemo id={demoId} restart={restart} /> : <Piano lo={lo} hi={hi} marks={marks} labels={settings.labels} scrollTo={show[0]} />}
       </section>
-      <div className="dock">
-        <button className="dock-btn lime" onClick={play} disabled={!s.play && !seq && !demoId && !hasPulse}><Icon name="play" size={18} /></button>
+      <div className="dock teach-dock">
+        <button className="dock-btn lime" onClick={play} disabled={!s.play && !seq && !demoId && !hasPulse} aria-label="Hear it"><Icon name="play" size={18} /></button>
         <span className="dock-label">Hear it</span>
         <span className="dock-sep" />
         <div className="dock-steps">
           {lesson.teach.map((t, i) => <button key={i} className={`dot-btn ${i === step ? 'on' : i < step ? 'done' : ''}`} onClick={() => setStep(i)} aria-label={`Step ${i + 1}: ${t.title}`}>{i + 1}</button>)}
         </div>
         <span className="dock-fill" />
-        {step > 0 && <button className="dock-text" onClick={() => setStep(step - 1)}><Icon name="back" size={16} /> Back</button>}
+        {step > 0 && <button className="dock-text" onClick={() => setStep(step - 1)} aria-label="Back a step"><Icon name="back" size={16} /><span className="dock-back-word"> Back</span></button>}
         {step < lesson.teach.length - 1
-          ? <button className="dock-text light" onClick={() => setStep(step + 1)}>Next step</button>
-          : <button className="dock-text lime" onClick={onDone}>Start practicing</button>}
+          ? <button ref={nextBtn} className={`dock-text light ${nudge ? 'nudge' : ''}`} onClick={() => setStep(step + 1)}>Next step</button>
+          : <button ref={nextBtn} className={`dock-text lime ${nudge ? 'nudge' : ''}`} onClick={onDone}>Start practicing</button>}
       </div>
     </>
   );

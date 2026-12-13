@@ -949,3 +949,12 @@ html, body { overflow-x: clip; max-width: 100%; }
 .light.black.wrong, .light.black.missed { background: color-mix(in srgb, var(--bad) 55%, var(--key-black)); }
 /* admin: a short money field in a table */
 .admin-table .price-in { width: 120px; }
+/* the coach has finished: the next button pulses so it's clear what to do */
+.dock-text.nudge { animation: ring 1.4s var(--ease) infinite; outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .dock-text.nudge { animation: none; } }
+/* phones: the lesson's step bar fits the screen; the heading already says "step 2 of 5" */
+@media (max-width: 560px) {
+  .teach-dock .dock-label, .teach-dock .dock-sep, .teach-dock .dock-steps, .teach-dock .dock-back-word { display: none; }
+  .teach-dock { gap: var(--s-8); }
+  .teach-dock .dock-text.light, .teach-dock .dock-text.lime { flex: 1; justify-content: center; }
+}

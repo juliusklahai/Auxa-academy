@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { writeFile, copyFile, mkdir, readdir, rm } from 'node:fs/promises';
-import { createReadStream } from 'node:fs';
+import { copyFileSync, createReadStream } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
 
@@ -53,9 +53,20 @@ function ortRuntime(): Plugin {
 
 // `npm run build`        -> dist/ (installable PWA with service worker, for hosting or localhost)
 // `npm run build:single` -> dist-single/index.html (one self-contained file, opens offline)
+// Every page has its own address (…/lessons, …/my_music). GitHub Pages answers an address it has no file
+// for with 404.html, so that is a copy of the app (index.html sets the base so its files still load).
+function pageAddresses() {
+  let out = 'dist';
+  return {
+    name: 'auxa-page-addresses', apply: 'build' as const,
+    configResolved(c: { build: { outDir: string } }) { out = c.build.outDir; },
+    closeBundle() { try { copyFileSync(`${out}/index.html`, `${out}/404.html`); } catch { /* no index */ } },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: mode === 'single' ? [react(), viteSingleFile()] : [react(), androidApk(), ortRuntime()],
+  plugins: mode === 'single' ? [react(), viteSingleFile()] : [react(), androidApk(), ortRuntime(), pageAddresses()],
   publicDir: mode === 'single' ? false : 'public',
   worker: { format: 'es' },
   build: { outDir: mode === 'single' ? 'dist-single' : 'dist', chunkSizeWarningLimit: 2000 },

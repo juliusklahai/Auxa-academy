@@ -20,7 +20,7 @@ function encodeInWorker(buf: AudioBuffer, onProgress?: (f: number) => void): Pro
       else { w.terminate(); reject(new Error(d.error || 'encode failed')); }
     };
     w.onerror = (e) => { w.terminate(); reject(new Error(e.message || 'worker failed')); };
-    const wasmUrl = new URL(mp3WasmUrl, location.href).href;
+    const wasmUrl = new URL(mp3WasmUrl, document.baseURI).href;
     w.postMessage({ wasmUrl, sampleRate: buf.sampleRate, channels, kbps: 192 }, channels.map((c) => c.buffer));
   });
 }

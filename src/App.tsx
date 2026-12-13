@@ -25,7 +25,7 @@ import { CertificateSheet } from './ui/Certificate';
 import { PlacementTest } from './ui/Placement';
 import { checkCerts } from './progress/certs';
 import { LESSONS as ALL_LESSONS, lessonById } from './curriculum/lessons';
-import { readRoute, writeRoute } from './ui/route';
+import { readRoute, routeFromPath, showRoute, writeRoute } from './ui/route';
 import { stopSpeaking } from './ui/voice';
 import { audio } from './audio/engine';
 import { setNativePianoWanted, syncNativePiano } from './audio/nativePiano';
@@ -77,7 +77,17 @@ export default function App() {
   // back from a marketplace payment: open My Music, where the purchase is confirmed
   const [tab, setTab] = useState<Tab>(() => new URLSearchParams(location.search).get('market') ? 'music' : (saved?.tab as Tab) ?? (isNativeApp ? (appGoal() === 'voice' ? 'voice' : 'learn') : 'home'));
   const [lesson, setLesson] = useState<Lesson | null>(() => (saved?.lesson ? lessonById(saved.lesson) ?? null : null));
-  useEffect(() => writeRoute({ tab, lesson: lesson?.id ?? null }), [tab, lesson]);
+  // the address bar follows the page (…/lessons/L1-5), so a refresh or a shared link opens it again
+  const firstRoute = useRef(true);
+  useEffect(() => {
+    const r = { tab, lesson: lesson?.id ?? null };
+    writeRoute(r); showRoute(r, firstRoute.current); firstRoute.current = false;
+  }, [tab, lesson]);
+  // the browser's back and forward buttons move between pages
+  useEffect(() => {
+    const f = () => { const r = routeFromPath(); if (!r) return; setTab(r.tab as Tab); setLesson(r.lesson ? lessonById(r.lesson) ?? null : null); };
+    window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f);
+  }, []);
   // moving to another page or lesson silences the coach and any notes still sounding
   const firstNav = useRef(true);
   useEffect(() => { if (firstNav.current) { firstNav.current = false; return; } stopSpeaking(); audio.stopAll(); }, [tab, lesson?.id]);
@@ -121,6 +131,7 @@ export default function App() {
   const [landing, setLanding] = useState(false);
   const [pastLanding, setPastLanding] = useState(!!saved);
   const [acctOpen, setAcctOpen] = useState(false);
+  const [introSkipped, setIntroSkipped] = useState(false);
   useEffect(() => { const f = () => setAcctOpen(true); window.addEventListener('maestro:account', f); return () => window.removeEventListener('maestro:account', f); }, []);
   const [cert, setCert] = useState<{ level: number; date: string; fresh?: boolean } | null>(null);
   const [placing, setPlacing] = useState(false);
@@ -170,7 +181,9 @@ export default function App() {
     return <Landing returning={!!account.user || isGuest()} onStart={() => { setLanding(false); setPastLanding(true); bump((x) => x + 1); window.scrollTo({ top: 0 }); }} />;
   }
   // First run: onboarding, then sign up / sign in (or try it first), then the plans page once, then the lessons.
-  if (!onboarded() && !account.user && (isNativeApp || ACCOUNTS_ENABLED)) return <Onboarding onDone={() => { if (!isNativeApp) setTab(appGoal() === 'voice' ? 'voice' : 'learn'); bump((x) => x + 1); }} />;
+  // the logo on the get-started pages: the website's home page, or in the phone app straight to sign in
+  const home = () => { if (ACCOUNTS_ENABLED && !isNativeApp) { setLanding(true); setPastLanding(false); } else setIntroSkipped(true); window.scrollTo({ top: 0 }); };
+  if (!onboarded() && !account.user && !introSkipped && (isNativeApp || ACCOUNTS_ENABLED)) return <Onboarding onHome={home} onDone={() => { if (!isNativeApp) setTab(appGoal() === 'voice' ? 'voice' : 'learn'); bump((x) => x + 1); }} />;
   if (ACCOUNTS_ENABLED && !account.user && !isGuest()) {
     if (!account.ready) return <Splash />;
     return <AuthScreen onGuest={() => bump((x) => x + 1)} />;
@@ -186,10 +199,10 @@ export default function App() {
           <button className="app-logo" onClick={goHome} aria-label="Auxa home page" title="Home page">
             <span className="app-logo-word"><AuxaWord height={24} /></span>
           </button>
+          {/* in a lesson: just the way back; the lesson's name is already the page's heading */}
           {lesson && (
             <div className="app-crumb">
               <button className="nav-io" onClick={() => setLesson(null)} aria-label="Back to lessons" title="Back to the lesson list"><Icon name="back" size={17} /></button>
-              <div className="title-text"><small>Level {lesson.level} · {lesson.id}</small><h1>{title}</h1></div>
             </div>
           )}
           {!lesson && MENU_TITLES[tab] && <div className="app-crumb"><div className="title-text"><h1>{title}</h1></div></div>}

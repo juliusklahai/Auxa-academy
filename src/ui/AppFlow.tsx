@@ -123,7 +123,7 @@ const Words = ({ text }: { text: string }) => <>{text.split(' ').map((w, i) => <
 const QUESTIONS = ['goal', 'experience', 'interests', 'minutes', 'name'] as const;
 type Q = (typeof QUESTIONS)[number];
 
-export function Onboarding({ onDone }: { onDone: () => void }) {
+export function Onboarding({ onDone, onHome }: { onDone: () => void; onHome?: () => void }) {
   const [i, setI] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [goal, setGoal] = useState<Goal>('piano');
@@ -151,7 +151,8 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       onTouchEnd={(e) => { const x0 = touch.current; touch.current = null; if (x0 === null || i >= SLIDES.length) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1)); }}>
       <div className="ob-bg" aria-hidden><i /><i /><i /></div>
       <div className="ob-top">
-        <span className="lp-logo"><AuxaWord height={24} /></span>
+        {/* the logo goes home: someone with an account can sign in straight away */}
+        {onHome ? <button className="lp-logo ob-home" onClick={onHome} aria-label="Auxa home"><AuxaWord height={24} /></button> : <span className="lp-logo"><AuxaWord height={24} /></span>}
         {i < SLIDES.length && <button className="ob-skip" onClick={() => go(SLIDES.length)}>Skip</button>}
         {q && <span className="ob-step">{i - SLIDES.length + 1} of {QUESTIONS.length}</span>}
       </div>

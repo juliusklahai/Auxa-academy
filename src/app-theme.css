@@ -91,8 +91,9 @@ html.theme-dark .lvl.advanced { background: #111 !important; }
   .app-end { margin-left: auto; }
   .app-crumb { padding-left: 8px; }
   .app-crumb .title-text h1 { font-size: var(--fs-15); max-width: 34vw; }
-  .app-crumb ~ .app-end { margin-left: 0; }
-  .app-crumb { flex: 1; }
+  /* the back button keeps its size; the tools sit at the far right */
+  .app-crumb { flex: none; }
+  .app-crumb ~ .app-end { margin-left: auto; }
   .app-logo-word { display: none; }
   html[class*=theme-] .tabbar { background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--hair); box-shadow: none; }
   html[class*=theme-] .tabbar button { color: var(--ink2); }
@@ -690,7 +691,8 @@ html.theme-light .btn.lime, html.theme-light .fab.lime, html.theme-light .dock-b
   .nb-disc-in svg { stroke: var(--on-lime); }
   @keyframes nbPop { 0% { transform: translateY(14px) scale(.4); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
   html[class*=theme-] .device { padding-bottom: calc(96px + var(--sab)); }
-  .practice-root:not(.focus) > .dock { bottom: calc(92px + var(--sab)); }
+  /* every floating dock (lesson steps, practice) sits above the bottom tab bar, never behind it */
+  .practice-root:not(.focus) > .dock, .device .panel .dock { bottom: calc(92px + var(--sab)); }
   .practice-root.focus ~ .notchbar, body:has(.practice-root.focus) .notchbar { display: none; }
 
   /* top bar: docked to the top edge, solid, so content scrolls under it and never shows above it */
@@ -828,6 +830,9 @@ html.theme-dark .people { --pc-bg: #1f1f21; --pc-ink: #f4f4f5; --pc-ink2: #c4c4c
   .practice-root:not(.focus) .side { height: 0; min-height: 100%; overflow: hidden; }
   .practice-root:not(.focus) .side > .card:last-child { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .practice-root:not(.focus) .side .feed .fb { display: flex !important; }
+  /* My Music: the parts card is tall, so the whole side column scrolls and the mixer is always reachable */
+  .practice-root.my-music:not(.focus) .side { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .practice-root.my-music:not(.focus) .side > .card:last-child { flex: none; overflow: visible; }
 }
 
 /* full screen: start, demo and options live in the top row; options opens the control panel under it */
@@ -1511,3 +1516,13 @@ html .lib-card .lib, html.native .lib-card .lib { scrollbar-width: thin !importa
 .tier-buy .tier-opt span { font-size: var(--fs-13); }
 .pw-plan.main .pw-save, .pw-plan.main .pw-trial { background: rgba(20, 20, 20, .12); color: #141414; }
 .tier-buy .tier-opt b { white-space: nowrap; align-self: center; } .tier-buy .tier-opt span { flex: 1; min-width: 0; }
+.ob .ob-home { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+/* small phones: a smaller logo and tighter tools, so back, mic, bell and menu never overlap */
+@media (max-width: 400px) {
+  .appbar { gap: var(--s-6); padding-left: 10px; }
+  .app-logo svg { height: 20px; width: auto; }
+  .app-crumb { padding-left: 6px; }
+  .app-end { gap: var(--s-4); }
+  .app-end .nav-io { width: 36px; height: 36px; }
+  .app-crumb .nav-io { width: 36px; height: 36px; }
+}
