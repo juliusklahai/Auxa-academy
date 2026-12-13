@@ -1526,3 +1526,4 @@ html .lib-card .lib, html.native .lib-card .lib { scrollbar-width: thin !importa
   .app-end .nav-io { width: 36px; height: 36px; }
   .app-crumb .nav-io { width: 36px; height: 36px; }
 }
+.teach-title .coach-btn.replay { margin-left: auto; color: var(--ink2); }

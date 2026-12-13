@@ -247,21 +247,26 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
   const [nudge, setNudge] = useState(false);
   const nextBtn = useRef<HTMLButtonElement>(null);
   const exampleMs = seq ? seq.length * 600 : s.play ? (s.sequential ? s.play.length * 550 : 1500) : demoId || hasPulse ? 4000 : 0;
+  // Replay: read the step again (even with the coach switched off) and play its example again
+  const [replays, setReplays] = useState(0);
+  const forced = useRef(false);
   useEffect(() => {
     let live = true;
     let t = 0;
     const ready = (ms: number) => { t = window.setTimeout(() => { if (live) setNudge(true); }, ms); };
     setNudge(false);
-    if (voiceOn) {
+    const speak = voiceOn || forced.current;
+    forced.current = false;
+    if (speak) {
       const text = stepLine(lesson, step);
-      void say(text).then(() => {
+      void say(text, { force: true }).then(() => {
         if (!live) return;
         if (seq || s.play || demoId || hasPulse) window.setTimeout(() => { if (live) play(); }, 250);
         ready(250 + exampleMs + 700);
       });
     } else ready(5000);
     return () => { live = false; clearTimeout(t); stopSpeaking(); };
-  }, [step, voiceOn]); // eslint-disable-line
+  }, [step, voiceOn, replays]); // eslint-disable-line
   useEffect(() => {
     const b = nextBtn.current;
     if (!nudge || !b) return;
@@ -291,6 +296,7 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
         <div className="card teach-card">
           <div className="stage-row"><span>See it</span><span>Hear it</span><span>Understand it</span></div>
           <div className="teach-title"><h2>{s.title}</h2>
+            <button className="coach-btn replay" onClick={() => { forced.current = true; setReplays((n) => n + 1); }} aria-label="Replay this step" title="Hear this step again"><Icon name="restart" size={17} /></button>
             <button className={`coach-btn ${voiceOn ? 'on' : ''}`} onClick={() => { const v = !voiceOn; setVoiceOn(v); setSettings({ coachVoice: v }); if (!v) stopSpeaking(); }} aria-label={voiceOn ? 'Voice coach on' : 'Voice coach off'} title={voiceOn ? 'Voice coach is reading this aloud. Tap to mute.' : 'Turn on the voice coach'}><Icon name={voiceOn ? 'speaker' : 'mute'} size={17} /></button>
           </div>
           {voiceOn && <VoiceHelp />}
