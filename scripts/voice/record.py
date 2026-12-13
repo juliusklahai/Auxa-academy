@@ -38,13 +38,31 @@ if todo:
         if getattr(pipe.g2p, 'fallback', None) is None: pipe.g2p.fallback = espeak.EspeakFallback(british=args.voice.startswith('b'))
     except Exception as e: print('  no espeak fallback:', e, flush=True)
     import re
+    # "A" the note, not "a" the word: any capital A standing alone mid-sentence, and at the start of a sentence only
+    # when a music word follows ("A sharp", "A minor", "A is the sixth"). "A chord is..." stays the word.
+    MUSIC = r'(sharp|flat|minor|major|natural|harmonic|melodic|and|or|is|sits|seven|diminished|augmented|sus)'
+    def letter_a(t):
+        s = t
+        def rep(m):
+            start = m.start()
+            before = s[:start].rstrip()
+            at_start = not before or before[-1] in '.!?:' or before.endswith('Next up,')
+            nxt = s[m.end():]
+            if at_start:
+                # the note only before a comma/full stop/hyphen ("A, B, C", "A-form") or a clear note word ("A sharp")
+                if re.match(r'[,.!?-]', nxt): return '[A](/ˈA/)'
+                w = re.match(r"\s+([a-z']+)(\s+([a-z']+))?", nxt)
+                if w and re.fullmatch(MUSIC, w.group(1)) and not (w.group(1) == 'natural' and w.group(3) == 'sign'): return '[A](/ˈA/)'
+                return m.group(0)
+            return '[A](/ˈA/)'
+        return re.sub(r"(?<![A-Za-z'\[])A(?![A-Za-z'\]])", rep, s)
     # the phonemizer chokes on a few symbols; plain letters, digits and basic punctuation always work
     def clean(t): return re.sub(r'\s+', ' ', re.sub(r"[^A-Za-z0-9 ,.!?'\-]", ' ', t)).strip()
     t0 = time.time()
     for n, l in enumerate(todo, 1):
         if args.budget and time.time() - t0 > args.budget: print(f'  paused after {n - 1}; run again to continue', flush=True); break
         audio = None
-        for text in (l['text'], clean(l['text'])):
+        for text in (letter_a(l['text']), clean(l['text'])):
             try: audio = np.concatenate([a for _, _, a in pipe(text, voice=args.voice, speed=args.speed)]); break
             except Exception as e: print(f'  retry {l["key"]}: {e}', flush=True)
         if audio is None: print(f'  skipped {l["key"]}: {l["text"][:60]}', flush=True); continue
