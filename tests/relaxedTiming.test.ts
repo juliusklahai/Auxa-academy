@@ -6,7 +6,7 @@ const ex = (strict?: boolean): Exercise => ({
   id: 't', objective: '', clef: 'treble', mode: 'timed', tempo: 60, timeSig: [4, 4], skills: [], passScore: 80, maxConsecutiveMistakes: 3, requiredPasses: 1, inputs: ['midi'],
   events: [{ pitches: [60], beat: 0, beats: 1 }, { pitches: [60], beat: 1, beats: 1 }, { pitches: [62], beat: 2, beats: 1 }, { pitches: [64], beat: 3, beats: 1 }],
   strictTiming: strict,
-} as Exercise);
+} as unknown as Exercise);
 const note = (midi: number, time: number) => ({ midi, time, source: 'midi' as const, confidence: 1 });
 
 describe('relaxed timing (below pro)', () => {
