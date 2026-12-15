@@ -9,6 +9,7 @@ import { midiIn } from './input/midi';
 import { Icon } from './ui/Icon';
 import { LessonView } from './ui/LessonView';
 import { bumpProgress, progress, useProgressVersion, useSettings } from './ui/settings';
+import { AssessmentSession } from './assessment/session';
 import { Dashboard, LearnList, PianoStudio, SettingsView } from './ui/Views';
 import { MyMusic } from './ui/MyMusic';
 import { VoiceStudio } from './ui/VoiceStudio';
@@ -103,6 +104,8 @@ export default function App() {
   const account = useAccount();
   // the piano's sound: the learner's choice with Pro or Plus, otherwise the concert grand
   const appSettings = useSettings();
+  // pro timing is opt-in (Level 10 and up always use it)
+  AssessmentSession.strictDefault = !!appSettings.strictTiming;
   useEffect(() => { audio.pianoSound = allowFeature(account.ent, 'sounds') ? appSettings.pianoSound : 'grand'; void syncNativePiano(); }, [account.ent, appSettings.pianoSound]);
   useEffect(() => { setNativePianoWanted(appSettings.nativePiano !== false); }, [appSettings.nativePiano]);
   // notifications: the Android app schedules the reminder and news checks itself

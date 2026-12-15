@@ -40,6 +40,8 @@ export interface AppSettings {
   coachVoice: boolean;
   /** lessons: show each teaching step's text even while the coach reads it */
   teachText?: boolean;
+  /** pro timing everywhere: notes only count right on the beat (off: relaxed, late notes still count) */
+  strictTiming?: boolean;
   /** which voice the coach speaks with: a recorded voice id, or 'device' for the phone's own speech */
   coachVoiceId: string;
   /** guide hands: anatomical 3D model or the older line drawing */

@@ -362,7 +362,10 @@ const PIECES_MOVE_TO: Record<string, string> = { 'L0-0': 'L0-3', 'L0-1': 'L0-6',
 }
 // from here on, key lessons show their key signature
 for (const l of piano) if (l.id === 'L5-3') l.exercises.forEach((e) => { if (!e.drill && e.fifths === undefined) e.fifths = 2; });
-export const LESSONS: Lesson[] = [...piano, ...BASE_LESSONS.filter((l) => l.track === 'voice')];
+/** Level 10 and up is pro work: timed exercises there count only notes right on the beat */
+const PRO_LEVEL = 10;
+const proTiming = (l: Lesson): Lesson => (l.level < PRO_LEVEL ? l : { ...l, exercises: l.exercises.map((e) => (e.mode === 'timed' && e.strictTiming === undefined ? { ...e, strictTiming: true } : e)) });
+export const LESSONS: Lesson[] = [...piano.map(proTiming), ...BASE_LESSONS.filter((l) => l.track === 'voice')];
 
 /** lessons folded into the rebuilt foundations: old links (teacher assignments, glossary, saved places) land on their new home */
 const MOVED: Record<string, string> = { 'L0-5': 'L0-4', 'L1-6': 'L0-4', 'L1-2': 'L1-1', 'L1-7': 'L1-1' };

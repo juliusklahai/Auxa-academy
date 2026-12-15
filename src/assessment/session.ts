@@ -65,7 +65,15 @@ export class AssessmentSession {
   }
 
   get mspb() { return msPerBeat(this.bpm); }
+  /** pro timing for this exercise (the exercise says so, or the learner switched strict timing on) */
+  static strictDefault = false;
+  get strict() { return this.exercise.strictTiming ?? AssessmentSession.strictDefault; }
+  /** how early a note may come and still count */
   get window() { return this.exercise.timingToleranceMs ?? Math.min(this.mspb * 0.5, 350); }
+  /** how late a note may come and still count: tight for pro timing; relaxed, nearly a whole beat */
+  get lateMs() { return this.strict ? this.window : Math.max(this.window, Math.min(this.mspb * 0.9, 1400)); }
+  /** is a note due at expectedMs still open at time t? (used for the microphone hint too) */
+  isOpen(expectedMs: number, t: number) { return t >= expectedMs - this.window && t <= expectedMs + this.lateMs; }
   get goodMs() { return Math.min(70, this.mspb * 0.12); }
   get okMs() { return Math.min(160, this.mspb * 0.3); }
 
@@ -203,15 +211,18 @@ export class AssessmentSession {
   }
 
   private inputTimed(n: PerformedNote): Feedback {
-    const w = this.window;
-    const open = this.events.filter((e) => this.exercise.events[e.index].pitches.length && (e.status === 'pending' || e.status === 'wrong') && e.completedAt === undefined && Math.abs(n.time - e.expectedMs) <= w);
+    const open = this.events.filter((e) => this.exercise.events[e.index].pitches.length && (e.status === 'pending' || e.status === 'wrong') && e.completedAt === undefined && this.isOpen(e.expectedMs, n.time));
+    // relaxed timing goes by order: the earliest note still waiting is the one you are playing
+    const pick = (list: Internal[]) => this.strict
+      ? list.reduce((a, b) => (Math.abs(n.time - a.expectedMs) <= Math.abs(n.time - b.expectedMs) ? a : b))
+      : list.reduce((a, b) => (a.index <= b.index ? a : b));
     if (!open.length) {
       this.extras++;
       return { kind: 'extra', message: `You played ${midiToName(n.midi)}, but nothing is written there. Let that beat rest.` };
     }
     const matching = open.filter((e) => this.exercise.events[e.index].pitches.includes(n.midi) && !e.played.has(n.midi));
     if (matching.length) {
-      const ev = matching.reduce((a, b) => (Math.abs(n.time - a.expectedMs) <= Math.abs(n.time - b.expectedMs) ? a : b));
+      const ev = pick(matching);
       const target = this.exercise.events[ev.index].pitches;
       ev.played.add(n.midi);
       if (ev.firstOnset === undefined) { ev.firstOnset = n.time; ev.onsetDeviationMs = Math.round(n.time - ev.expectedMs); }
@@ -231,7 +242,7 @@ export class AssessmentSession {
       }
       return { kind: 'progress', message: '', eventIndex: ev.index };
     }
-    const ev = open.reduce((a, b) => (Math.abs(n.time - a.expectedMs) <= Math.abs(n.time - b.expectedMs) ? a : b));
+    const ev = pick(open);
     return this.registerMistake(ev, this.exercise.events[ev.index].pitches, n);
   }
 
@@ -312,13 +323,15 @@ export class AssessmentSession {
     let fb: Feedback | null = null;
     for (const ev of this.events) {
       if (this.exercise.events[ev.index].pitches.length === 0 || ev.completedAt !== undefined) continue;
-      if (nowMs <= ev.expectedMs + this.window) continue;
+      if (nowMs <= ev.expectedMs + this.lateMs) continue;
       ev.completedAt = nowMs;
       ev.playedPitches = [...ev.played];
       if (ev.status === 'wrong') continue; // already counted as a mistake when the wrong note was played
       if (ev.status !== 'pending') continue;
       ev.status = ev.played.size ? 'partial' : 'missed';
       if (ev.status === 'missed') {
+        // relaxed timing: a skipped note is noted, but never sends you back to the start
+        if (!this.strict) { fb = { kind: 'wrong', message: `You skipped ${this.exercise.events[ev.index].pitches.map(midiToName).join(' + ')} in bar ${this.measureOf(ev.index)}. Keep going.`, eventIndex: ev.index }; continue; }
         this.consecutive++;
         fb = { kind: 'wrong', message: `You skipped ${this.exercise.events[ev.index].pitches.map(midiToName).join(' + ')} in bar ${this.measureOf(ev.index)}.`, eventIndex: ev.index };
         if (this.consecutive >= this.exercise.maxConsecutiveMistakes) {
@@ -329,7 +342,7 @@ export class AssessmentSession {
       }
     }
     const last = this.events[this.events.length - 1];
-    if (last && nowMs > last.expectedMs + this.window) this.finish();
+    if (last && nowMs > last.expectedMs + this.lateMs) this.finish();
     return fb;
   }
 

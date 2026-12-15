@@ -199,6 +199,8 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   const shownXml = useMemo(() => (score ? displayXml(score.xml) : ''), [score]);
   // Listen and Practice wait for the notes to be drawn, so sound and score always start together
   const [drawn, setDrawn] = useState(false);
+  // the count-in, big over the music: 4, 3, 2, 1, Play!
+  const [count, setCount] = useState<string | null>(null);
   useEffect(() => { setDrawn(false); }, [shownXml]);
   useEffect(() => { preloadScoreEngine(); }, []);
   const [fix, setFix] = useState(false);
@@ -290,7 +292,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   const audible = (k: string) => { const m = mix[k]; return !!m && !m.mute && (!anySolo || m.solo); };
 
   // ---------- scheduling ----------
-  const clearTimers = () => { timers.current.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers.current = []; };
+  const clearTimers = () => { timers.current.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers.current = []; setCount(null); };
   const stop = (keepCursor = false) => {
     finishTake();
     clearTimers();
@@ -561,7 +563,12 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     const mspq = tl.mspqAt(b.startQ) * (4 / score.measures[from].beatType);
     const t0 = performance.now() + 200 + beatsBar * mspq;
     clock.current = { t0, tl, q0: b.startQ, q1: b.endQ };
-    for (let i = 0; i < beatsBar; i++) audio.click(i === 0, false, 200 + i * mspq);
+    for (let i = 0; i < beatsBar; i++) {
+      audio.click(i === 0, false, 200 + i * mspq);
+      timers.current.push(window.setTimeout(() => setCount(String(beatsBar - i)), 200 + i * mspq));
+    }
+    timers.current.push(window.setTimeout(() => setCount(sing ? 'Sing!' : 'Play!'), 200 + beatsBar * mspq));
+    timers.current.push(window.setTimeout(() => setCount(null), 200 + beatsBar * mspq + Math.max(600, mspq)));
     if (metro) scheduleClicks(b.startQ, b.endQ, t0, tl);
     if (accomp) { streamNotes(others, tl, t0, false); streamGroove(b.startQ, b.endQ, t0, tl); }
     followCursor();
@@ -569,11 +576,11 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     timers.current.push(window.setInterval(() => {
       if (s.state !== 'LISTENING') return;
       const nowMs = performance.now() - t0;
-      const due = b.exercise.events.filter((e) => Math.abs(tl.msAt(b.startQ + e.beat) - nowMs) <= s.window).flatMap((e) => e.pitches);
+      const due = b.exercise.events.filter((e) => s.isOpen(tl.msAt(b.startQ + e.beat), nowMs)).flatMap((e) => e.pitches);
       setExpected(due.length ? due : null);
       latest.current.onFeedback(s.tick(nowMs));
     }, 40) as unknown as number);
-    pushFeed('progress', `Count-in, then ${sing ? 'sing' : 'play'} with the moving cursor.`);
+    pushFeed('progress', `You'll hear ${beatsBar} clicks. Start ${sing ? 'singing' : 'playing'} right after the last one, with the moving cursor.`);
     setRun('practice');
     startTake();
   };
@@ -773,6 +780,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
 
   return (
     <div className={`page practice-root my-music ${fm.focus ? 'focus' : ''} ${fm.panel ? 'show-' + fm.panel : ''} ${fm.dockOpen ? 'dock-open' : ''}`}>
+      {count && <div className={`count-in ${count.endsWith('!') ? 'go' : ''}`} role="status" aria-live="assertive">{count}</div>}
       {fm.focus && <FocusBar title={score.title} panel={fm.panel} onPanel={fm.togglePanel} onExit={fm.exit} infoLabel="Teacher" settingsLabel="Parts & mixer" settingsIcon="people" tools={<>
         <button className={`fbtn tool lime ${run === 'practice' ? 'live' : ''}`} onClick={run === 'practice' ? () => stop() : () => void practice()} disabled={!targets.size || !drawn} aria-label={run === 'practice' ? 'Stop practicing' : 'Practice'}><Icon name={run === 'practice' ? 'pause' : 'play'} size={16} /><span className="fl">{run === 'practice' ? 'Stop' : 'Practice'}</span></button>
         <button className={`fbtn tool ${run === 'listen' || run === 'paused' ? 'on' : ''}`} onClick={run === 'listen' ? pause : run === 'paused' ? resume : () => listen()} disabled={!drawn && run !== 'listen' && run !== 'paused'} aria-label={run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}><Icon name={run === 'listen' ? 'pause' : run === 'paused' ? 'play' : 'wave'} size={16} /><span className="fl">{run === 'listen' ? 'Pause' : run === 'paused' ? 'Resume' : 'Listen'}</span></button>

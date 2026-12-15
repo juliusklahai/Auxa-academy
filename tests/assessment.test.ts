@@ -57,7 +57,7 @@ describe('Test 2: rhythm', () => {
     const s = new AssessmentSession(base({ mode: 'timed', events: seq('C4 C4 C4 C4') }), 60);
     s.begin(); s.listen();
     s.input(note(60, 0));
-    const fb = s.tick(1600);
+    const fb = s.tick(2000) // relaxed timing: a note is open until almost a beat late;
     expect(fb?.message).toMatch(/You skipped C4 in bar 1/);
   });
 });

@@ -961,3 +961,11 @@ html, body { overflow-x: clip; max-width: 100%; }
   .teach-dock { gap: var(--s-8); }
   .teach-dock .dock-text.light, .teach-dock .dock-text.lime { flex: 1; justify-content: center; }
 }
+/* the count-in, big over the music, so a beginner knows exactly when to come in */
+.count-in { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 60; pointer-events: none;
+  min-width: 120px; padding: var(--s-12) var(--s-24); border-radius: var(--r-28); text-align: center;
+  font: 700 var(--fs-64)/1 var(--head); color: var(--ink); background: color-mix(in srgb, var(--card) 88%, transparent);
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--ink) 18%, transparent); backdrop-filter: blur(6px); animation: count-pop .28s var(--ease); }
+.count-in.go { color: var(--on-accent); background: var(--accent); font-size: var(--fs-44); }
+@keyframes count-pop { from { transform: translate(-50%, -50%) scale(.8); opacity: .2; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .count-in { animation: none; } }

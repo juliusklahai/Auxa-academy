@@ -395,6 +395,8 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
     void say(report.passed ? (index < lesson.exercises.length - 1 ? RESULT_LINES.passedMore : RESULT_LINES.passedLast) : RESULT_LINES.tryAgain);
   }, [report]); // eslint-disable-line
   const [beatFlash, setBeatFlash] = useState(-1);
+  // the count-in, big over the music: 4, 3, 2, 1, Play!
+  const [count, setCount] = useState<string | null>(null);
   const [nice, setNice] = useState<{ id: number; text: string } | null>(null);
   const streak = useRef(0);
   const timers = useRef<number[]>([]);
@@ -407,7 +409,7 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
     if (!text) return;
     setFeed((f) => [{ kind, text, id: fid.current++ }, ...f].slice(0, 5));
   };
-  const clearTimers = () => { timers.current.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers.current = []; };
+  const clearTimers = () => { timers.current.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers.current = []; setCount(null); };
   const stopClock = () => { clock.current = null; playhead.current = null; };
   /** Play-along: the app plays the backing notes in [fromBeat, toBeat) starting atMs from now. */
   const playBacking = (fromBeat: number, toBeat: number, atMs = 0) => {
@@ -553,8 +555,9 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
     const mspb = msPerBeat(bpm);
     // clicks follow the time signature's bottom number (eighths in 6/8, halves in 2/2); count in one bar
     const cbpm = clickBpm(bpm, exercise.timeSig), cms = msPerBeat(cbpm);
-    // first go: a full bar of count-in; restarts get going quickly with two beats
-    const countIn = starts.current++ > 0 ? Math.min(2, exercise.timeSig[0]) : exercise.timeSig[0];
+    // always one full bar of count-in, so you always know when to come in
+    starts.current++;
+    const countIn = exercise.timeSig[0];
     const inMs = countIn * cms;
     const last = exercise.events[exercise.events.length - 1];
     const totalMs = beatToMs(last.beat + last.beats, bpm);
@@ -563,19 +566,21 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
     clock.current = { t0: t0.current, mspb };
     for (let i = 0; i < countIn; i++) {
       audio.click(i === 0, false, lead + i * cms);
-      timers.current.push(window.setTimeout(() => setBeatFlash(i), lead + i * cms));
+      timers.current.push(window.setTimeout(() => { setBeatFlash(i); setCount(String(countIn - i)); }, lead + i * cms));
     }
+    timers.current.push(window.setTimeout(() => setCount('Play!'), lead + inMs));
+    timers.current.push(window.setTimeout(() => setCount(null), lead + inMs + Math.max(600, mspb)));
     if (metroOn) metronomeClicks(0, totalMs, cbpm, exercise.timeSig[0]).forEach((c) => {
       audio.click(c.accent, c.sub, lead + inMs + c.time);
       timers.current.push(window.setTimeout(() => setBeatFlash(Math.round(c.time / cms) % exercise.timeSig[0]), lead + inMs + c.time));
     });
     playBacking(0, Infinity, lead + inMs);
-    pushFeed('progress', `Attempt ${cur.attempt}: ${countIn}-beat count-in, then play with the moving line${exercise.backing?.length ? ' and the band' : ''}.`);
+    pushFeed('progress', `Attempt ${cur.attempt}: you'll hear ${countIn} clicks (${Array.from({ length: countIn }, (_, i) => countIn - i).join(', ')}). Start playing right after the last one, with the moving line${exercise.backing?.length ? ' and the band' : ''}.`);
     timers.current.push(window.setTimeout(() => { cur.listen(); rerender(); }, lead + inMs - Math.min(250, mspb * 0.5)));
     timers.current.push(window.setInterval(() => {
       const nowMs = performance.now() - t0.current;
       // score-informed hint for the microphone: notes due around now
-      const due = exercise.events.filter((e) => Math.abs(beatToMs(e.beat, bpm) - nowMs) <= cur.window).flatMap((e) => e.pitches);
+      const due = exercise.events.filter((e) => cur.isOpen(beatToMs(e.beat, bpm), nowMs)).flatMap((e) => e.pitches);
       setExpected(due.length ? due : null);
       const beat = nowMs / mspb;
       const idx = Math.max(0, exercise.events.findIndex((e, k) => k === exercise.events.length - 1 || beat < exercise.events[k + 1].beat - 0.25));
@@ -657,6 +662,7 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
         <span className="dock-sep" />
         {exercise.mode === 'timed' && <>
           <button className={`dock-btn ${metroOn ? 'on' : ''}`} onClick={() => setMetroOn(!metroOn)} disabled={listening} aria-label="Metronome"><Icon name="metro" size={17} /></button>
+          <button className={`dock-chip ${s.strict ? 'on' : ''}`} disabled={listening || exercise.strictTiming !== undefined} onClick={() => setSettings({ strictTiming: !settings.strictTiming })} title={exercise.strictTiming ? 'This level is marked on exact timing' : s.strict ? 'Pro timing: notes only count right on the beat. Tap for relaxed.' : 'Relaxed timing: a late note still counts. Tap for pro timing.'}>{s.strict ? 'Pro timing' : 'Relaxed'}</button>
           <div className="beats" aria-hidden>{Array.from({ length: exercise.timeSig[0] }, (_, i) => <span key={i} className={beatFlash === i ? (i === 0 ? 'on accent' : 'on') : ''} />)}</div>
           <span className="dock-sep" />
         </>}
@@ -671,6 +677,7 @@ function PracticePanel({ lesson, exercise: base, index, chips, onNext, nextLocke
 
   return (
     <div className={`practice-root ${fm.focus ? 'focus' : ''} ${fm.panel ? 'show-' + fm.panel : ''} ${fm.dockOpen ? 'dock-open' : ''}`}>
+      {count && <div className={`count-in ${count === 'Play!' ? 'go' : ''}`} role="status" aria-live="assertive">{count}</div>}
       {fm.focus && <FocusBar title={exercise.title} panel={fm.panel} onPanel={fm.togglePanel} onExit={fm.exit} infoLabel="Teacher" tools={<>
         <button className={`fbtn tool lime ${listening ? 'live' : ''}`} onClick={() => start(true)} aria-label={listening ? 'Restart' : 'Start'}><Icon name={listening || s.state === 'COMPLETED' || s.state === 'RESTART' ? 'restart' : 'play'} size={16} /><span className="fl">{listening ? 'Restart' : 'Start'}</span></button>
         <button className="fbtn tool" onClick={demo} aria-label={exercise.byEar ? 'Listen' : 'Demo'}><Icon name={exercise.byEar ? 'ear' : 'eye'} size={16} /><span className="fl">{exercise.byEar ? 'Listen' : 'Demo'}</span></button>

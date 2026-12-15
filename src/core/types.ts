@@ -29,6 +29,9 @@ export interface ScoreEvent {
 export type AssessMode = 'wait' | 'timed';
 
 export interface Exercise {
+  /** pro timing: a note only counts inside a tight window around its beat. Off = relaxed (beginners): a late note
+   *  still counts for the note it belongs to, and skipped notes never force a restart. */
+  strictTiming?: boolean;
   id: string;
   title: string;
   objective: string;
