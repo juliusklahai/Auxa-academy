@@ -28,4 +28,16 @@ describe('relaxed timing (below pro)', () => {
     const s = new AssessmentSession(ex(true)); s.begin(); s.listen();
     expect(s.input(note(60, 600)).kind).not.toBe('partial'); // 0.6 s late is outside 0.35 s
   });
+  it('no restart for skipped notes, but you still need 80% to pass', () => {
+    const skip = new AssessmentSession(ex(false)); skip.begin(); skip.listen();
+    skip.input(note(60, 0)); skip.input(note(60, 1000)); // play the first two, skip the last two
+    for (let t = 0; t <= 5000; t += 40) skip.tick(t);
+    const r1 = skip.finish();
+    expect(skip.state).not.toBe('RESTART');
+    expect(r1.score).toBeLessThan(80); expect(r1.passed).toBe(false);
+    const all = new AssessmentSession(ex(false)); all.begin(); all.listen();
+    [60, 60, 62, 64].forEach((m, i) => all.input(note(m, i * 1000)));
+    const r2 = all.finish();
+    expect(r2.passed).toBe(true);
+  });
 });
