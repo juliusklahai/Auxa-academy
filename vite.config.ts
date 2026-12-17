@@ -60,7 +60,8 @@ function pageAddresses() {
   return {
     name: 'auxa-page-addresses', apply: 'build' as const,
     configResolved(c: { build: { outDir: string } }) { out = c.build.outDir; },
-    closeBundle() { try { copyFileSync(`${out}/index.html`, `${out}/404.html`); } catch { /* no index */ } },
+    // Cloudflare Pages (CF_PAGES=1) serves index.html for unknown addresses with a 200 when there is no 404.html.
+    closeBundle() { if (process.env.CF_PAGES) return; try { copyFileSync(`${out}/index.html`, `${out}/404.html`); } catch { /* no index */ } },
   };
 }
 

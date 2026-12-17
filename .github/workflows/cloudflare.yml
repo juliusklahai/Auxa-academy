@@ -38,6 +38,7 @@ jobs:
         run: npm run build
         env:
           MAESTRO_NO_APK: '1'
+          CF_PAGES: '1'
       - name: Create the Pages project the first time
         if: steps.cf.outputs.on
         run: npx --yes wrangler@4 pages project create auxa --production-branch main 2>&1 | tail -2 || true
