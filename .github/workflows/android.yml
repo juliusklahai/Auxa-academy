@@ -85,6 +85,14 @@ jobs:
           gh release upload $TAG Maestro.apk --clobber
           if [ -f Auxa.aab ]; then gh release upload $TAG Auxa.aab --clobber; else gh release delete-asset $TAG Auxa.aab -y 2>/dev/null || true; fi
           gh release edit $TAG --notes "Test build $VERSION_NAME of the Auxa Android app (com.auxa.academy, works offline). Download Maestro.apk on your phone to install; Auxa.aab is the bundle for Google Play."
+      - name: The APK download on Cloudflare R2 (when Cloudflare is set up)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "Cloudflare not set up: skipping R2"; exit 0; fi
+          npx --yes wrangler@4 r2 bucket create auxa-downloads 2>&1 | tail -1 || true
+          npx --yes wrangler@4 r2 object put auxa-downloads/Auxa.apk --file Maestro.apk --content-type application/vnd.android.package-archive --remote
       - name: Refresh the site copy of the APK (…/preview/Maestro.apk)
         if: github.ref_name == 'native' || github.event_name == 'workflow_dispatch'
         env:

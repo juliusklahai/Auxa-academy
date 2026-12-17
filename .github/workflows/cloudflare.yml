@@ -1,0 +1,46 @@
+name: Deploy to Cloudflare Pages
+# The website on Cloudflare Pages (works from a private repository).
+# Needs two GitHub secrets: CLOUDFLARE_API_TOKEN (Pages: Edit, R2: Edit) and CLOUDFLARE_ACCOUNT_ID.
+# Until they are added, this workflow does nothing.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Cloudflare set up?
+        id: cf
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "on=1" >> $GITHUB_OUTPUT; else echo "::warning::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as GitHub secrets to deploy to Cloudflare."; fi
+      - uses: actions/checkout@v4
+        if: steps.cf.outputs.on
+      - uses: actions/setup-node@v4
+        if: steps.cf.outputs.on
+        with:
+          node-version: 20
+          cache: npm
+      - if: steps.cf.outputs.on
+        run: npm ci
+      - if: steps.cf.outputs.on
+        run: npm test
+      # the APK lives in R2 (Cloudflare Pages files are limited to 25 MB), so the site build skips it
+      - if: steps.cf.outputs.on
+        run: npm run build
+        env:
+          MAESTRO_NO_APK: '1'
+      - name: Create the Pages project the first time
+        if: steps.cf.outputs.on
+        run: npx --yes wrangler@4 pages project create auxa --production-branch main 2>&1 | tail -2 || true
+      - name: Deploy
+        if: steps.cf.outputs.on
+        run: npx --yes wrangler@4 pages deploy dist --project-name auxa --branch main --commit-dirty=true

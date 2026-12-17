@@ -1,0 +1,22 @@
+# Security headers (Cloudflare Pages reads this file; GitHub Pages ignores it)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://checkout.stripe.com https://*.monime.io
+  Permissions-Policy: microphone=(self), midi=(self), camera=(self), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+# the app shell and the service worker always check for a new version
+/index.html
+  Cache-Control: no-cache
+/404.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/voice/index.json
+  Cache-Control: no-cache
+# built files have their content hash in the name: cache for a year
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
