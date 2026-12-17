@@ -35,10 +35,28 @@ const APP_URL = (req?: Request) => {
   return r.startsWith(BASE_URL) && !r.includes('?') ? r : BASE_URL;
 };
 
-/** Record a marketplace purchase once (the same payment or the same piece twice does nothing). */
+/** Record a marketplace purchase once (the same payment twice does nothing; a refunded piece can be bought again).
+ *  A database failure throws, so a webhook answers 500 and the provider tries again later. */
 async function creditMarket(p: { user: string; item: string; provider: 'stripe' | 'monime'; external: string; amount: number | null; currency: string }) {
-  const { error } = await admin().from('market_purchases').insert({ user_id: p.user, item_id: p.item, provider: p.provider, external_id: p.external, amount_minor: p.amount, currency: p.currency });
-  return error ? 'already owned' : 'credited';
+  const { data, error } = await admin().rpc('credit_market', { p_user: p.user, p_item: p.item, p_provider: p.provider, p_external: p.external, p_amount: p.amount, p_currency: p.currency });
+  if (error) throw new Error(`credit_market: ${error.message}`);
+  return data as string;
+}
+
+/** Note a webhook delivery. Returns false when this exact event was already handled (a retry or a replay). */
+async function firstDelivery(provider: 'stripe' | 'monime', id: string, type: string) {
+  const db = admin();
+  const { data } = await db.from('webhook_events').select('processed_at').eq('provider', provider).eq('event_id', id).maybeSingle();
+  if (data?.processed_at) return false;
+  if (!data) await db.from('webhook_events').insert({ provider, event_id: id, type });
+  return true;
+}
+async function deliveryDone(provider: 'stripe' | 'monime', id: string, error?: string) {
+  await admin().from('webhook_events').update(error ? { error: error.slice(0, 500) } : { processed_at: new Date().toISOString(), error: null }).eq('provider', provider).eq('event_id', id);
+}
+/** An entry in the audit log (payment functions; the actor is the system). */
+async function audit(action: string, target: string | null, detail?: unknown) {
+  await admin().from('audit_log').insert({ action, target, detail: detail ?? null });
 }
 
 // ---- function ----
@@ -58,18 +76,17 @@ async function credit(sessionId: string, expectUser?: string) {
   }
   const userId = s.metadata?.user_id, plan = s.metadata?.plan;
   if (!userId || !DAYS[plan] || (expectUser && expectUser !== userId)) return { ok: false, status: 'mismatch' };
-  const db = admin();
   const amount = (s.lineItems?.data ?? s.lineItems ?? []).reduce((a: number, li: { price?: { value?: number }; quantity?: number }) => a + (li.price?.value ?? 0) * (li.quantity ?? 1), 0);
-  const { error } = await db.from('payments').insert({ user_id: userId, provider: 'monime', external_id: s.id, plan, amount_minor: amount || null, currency: 'SLE', days_added: DAYS[plan] });
-  if (error) return { ok: true, status: 'already credited' }; // unique(provider, external_id)
-  await db.rpc('extend_pro', { p_user: userId, p_days: DAYS[plan], p_source: 'monime', p_tier: TIER[plan] });
-  return { ok: true, status: 'credited' };
+  // recorded and credited in one step: never paid-but-not-credited, never credited twice
+  const { data, error } = await admin().rpc('credit_pass', { p_user: userId, p_external: s.id, p_plan: plan, p_days: DAYS[plan], p_tier: TIER[plan], p_amount: amount || null, p_currency: 'SLE' });
+  if (error) throw new Error(`credit_pass: ${error.message}`);
+  return { ok: true, status: data as string };
 }
 
 const b64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 let keyPromise: Promise<CryptoKey> | null = null;
 function publicKey(pem: string) {
-  return (keyPromise ??= crypto.subtle.importKey('spki', b64(pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']));
+  return (keyPromise ??= crypto.subtle.importKey('spki', b64(pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')) as BufferSource, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']));
 }
 /** DER (SEQUENCE of two INTEGERs) to the raw 64-byte r||s Web Crypto expects; a raw signature passes through */
 function rawSig(sig: Uint8Array): Uint8Array {
@@ -98,7 +115,7 @@ async function signedByMonime(header: string | null, raw: string, pem: string): 
   const key = await publicKey(pem);
   const data = new TextEncoder().encode(`${t}_${raw}`);
   for (const s of sigs) {
-    try { if (await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, rawSig(b64(s)), data)) return true; } catch { /* try the next */ }
+    try { if (await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, rawSig(b64(s)) as BufferSource, data)) return true; } catch { /* try the next */ }
   }
   return false;
 }
@@ -117,12 +134,18 @@ Deno.serve(async (req) => {
   if (isEvent && pem && !sigHeader) return new Response('missing signature', { status: 401 });
   if (isEvent) {
     const id = body?.object?.type === 'checkout_session' || String(body?.event?.name ?? '').startsWith('checkout_session') ? body?.object?.id : body?.data?.checkoutSessionId ?? body?.object?.id;
-    if (id) await credit(String(id));
+    if (!id) return new Response('ok');
+    // every delivery is logged once; a failure answers 500 so Monime tries again
+    const evId = String(body?.event?.id ?? body?.id ?? `${id}:${body?.event?.name ?? 'event'}`);
+    if (!(await firstDelivery('monime', evId, String(body?.event?.name ?? 'event')))) return new Response('ok (already handled)');
+    try { await credit(String(id)); await deliveryDone('monime', evId); }
+    catch (e) { await deliveryDone('monime', evId, (e as Error).message); return new Response('try again', { status: 500 }); }
     return new Response('ok');
   }
   // app fallback: the signed-in learner asks us to check their latest session
   const user = await caller(req);
   if (!user) return json({ error: 'Please sign in first.' }, 401);
-  if (!body?.id) return json({ error: 'Missing session id.' }, 400);
-  return json(await credit(String(body.id), user.id));
+  if (!body?.id || typeof body.id !== 'string' || body.id.length > 100) return json({ error: 'Missing session id.' }, 400);
+  try { return json(await credit(body.id, user.id)); }
+  catch { return json({ ok: false, status: 'try again in a moment' }, 500); }
 });

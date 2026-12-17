@@ -13,6 +13,11 @@ const MONIME = () => ({ Authorization: `Bearer ${Deno.env.get('MONIME_ACCESS_TOK
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  try { return await serve(req); }
+  catch { return json({ error: 'Something went wrong. Please try again in a moment.' }, 500); }
+});
+
+async function serve(req: Request): Promise<Response> {
   const user = await caller(req);
   if (!user) return json({ error: 'Sign in first, so the piece stays yours on every device.' }, 401);
   const body = await req.json().catch(() => ({})) as { action?: string; item?: string; provider?: string; id?: string };
@@ -36,14 +41,16 @@ Deno.serve(async (req) => {
   }
 
   // start
-  const { data: item } = await db.from('market_items').select('id,title,composer,price_usd_cents,price_sle_minor,published').eq('id', body.item ?? '').single();
+  if (typeof body.item !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.item)) return json({ error: "This piece isn't for sale right now." }, 404);
+  const { data: item } = await db.from('market_items').select('id,title,composer,price_usd_cents,price_sle_minor,published').eq('id', body.item).single();
   if (!item || !item.published) return json({ error: "This piece isn't for sale right now." }, 404);
-  const { data: owned } = await db.from('market_purchases').select('id').eq('user_id', user.id).eq('item_id', item.id).maybeSingle();
+  const { data: owned } = await db.from('market_purchases').select('id').eq('user_id', user.id).eq('item_id', item.id).is('refunded_at', null).maybeSingle();
   if (owned) return json({ owned: true });
   const meta = { kind: 'market', user_id: user.id, item_id: item.id };
   const back = APP_URL(req);
 
   if (body.provider === 'stripe') {
+    if (!(item.price_usd_cents > 0)) return json({ error: "This piece can't be bought by card right now." }, 400);
     if (!STRIPE_KEY) return json({ error: "Card payments aren't set up yet. Try mobile money for now." }, 503);
     const { data: prof } = await db.from('profiles').select('stripe_customer_id,email').eq('id', user.id).single();
     const session = await stripe.checkout.sessions.create({
@@ -56,6 +63,7 @@ Deno.serve(async (req) => {
     return json({ url: session.url, id: session.id });
   }
   if (body.provider === 'monime') {
+    if (!(item.price_sle_minor > 0)) return json({ error: "This piece can't be bought with mobile money right now." }, 400);
     const res = await fetch('https://api.monime.io/v1/checkout-sessions', {
       method: 'POST',
       headers: { ...MONIME(), 'Idempotency-Key': crypto.randomUUID(), 'Content-Type': 'application/json' },
@@ -70,4 +78,4 @@ Deno.serve(async (req) => {
     return json({ url: out.result.redirectUrl, id: out.result.id });
   }
   return json({ error: 'Choose card or mobile money.' }, 400);
-});
+}

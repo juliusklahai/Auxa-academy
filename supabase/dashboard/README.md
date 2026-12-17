@@ -44,7 +44,7 @@ APP_ORIGIN               https://juliusklahai.github.io
 
 - **Stripe:** go to Developers → Webhooks → Add endpoint.
   - URL: `https://doanokaruapkzzskwiuj.supabase.co/functions/v1/stripe-webhook`
-  - Events: `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`
+  - Events: `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`, `charge.refunded`, `charge.dispute.created`
   - Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
 - **Monime:** add a webhook.
   - URL: `https://doanokaruapkzzskwiuj.supabase.co/functions/v1/monime-verify`

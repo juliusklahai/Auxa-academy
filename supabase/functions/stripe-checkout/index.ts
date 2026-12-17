@@ -22,7 +22,8 @@ Deno.serve(async (req) => {
   if (!STRIPE_KEY) return json({ error: "Card payments aren't set up yet. Try mobile money, or try again later." }, 503);
   const user = await caller(req);
   if (!user) return json({ error: 'Please sign in first.' }, 401);
-  const price = PRICES[plan ?? ''];
+  // only our own plan names (an odd name like __proto__ never reaches Stripe)
+  const price = typeof plan === 'string' && Object.hasOwn(PRICES, plan) ? PRICES[plan] : undefined;
   if (!plan || !price) return json({ error: "That plan isn't available right now." }, 400);
   const db = admin();
   const { data: prof } = await db.from('profiles').select('stripe_customer_id,stripe_subscription_id,email,plus_until').eq('id', user.id).single();

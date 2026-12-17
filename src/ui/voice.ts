@@ -63,7 +63,8 @@ export const COACH_VOICES = [
 ] as const;
 const DEFAULT_VOICE = 'af_heart';
 const BASE = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/');
-const LIVE_SITE = 'https://juliusklahai.github.io/Auxa-academy/';
+/** the public website (one setting: VITE_SITE_URL) */
+const LIVE_SITE = (import.meta.env.VITE_SITE_URL || 'https://juliusklahai.github.io/Auxa-academy/');
 const voiceId = () => { const v = getSettings().coachVoiceId; return COACH_VOICES.some((x) => x.id === v) ? v : DEFAULT_VOICE; };
 /** where a voice's recordings live: Grace in the app itself, the others on the website (kept out of the app download) */
 const voiceDir = (id: string) => (id === DEFAULT_VOICE ? `${BASE}voice/` : `${isNativeApp ? LIVE_SITE : BASE}voices/${id}/`);

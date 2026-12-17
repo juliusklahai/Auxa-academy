@@ -33,10 +33,28 @@ const APP_URL = (req?: Request) => {
   return r.startsWith(BASE_URL) && !r.includes('?') ? r : BASE_URL;
 };
 
-/** Record a marketplace purchase once (the same payment or the same piece twice does nothing). */
+/** Record a marketplace purchase once (the same payment twice does nothing; a refunded piece can be bought again).
+ *  A database failure throws, so a webhook answers 500 and the provider tries again later. */
 async function creditMarket(p: { user: string; item: string; provider: 'stripe' | 'monime'; external: string; amount: number | null; currency: string }) {
-  const { error } = await admin().from('market_purchases').insert({ user_id: p.user, item_id: p.item, provider: p.provider, external_id: p.external, amount_minor: p.amount, currency: p.currency });
-  return error ? 'already owned' : 'credited';
+  const { data, error } = await admin().rpc('credit_market', { p_user: p.user, p_item: p.item, p_provider: p.provider, p_external: p.external, p_amount: p.amount, p_currency: p.currency });
+  if (error) throw new Error(`credit_market: ${error.message}`);
+  return data as string;
+}
+
+/** Note a webhook delivery. Returns false when this exact event was already handled (a retry or a replay). */
+async function firstDelivery(provider: 'stripe' | 'monime', id: string, type: string) {
+  const db = admin();
+  const { data } = await db.from('webhook_events').select('processed_at').eq('provider', provider).eq('event_id', id).maybeSingle();
+  if (data?.processed_at) return false;
+  if (!data) await db.from('webhook_events').insert({ provider, event_id: id, type });
+  return true;
+}
+async function deliveryDone(provider: 'stripe' | 'monime', id: string, error?: string) {
+  await admin().from('webhook_events').update(error ? { error: error.slice(0, 500) } : { processed_at: new Date().toISOString(), error: null }).eq('provider', provider).eq('event_id', id);
+}
+/** An entry in the audit log (payment functions; the actor is the system). */
+async function audit(action: string, target: string | null, detail?: unknown) {
+  await admin().from('audit_log').insert({ action, target, detail: detail ?? null });
 }
 
 // ---- function ----
@@ -46,6 +64,11 @@ const MONIME = () => ({ Authorization: `Bearer ${Deno.env.get('MONIME_ACCESS_TOK
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  try { return await serve(req); }
+  catch { return json({ error: 'Something went wrong. Please try again in a moment.' }, 500); }
+});
+
+async function serve(req: Request): Promise<Response> {
   const user = await caller(req);
   if (!user) return json({ error: 'Sign in first, so the piece stays yours on every device.' }, 401);
   const body = await req.json().catch(() => ({})) as { action?: string; item?: string; provider?: string; id?: string };
@@ -69,14 +92,16 @@ Deno.serve(async (req) => {
   }
 
   // start
-  const { data: item } = await db.from('market_items').select('id,title,composer,price_usd_cents,price_sle_minor,published').eq('id', body.item ?? '').single();
+  if (typeof body.item !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.item)) return json({ error: "This piece isn't for sale right now." }, 404);
+  const { data: item } = await db.from('market_items').select('id,title,composer,price_usd_cents,price_sle_minor,published').eq('id', body.item).single();
   if (!item || !item.published) return json({ error: "This piece isn't for sale right now." }, 404);
-  const { data: owned } = await db.from('market_purchases').select('id').eq('user_id', user.id).eq('item_id', item.id).maybeSingle();
+  const { data: owned } = await db.from('market_purchases').select('id').eq('user_id', user.id).eq('item_id', item.id).is('refunded_at', null).maybeSingle();
   if (owned) return json({ owned: true });
   const meta = { kind: 'market', user_id: user.id, item_id: item.id };
   const back = APP_URL(req);
 
   if (body.provider === 'stripe') {
+    if (!(item.price_usd_cents > 0)) return json({ error: "This piece can't be bought by card right now." }, 400);
     if (!STRIPE_KEY) return json({ error: "Card payments aren't set up yet. Try mobile money for now." }, 503);
     const { data: prof } = await db.from('profiles').select('stripe_customer_id,email').eq('id', user.id).single();
     const session = await stripe.checkout.sessions.create({
@@ -89,6 +114,7 @@ Deno.serve(async (req) => {
     return json({ url: session.url, id: session.id });
   }
   if (body.provider === 'monime') {
+    if (!(item.price_sle_minor > 0)) return json({ error: "This piece can't be bought with mobile money right now." }, 400);
     const res = await fetch('https://api.monime.io/v1/checkout-sessions', {
       method: 'POST',
       headers: { ...MONIME(), 'Idempotency-Key': crypto.randomUUID(), 'Content-Type': 'application/json' },
@@ -103,4 +129,4 @@ Deno.serve(async (req) => {
     return json({ url: out.result.redirectUrl, id: out.result.id });
   }
   return json({ error: 'Choose card or mobile money.' }, 400);
-});
+}

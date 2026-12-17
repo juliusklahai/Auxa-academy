@@ -25,8 +25,26 @@ export const APP_URL = (req?: Request) => {
   return r.startsWith(BASE_URL) && !r.includes('?') ? r : BASE_URL;
 };
 
-/** Record a marketplace purchase once (the same payment or the same piece twice does nothing). */
+/** Record a marketplace purchase once (the same payment twice does nothing; a refunded piece can be bought again).
+ *  A database failure throws, so a webhook answers 500 and the provider tries again later. */
 export async function creditMarket(p: { user: string; item: string; provider: 'stripe' | 'monime'; external: string; amount: number | null; currency: string }) {
-  const { error } = await admin().from('market_purchases').insert({ user_id: p.user, item_id: p.item, provider: p.provider, external_id: p.external, amount_minor: p.amount, currency: p.currency });
-  return error ? 'already owned' : 'credited';
+  const { data, error } = await admin().rpc('credit_market', { p_user: p.user, p_item: p.item, p_provider: p.provider, p_external: p.external, p_amount: p.amount, p_currency: p.currency });
+  if (error) throw new Error(`credit_market: ${error.message}`);
+  return data as string;
+}
+
+/** Note a webhook delivery. Returns false when this exact event was already handled (a retry or a replay). */
+export async function firstDelivery(provider: 'stripe' | 'monime', id: string, type: string) {
+  const db = admin();
+  const { data } = await db.from('webhook_events').select('processed_at').eq('provider', provider).eq('event_id', id).maybeSingle();
+  if (data?.processed_at) return false;
+  if (!data) await db.from('webhook_events').insert({ provider, event_id: id, type });
+  return true;
+}
+export async function deliveryDone(provider: 'stripe' | 'monime', id: string, error?: string) {
+  await admin().from('webhook_events').update(error ? { error: error.slice(0, 500) } : { processed_at: new Date().toISOString(), error: null }).eq('provider', provider).eq('event_id', id);
+}
+/** An entry in the audit log (payment functions; the actor is the system). */
+export async function audit(action: string, target: string | null, detail?: unknown) {
+  await admin().from('audit_log').insert({ action, target, detail: detail ?? null });
 }

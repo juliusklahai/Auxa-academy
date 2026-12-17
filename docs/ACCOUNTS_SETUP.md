@@ -51,7 +51,7 @@ Enter them in **Edge Functions → Secrets**, or with `supabase secrets set NAME
    Check which ID is which before setting STRIPE_PRICE_PRO and STRIPE_PRICE_PLUS.
 2. Go to **Developers → Webhooks → Add endpoint**:
    - URL: `https://doanokaruapkzzskwiuj.supabase.co/functions/v1/stripe-webhook`
-   - Events: `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`
+   - Events: `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`, `charge.refunded`, `charge.dispute.created`
 3. Go to **Settings → Billing → Customer portal** and turn it on, so subscribers can cancel or change their card.
 
 ## 5. Monime

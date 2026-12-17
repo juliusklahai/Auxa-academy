@@ -19,7 +19,7 @@ import { LegalPage, useLegalRoute } from './ui/Legal';
 import { VerifyPage, useVerifyRoute } from './ui/VerifyCert';
 import { appGoal, AppUpgrade, AuthScreen, markPaywallSeen, onboarded, Onboarding, Paywall, paywallSeen } from './ui/AppFlow';
 import { goHome, onGoHome } from './ui/nav';
-import { isNativeApp, onBack } from './native/bridge';
+import { isNativeApp, onBack, storeBilling } from './native/bridge';
 import { NotchBar } from './ui/NotchBar';
 import { PeopleView } from './ui/People';
 import { CertificateSheet } from './ui/Certificate';
@@ -191,7 +191,8 @@ export default function App() {
     if (!account.ready) return <Splash />;
     return <AuthScreen onGuest={() => bump((x) => x + 1)} />;
   }
-  if (ACCOUNTS_ENABLED && account.user && !paywallSeen() && !account.ent.pro) {
+  // the welcome plans page is skipped in a store install (nothing can be bought there yet)
+  if (ACCOUNTS_ENABLED && account.user && !paywallSeen() && !account.ent.pro && !storeBilling) {
     return <Paywall reason="Welcome! Pick a plan or start free" onClose={() => { markPaywallSeen(); bump((x) => x + 1); }} />;
   }
 

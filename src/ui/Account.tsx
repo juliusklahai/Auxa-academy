@@ -145,7 +145,7 @@ export function AccountCard({ bare }: { bare?: boolean }) {
             {!a.ent.pro && <button className="btn lime" onClick={() => openUpgrade('Choose your plan')}>Upgrade</button>}
             {a.ent.pro && !a.ent.plus && !a.ent.admin && <button className="btn lime" onClick={() => openUpgrade('Go further with Plus')}>Upgrade to Plus</button>}
             {p?.pro_source === 'monime' && a.ent.pro && !a.ent.admin && <button className="btn ghost" onClick={() => openUpgrade('Add more time')}>Add more time</button>}
-            {p?.stripe_status && <button className="btn ghost" onClick={() => openBillingPortal().catch((e) => alert(e.message))}>Manage card subscription</button>}
+            {p?.stripe_status && !storeBilling && <button className="btn ghost" onClick={() => openBillingPortal().catch((e) => alert(e.message))}>Manage card subscription</button>}
             <button className="btn ghost" onClick={() => void refreshProfile()}>Refresh</button>
             <button className="btn ghost" onClick={() => void signOut()}>Sign out</button>
           </div>

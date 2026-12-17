@@ -32,7 +32,7 @@ export async function listItems(all = false): Promise<MarketItem[]> {
 
 export async function refreshOwned(): Promise<Set<string>> {
   if (!getAccount().user) { owned = new Set(); emit(); return owned; }
-  const { data } = await (await supabase()).from('market_purchases').select('item_id').eq('user_id', getAccount().user!.id);
+  const { data } = await (await supabase()).from('market_purchases').select('item_id').eq('user_id', getAccount().user!.id).is('refunded_at', null);
   owned = new Set((data ?? []).map((r: { item_id: string }) => r.item_id));
   emit();
   return owned;

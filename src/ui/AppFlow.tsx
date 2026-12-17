@@ -3,7 +3,7 @@
 import { AuxaWord } from './Brand';
 import { useEffect, useRef, useState } from 'react';
 import { audio } from '../audio/engine';
-import { onBack } from '../native/bridge';
+import { onBack, storeBilling } from '../native/bridge';
 import { useOffers } from '../account/available';
 import { ACCOUNTS_ENABLED, MONIME_ENABLED, TRIAL_DAYS, type PlanOption } from '../account/config';
 import { TIER_NAME } from '../account/gate';
@@ -305,7 +305,10 @@ export function Paywall({ reason, onClose }: { reason?: string | null; onClose: 
           ))}
         </div>
         <ul className="pw-perks">{PERKS[tier].map((x) => <li key={x}><span><Icon name="check" size={14} /></span>{x}</li>)}</ul>
-        {a.ent[tier] ? <p className="pw-have"><Icon name="check" size={16} /> You have {TIER_NAME[tier]}. Enjoy!</p> : (
+        {a.ent[tier] ? <p className="pw-have"><Icon name="check" size={16} /> You have {TIER_NAME[tier]}. Enjoy!</p> : storeBilling ? (
+          // installed from an app store: no other way to pay may be shown or pointed to (store payment policy)
+          <p className="pw-have">{TIER_NAME[tier]} can't be bought in this version of the app yet. If your account already has {TIER_NAME[tier]}, it's unlocked here as soon as you're signed in.</p>
+        ) : (
           <div className="pw-buy">
             {opts.map((p, i) => (
               <div key={p.id} className="pw-plan-wrap">
