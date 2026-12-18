@@ -937,19 +937,19 @@ html, body { overflow-x: clip; max-width: 100%; }
 
 /* Follow the lights: the keys to play, in order, before reading (foundation lessons 1 to 5) */
 .lights { display: flex; flex-wrap: wrap; gap: var(--s-6); padding: var(--s-12) 0; min-height: 96px; align-content: center; }
-.light { display: inline-grid; place-items: center; min-width: 44px; height: 52px; padding: 0 var(--s-8); border-radius: var(--r-14); border: 1px solid var(--hair); background: var(--card); color: var(--ink); transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
-.light.long { min-width: 64px; }
-.light b { font: 600 var(--fs-18)/1 var(--head); }
-.light small { font-size: var(--fs-11); color: inherit; opacity: .6; margin-top: -4px; }
-.light.now { border-color: var(--accent); box-shadow: var(--glow); transform: translateY(-2px); }
-.light.correct { background: color-mix(in srgb, var(--ok) 28%, var(--key-white)); }
-.light.partial { background: color-mix(in srgb, var(--amber) 28%, var(--key-white)); }
-.light.wrong, .light.missed { background: color-mix(in srgb, var(--bad) 28%, var(--key-white)); }
-.light { background: var(--key-white); color: var(--key-black); }
-.light.black { background: var(--key-black); color: var(--on-key-black); border-color: var(--key-black); }
-.light.black small { color: inherit; opacity: .7; }
-.light.black.correct { background: color-mix(in srgb, var(--ok) 55%, var(--key-black)); }
-.light.black.wrong, .light.black.missed { background: color-mix(in srgb, var(--bad) 55%, var(--key-black)); }
+.lights-key { display: inline-grid; place-items: center; min-width: 44px; height: 52px; padding: 0 var(--s-8); border-radius: var(--r-14); border: 1px solid var(--hair); background: var(--card); color: var(--ink); transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+.lights-key.long { min-width: 64px; }
+.lights-key b { font: 600 var(--fs-18)/1 var(--head); }
+.lights-key small { font-size: var(--fs-11); color: inherit; opacity: .6; margin-top: -4px; }
+.lights-key.now { border-color: var(--accent); box-shadow: var(--glow); transform: translateY(-2px); }
+.lights-key.correct { background: color-mix(in srgb, var(--ok) 28%, var(--key-white)); }
+.lights-key.partial { background: color-mix(in srgb, var(--amber) 28%, var(--key-white)); }
+.lights-key.wrong, .lights-key.missed { background: color-mix(in srgb, var(--bad) 28%, var(--key-white)); }
+.lights-key { background: var(--key-white); color: var(--key-black); }
+.lights-key.black { background: var(--key-black); color: var(--on-key-black); border-color: var(--key-black); }
+.lights-key.black small { color: inherit; opacity: .7; }
+.lights-key.black.correct { background: color-mix(in srgb, var(--ok) 55%, var(--key-black)); }
+.lights-key.black.wrong, .lights-key.black.missed { background: color-mix(in srgb, var(--bad) 55%, var(--key-black)); }
 /* admin: a short money field in a table */
 .admin-table .price-in { width: 120px; }
 /* the coach has finished: the next button pulses so it's clear what to do */

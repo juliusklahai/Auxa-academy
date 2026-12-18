@@ -17,7 +17,7 @@ export function LightsStrip({ events, statuses, current, hideLabels }: { events:
         const black = e.pitches.every(isBlack);
         const named = !hideLabels && !black;
         return (
-          <span key={i} className={`light ${st} ${i === current ? 'now' : ''} ${e.beats >= 2 ? 'long' : ''} ${black ? 'black' : ''}`}>
+          <span key={i} className={`lights-key ${st} ${i === current ? 'now' : ''} ${e.beats >= 2 ? 'long' : ''} ${black ? 'black' : ''}`}>
             <b>{named ? e.pitches.map(letter).join('') : (f || '•')}</b>
             {named && f && <small>{f}</small>}
           </span>
