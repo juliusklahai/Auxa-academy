@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { writeFile, copyFile, mkdir, readdir, rm } from 'node:fs/promises';
@@ -65,9 +65,24 @@ function pageAddresses() {
   };
 }
 
+// Search engines: robots.txt and sitemap.xml for the public site (VITE_SITE_URL). The app's own pages
+// (lessons, settings, admin…) need an account, so only the homepage is listed.
+function searchFiles(site: string): Plugin {
+  let out = 'dist';
+  return {
+    name: 'auxa-search-files', apply: 'build',
+    configResolved(c) { out = c.build.outDir; },
+    async closeBundle() {
+      if (!site) return;
+      await writeFile(`${out}/robots.txt`, `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /settings\n\nSitemap: ${site}sitemap.xml\n`);
+      await writeFile(`${out}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site}</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>\n`);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: mode === 'single' ? [react(), viteSingleFile()] : [react(), androidApk(), ortRuntime(), pageAddresses()],
+  plugins: mode === 'single' ? [react(), viteSingleFile()] : [react(), androidApk(), ortRuntime(), pageAddresses(), searchFiles(loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL || '')],
   publicDir: mode === 'single' ? false : 'public',
   worker: { format: 'es' },
   build: { outDir: mode === 'single' ? 'dist-single' : 'dist', chunkSizeWarningLimit: 2000 },

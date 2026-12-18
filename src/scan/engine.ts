@@ -3,7 +3,7 @@ import { isNativeApp } from '../native/bridge';
 import type { FromWorker, ToWorker } from './worker';
 import type { Gray } from './segment';
 
-const LIVE_SITE = (import.meta.env.VITE_SITE_URL || 'https://juliusklahai.github.io/Auxa-academy/');
+const LIVE_SITE = (import.meta.env.VITE_SITE_URL || 'https://www.auxa.academy/');
 /** The Android app loads the reader from the website, so the app download stays small. */
 export const readerBase = () => (isNativeApp ? LIVE_SITE : new URL(import.meta.env.BASE_URL, document.baseURI).href);
 export const PAGE_WIDTH = 2100; // an A4 page at 10 px per mm, the size the reader was trained on

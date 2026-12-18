@@ -58,7 +58,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           # the address the app opens: the live site, or the custom domain once it is set as a repository variable
-          START_URL: ${{ vars.START_URL || 'https://juliusklahai.github.io/Auxa-academy/' }}
+          START_URL: ${{ vars.START_URL || 'https://www.auxa.academy/' }}
         run: |
           echo "App opens: $START_URL"
           # a Google Play bundle is only ever signed with the private release key, never the public test key

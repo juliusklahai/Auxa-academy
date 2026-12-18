@@ -22,7 +22,8 @@
     <link rel="icon" type="image/svg+xml" href="./icon.svg?v=auxa" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=auxa" />
     <link rel="shortcut icon" href="./favicon.ico?v=auxa" />
-    <title>Auxa Academy</title>
+    <title>Auxa Academy: learn piano with a teacher that listens</title>
+    <link rel="canonical" href="%VITE_SITE_URL%" />
     <meta name="description" content="Learn piano, theory and sight-reading with a teacher that listens. Auxa hears every note you play." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Auxa Academy" />
@@ -37,6 +38,20 @@
     <meta name="twitter:title" content="Auxa Academy: learn piano with a teacher that listens" />
     <meta name="twitter:description" content="Piano, theory and sight-reading. Auxa hears every note you play and helps you fix it." />
     <meta name="twitter:image" content="%VITE_SITE_URL%og-image.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "Organization", "@id": "%VITE_SITE_URL%#org", "name": "Auxa Academy", "url": "%VITE_SITE_URL%", "logo": "%VITE_SITE_URL%icon-512.png" },
+          { "@type": "WebSite", "name": "Auxa Academy", "url": "%VITE_SITE_URL%", "publisher": { "@id": "%VITE_SITE_URL%#org" } },
+          { "@type": "SoftwareApplication", "name": "Auxa Academy", "url": "%VITE_SITE_URL%",
+            "applicationCategory": "EducationalApplication", "operatingSystem": "Web, Android",
+            "description": "Learn piano, singing, theory and sight-reading with a teacher that listens. Play on any piano or keyboard and Auxa hears every note and shows you what to fix.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "publisher": { "@id": "%VITE_SITE_URL%#org" } }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

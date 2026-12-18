@@ -23,7 +23,7 @@ android {
         buildConfigField("String", "FB_API_KEY", "\"${fb["apiKey"] ?: ""}\"")
         buildConfigField("String", "FB_PROJECT_ID", "\"${fb["projectId"] ?: ""}\"")
         buildConfigField("String", "FB_SENDER_ID", "\"${fb["senderId"] ?: ""}\"")
-        buildConfigField("String", "START_URL", "\"${System.getenv("START_URL") ?: "https://juliusklahai.github.io/Auxa-academy/"}\"")
+        buildConfigField("String", "START_URL", "\"${System.getenv("START_URL") ?: "https://www.auxa.academy/"}\"")
     }
 
     buildFeatures { buildConfig = true }
