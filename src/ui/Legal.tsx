@@ -11,7 +11,7 @@ export const LEGAL = {
   name: env.VITE_LEGAL_NAME || 'Auxa Academy',
   email: env.VITE_LEGAL_EMAIL || '',
   country: env.VITE_LEGAL_COUNTRY || '',
-  updated: '12 November 2026',
+  updated: '18 December 2026',
 };
 const contact = LEGAL.email ? <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> : <span>the contact email on our app store page</span>;
 
