@@ -215,9 +215,9 @@ select { border: 0; background: var(--white); border-radius: var(--r-pill); padd
 .legend .lg { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: -6px; }
 .lg.correct { background: var(--ok); } .lg.partial { background: var(--amber); } .lg.wrong { background: var(--bad); } .lg.pending { background: var(--ink); }
 .staff-view { position: relative; overflow: hidden; background: #fbfaf7; border-radius: var(--r-md); box-shadow: 0 0 0 1px #ebe9e2 inset; }
-.staff-strip { position: relative; transition: transform .75s cubic-bezier(.65, 0, .35, 1); will-change: transform; }
+.staff-strip { position: relative; transition: transform var(--t-scene) var(--ease); will-change: transform; }
 .staff-svg svg { display: block; position: relative; z-index: 1; }
-.note-glow { position: absolute; top: 56%; width: 64px; height: 64px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(30,227,220,.95) 0, rgba(30,227,220,.45) 40%, rgba(30,227,220,0) 70%); z-index: 0; animation: glow 1.4s ease-in-out infinite; transition: left .25s ease; }
+.note-glow { position: absolute; top: 56%; width: 64px; height: 64px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(30,227,220,.95) 0, rgba(30,227,220,.45) 40%, rgba(30,227,220,0) 70%); z-index: 0; animation: glow 1.4s ease-in-out infinite; transition: left var(--t-slow) var(--ease); }
 @keyframes glow { 50% { transform: translate(-50%, -50%) scale(1.18); opacity: .8; } }
 .playhead { position: absolute; top: 12px; bottom: 12px; left: 0; width: 4px; margin-left: -2px; border-radius: var(--r-6); z-index: 2; opacity: 0; background: linear-gradient(var(--teal), #5eead4); box-shadow: 0 0 14px rgba(20,184,166,.7); transition: opacity .2s; }
 .nice { position: absolute; top: 46px; left: 50%; z-index: 5; background: var(--ink); color: var(--lime); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: var(--fs-13); padding: 5px 14px; border-radius: var(--r-pill); animation: nice 1.2s ease-out forwards; pointer-events: none; }

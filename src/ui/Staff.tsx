@@ -236,33 +236,60 @@ export function Staff({ events, clef, timeSig, statuses, current = -1, playhead,
   };
   useLayoutEffect(() => { if (!following.current) place(offset, true); }, [offset, fit]); // eslint-disable-line
 
-  // page turning
-  const ensureVisible = (beat: number) => {
+  // following the reading point without a playhead: once the current note passes 60% of the view, the
+  // music glides so that note sits a third of the way in. Small, regular moves keep the eye in one place.
+  const ensureVisible = (idx: number) => {
     const v = view.current, L = layout.current;
     if (!v || !L.mx.length) return;
+    // a running playhead scrolls the music itself; a second motion on top would tug it back and forth
+    if (playhead && playhead.current !== null && playhead.current !== undefined && playhead.current >= 0) return;
     const vw = v.clientWidth / fitRef.current;
-    const m = Math.max(0, Math.min(L.mx.length - 1, Math.floor(beat / bpb + 1e-9)));
-    const [x0, x1] = L.mx[m];
-    let off = offsetRef.current;
     const maxOff = Math.max(0, L.total - vw);
-    if (m === 0) off = 0;
-    else if (x0 < off) off = Math.min(maxOff, x0 - 20);
-    else {
-      // last measure that is fully on screen
-      let lastFull = 0;
-      L.mx.forEach(([, e], k) => { if (e <= off + vw + 1) lastFull = k; });
-      if (x1 > off + vw || (m >= lastFull && m < L.mx.length - 1)) off = Math.min(maxOff, x0 - 20);
-    }
-    if (off !== offsetRef.current) { offsetRef.current = off; setOffset(off); }
+    const x = L.ex[idx] ?? 0;
+    let off = offsetRef.current;
+    if (x > off + vw * 0.6 || x < off + vw * 0.12) off = Math.max(0, Math.min(maxOff, x - vw * 0.33));
+    if (Math.abs(off - offsetRef.current) > 0.5) { offsetRef.current = off; setOffset(off); }
   };
 
   useEffect(() => {
     if (current >= 0 && events[current]) {
-      ensureVisible(events[current].beat);
+      ensureVisible(current);
       setGlow(layout.current.ex[current] ?? null);
     } else setGlow(null);
     if (current === -1 && !playhead?.current) { offsetRef.current = 0; setOffset(0); }
   }, [current, events]); // eslint-disable-line
+
+  // where the playhead is at a given beat: a monotone cubic through each note's position, so the music
+  // speeds up and slows down gently between notes instead of changing speed abruptly at every note
+  const curve = useRef<{ key: string; b: number[]; x: number[]; m: number[] }>({ key: '', b: [], x: [], m: [] });
+  const curveX = (beat: number): number => {
+    const L = layout.current;
+    const key = `${L.total}|${events.length}`;
+    if (curve.current.key !== key) {
+      const b: number[] = [], x: number[] = [];
+      events.forEach((e, k) => { const ex = L.ex[k]; if (ex === undefined) return; if (b.length && e.beat <= b[b.length - 1] + 1e-6) return; b.push(e.beat); x.push(ex); });
+      const last = events[events.length - 1];
+      const endX = (L.mx[L.mx.length - 1]?.[1] ?? x[x.length - 1] ?? 0) - 8;
+      if (last && b.length) { b.push(Math.max(b[b.length - 1] + 0.25, last.beat + last.beats)); x.push(Math.max(x[x.length - 1], endX)); }
+      const n = b.length, d: number[] = [], m: number[] = new Array(n).fill(0);
+      for (let i = 0; i < n - 1; i++) d.push((x[i + 1] - x[i]) / (b[i + 1] - b[i]));
+      for (let i = 0; i < n; i++) m[i] = i === 0 ? d[0] ?? 0 : i === n - 1 ? d[n - 2] ?? 0 : d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+      for (let i = 0; i < n - 1; i++) {           // Fritsch-Carlson: never overshoot, never run backwards
+        if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+        const a = m[i] / d[i], c = m[i + 1] / d[i], h = a * a + c * c;
+        if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * c * d[i]; }
+      }
+      curve.current = { key, b, x, m };
+    }
+    const { b, x, m } = curve.current;
+    if (!b.length) return L.ex[0] ?? 0;
+    if (beat <= b[0]) return x[0];
+    if (beat >= b[b.length - 1]) return x[x.length - 1];
+    let i = 0;
+    while (i < b.length - 2 && beat >= b[i + 1]) i++;
+    const h = b[i + 1] - b[i], t = (beat - b[i]) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * x[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * x[i + 1] + (t3 - t2) * h * m[i + 1];
+  };
 
   // playhead animation
   useEffect(() => {
@@ -280,21 +307,14 @@ export function Staff({ events, clef, timeSig, statuses, current = -1, playhead,
           const L = layout.current;
           let x = L.ex[0] ?? 0;
           if (beat >= 0 && events.length) {
-            let i = events.findIndex((e, k) => beat >= e.beat && (k === events.length - 1 || beat < events[k + 1].beat));
-            if (i < 0) i = 0;
-            const e = events[i];
-            const nextX = i < events.length - 1 ? L.ex[i + 1] : (L.mx[L.mx.length - 1]?.[1] ?? L.ex[i]) - 8;
-            const nextBeat = i < events.length - 1 ? events[i + 1].beat : e.beat + e.beats;
-            x = L.ex[i] + (nextX - L.ex[i]) * Math.min(1, (beat - e.beat) / Math.max(1e-6, nextBeat - e.beat));
-            // timed play: the music scrolls smoothly under a playhead that stays a third of the way in,
-            // so the next notes are always in view (no page jumps)
+            x = curveX(beat);
+            // timed play: the music scrolls under a playhead that stays a third of the way in, so the next
+            // notes are always in view. The curve is smooth, so following it exactly is smooth too.
             const v = view.current;
             if (v) {
               const vw = v.clientWidth / fitRef.current;
               const maxOff = Math.max(0, L.total - vw);
-              const want = Math.max(0, Math.min(maxOff, x - vw * 0.32));
-              const cur = offsetRef.current;
-              const off = cur + (want - cur) * 0.25; // a touch of easing on top of the steady motion
+              const off = Math.max(0, Math.min(maxOff, x - vw * 0.32));
               offsetRef.current = off;
               following.current = true;
               place(off, false);
