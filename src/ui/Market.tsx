@@ -7,6 +7,7 @@ import { buy, listItems, publicUrl, refreshOwned, sle, usd, useOwned, type Marke
 import { humanError } from './copy';
 import { Icon } from './Icon';
 import { Select } from './Select';
+import { SheetThumb } from './SheetThumb';
 
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced'] as const;
 
@@ -48,7 +49,7 @@ export function Market({ onPreview, onOpen, onPdf, onClose, notice, buyFirst }: 
       <div className="market-head">
         <button className="btn ghost sm" onClick={onClose}><Icon name="back" size={15} /> My Music</button>
         <h1>Marketplace</h1>
-        <p className="muted">Sheet music you buy once and keep. Hear the first bars free. Not part of Pro or Plus.</p>
+        <p className="muted">Sheet music you buy once and keep. Preview the first bars free. Not part of Pro or Plus.</p>
       </div>
       {notice && <div className="card market-notice">{notice}</div>}
       {err && <p className="small tip">{err}</p>}
@@ -67,7 +68,7 @@ export function Market({ onPreview, onOpen, onPdf, onClose, notice, buyFirst }: 
 
       <div className="card">
         <div className="shelf-top">
-          <div className="shelf-title"><b>For sale</b><small className="muted">{items ? `${shown.length} pieces` : 'Loading'}</small></div>
+          <div className="shelf-title"><b>For sale</b><small className="muted">{items ? `${shown.length} ${shown.length === 1 ? 'piece' : 'pieces'}` : 'Loading'}</small></div>
           <div className="shelf-filters">
             <input className="market-search" placeholder="Search title or composer" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the marketplace" />
             <Select value={lvl} aria-label="Level" onChange={(e) => setLvl(e.target.value)}>
@@ -82,29 +83,35 @@ export function Market({ onPreview, onOpen, onPdf, onClose, notice, buyFirst }: 
         </div>
         {items && items.length === 0 && !err && <p className="muted">Nothing for sale yet. New pieces will show up here.</p>}
         {items && items.length > 0 && shown.length === 0 && <p className="muted">No pieces match. Try All levels, or a shorter search.</p>}
-        <div className="market-grid">
+        <div className="sheet-grid">
           {shown.map((it) => {
             const have = owned.has(it.id);
+            const fresh = Date.now() - new Date(it.created_at).getTime() < 30 * 86400000;
+            const canPreview = !!it.preview_path && it.preview_bars > 0;
             return (
-              <div key={it.id} className="market-item">
-                <div className="market-cover" aria-hidden>
-                  {it.cover_path ? <img src={publicUrl(it.cover_path)} alt="" loading="lazy" /> : <div className="market-paper"><span>{it.title}</span></div>}
-                </div>
-                <div className="market-body">
-                  <b>{it.title}</b>
+              <div key={it.id} className="sheet-item">
+                <button className="sheet-cover" onClick={() => (have ? onOpen(it) : canPreview ? onPreview(it) : askBuy(it))}
+                  aria-label={have ? `Open ${it.title}` : `Preview ${it.title}`}>
+                  {it.cover_path ? <img src={publicUrl(it.cover_path)} alt="" loading="lazy" />
+                    : it.preview_path ? <SheetThumb id={it.id} xmlUrl={publicUrl(it.preview_path)} title={it.title} composer={it.composer} />
+                    : <div className="sheet-thumb"><span className="sheet-thumb-title">{it.title}</span></div>}
+                  {fresh && !have && <span className="sheet-new">New</span>}
+                  {have && <span className="sheet-new owned"><Icon name="check" size={12} /> Yours</span>}
+                </button>
+                <div className="sheet-info">
+                  <b title={it.description || undefined}>{it.title}</b>
                   <small className="muted">{[it.composer, it.arranger && `arr. ${it.arranger}`].filter(Boolean).join(' · ') || 'Auxa'}</small>
                   <span className="market-meta"><span className="market-lvl">{it.level}</span> {it.instrument} · {it.bars} bars</span>
-                  {it.description && <p className="market-about">{it.description}</p>}
-                  <div className="market-actions">
-                    {have
-                      ? <><button className="btn lime" onClick={() => onOpen(it)}><Icon name="play" size={14} /> Open</button>
-                          <button className="btn" onClick={() => onPdf(it)}><Icon name="download" size={14} /> PDF</button></>
-                      : <>{it.preview_path && it.preview_bars > 0 && <button className="btn" onClick={() => onPreview(it)}><Icon name="ear" size={14} /> Hear {it.preview_bars} bars</button>}
-                          {storeBilling ? null : <button className="btn lime" onClick={() => askBuy(it)}>{usd(it.price_usd_cents)} · Buy</button>}</>}
-                  </div>
-                  {!have && storeBilling && <small className="muted">Buying in this app is coming soon.</small>}
-                  {it.rights && <small className="market-rights">{it.rights}</small>}
                 </div>
+                <div className="sheet-actions">
+                  {have
+                    ? <><button className="btn lime" onClick={() => onOpen(it)}><Icon name="play" size={14} /> Open</button>
+                        <button className="btn" onClick={() => onPdf(it)} aria-label={`Download the PDF of ${it.title}`}><Icon name="download" size={14} /> PDF</button></>
+                    : <>{canPreview && <button className="btn" onClick={() => onPreview(it)}><Icon name="ear" size={14} /> Preview</button>}
+                        {storeBilling ? null : <button className="btn lime" onClick={() => askBuy(it)}>{usd(it.price_usd_cents)} · Buy</button>}</>}
+                </div>
+                {!have && storeBilling && <small className="muted">Buying in this app is coming soon.</small>}
+                {it.rights && <small className="market-rights">{it.rights}</small>}
               </div>
             );
           })}

@@ -26,6 +26,7 @@ import { mic, type MicFrame, micHelp } from '../input/mic';
 import { midiIn } from '../input/midi';
 import { dayKey } from '../progress/store';
 import { Icon } from './Icon';
+import { LessonPreview } from './LessonPreview';
 import { SoundPicker } from './SoundPicker';
 
 import { SongShelf } from './MyMusic';
@@ -67,12 +68,15 @@ function LessonTile({ l, onOpen, n }: { l: Lesson; onOpen: () => void; n: number
   const f = lessonFrac(l);
   return (
     <button className={`ltile ${done ? 'done' : ''} ${unlocked ? '' : 'locked'}`} disabled={!unlocked && !plan} onClick={onOpen}>
-      <Ring value={f} done={done}>{done ? <Icon name="check" size={16} /> : !unlocked || plan ? <Icon name="lock" size={14} /> : <b>{n}</b>}</Ring>
       <span className="ltile-text">
+        <span className="ltile-top">
+          <span className={`ltile-badge ${done ? 'done' : ''}`}>{done ? <><Icon name="check" size={12} /> Done</> : !unlocked || plan ? <><Icon name="lock" size={12} /> {plan ? TIER_NAME[lessonTier(l)] : 'Locked'}</> : `Lesson ${n}`}</span>
+        </span>
         <b>{l.title}</b>
         <small>{l.summary}</small>
       </span>
-      {plan && <span className={`pro-tag inline ${lessonTier(l)}`}>{TIER_NAME[lessonTier(l)]}</span>}
+      <span className="ltile-art"><span className="ltile-paper"><LessonPreview lesson={l} /></span></span>
+      {f > 0 && !done && <span className="ltile-bar" style={{ width: `${Math.round(f * 100)}%` }} aria-hidden />}
     </button>
   );
 }
