@@ -59,7 +59,7 @@ function Ring({ value, done, size = 56, children }: { value: number; done?: bool
   );
 }
 
-/** One lesson as a tidy row: ring, title, one line of summary, lock or plan tag. */
+/** One lesson as a card: its name and summary, a paper preview of what it teaches, progress along the left edge. */
 function LessonTile({ l, onOpen, n }: { l: Lesson; onOpen: () => void; n: number }) {
   useAccount();
   const plan = !allowLesson(getAccount().ent, l);
@@ -76,8 +76,32 @@ function LessonTile({ l, onOpen, n }: { l: Lesson; onOpen: () => void; n: number
         <small>{l.summary}</small>
       </span>
       <span className="ltile-art"><span className="ltile-paper"><LessonPreview lesson={l} /></span></span>
-      {f > 0 && !done && <span className="ltile-bar" style={{ width: `${Math.round(f * 100)}%` }} aria-hidden />}
+      <ProgressEdge value={done ? 1 : f} />
     </button>
+  );
+}
+
+/** Progress as light along the card's left edge: from the diagonal, along the top, down the side and along the
+ *  bottom back to the diagonal. A finished lesson is outlined all the way round. */
+function ProgressEdge({ value }: { value: number }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState<[number, number] | null>(null);
+  useEffect(() => {
+    const el = ref.current?.parentElement;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setSize([el.clientWidth, el.clientHeight]));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  if (value <= 0) return <svg ref={ref} className="ltile-edge" aria-hidden />;
+  const [w, h] = size ?? [0, 0];
+  // where the paper's diagonal meets the top and bottom edges (art is the right 42%, cut 30% in at the top)
+  const xt = w * (0.58 + 0.42 * 0.3), xb = w * 0.58, r = 19, i = 1.25;
+  const d = `M${xt} ${i}H${r}A${r - i} ${r - i} 0 0 0 ${i} ${r}V${h - r}A${r - i} ${r - i} 0 0 0 ${r} ${h - i}H${xb}`;
+  return (
+    <svg ref={ref} className="ltile-edge" viewBox={`0 0 ${w} ${h}`} aria-hidden>
+      {size && <path d={d} pathLength={1} strokeDasharray={`${Math.min(1, value)} 1`} />}
+    </svg>
   );
 }
 
