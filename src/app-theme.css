@@ -1558,3 +1558,9 @@ html .lib-card .lib, html.native .lib-card .lib { scrollbar-width: thin !importa
 .ex-head.with-actions + .voice-help { margin: -6px 0 14px; }
 /* no text card: the staff takes the whole row */
 .teach-grid.no-text { grid-template-columns: 1fr; }
+/* phones: the staff card gives its room to the keyboard and the hand below it */
+@media (max-width: 700px) {
+  .teach-grid .staff-card { padding: var(--s-10); }
+  .teach-grid .staff-card > .card-head { display: none; }
+  .teach-grid + .keys-card { padding: var(--s-8); }
+}

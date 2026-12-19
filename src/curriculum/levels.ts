@@ -74,7 +74,7 @@ export const MORE_LESSONS: LessonDef[] = [
     summary: 'Read treble and bass together and pass a melody between the hands.',
     teach: [
       t('Two staves, one piano', 'Piano music joins a treble staff (right hand, usually) and a bass staff (left hand) with a brace. Middle C sits between them: one ledger line below the treble or one above the bass. It is the same key.', [60], [48, 60, 72]),
-      t('Who plays what', 'Notes on the top staff are for the right hand, notes on the bottom staff for the left. Look at which staff a note is on before you think about its name.', [48, 52, 55, 60, 64, 67]),
+      t('Who plays what', 'Notes on the top staff are for the right hand, notes on the bottom staff for the left. Look at which staff a note is on before you think about its name.', [48, 52, 55, 60, 64, 67], [48, 52, 55, 60, 64, 67]),
     ],
     exercises: [
       ex('L3-1-a', 'Middle C from both sides', 'Alternate RH C4 (finger 1) and LH C4 (finger 1) reading the grand staff.', 'treble', 'wait', hands('C4:2 R:2 C4:2 R:2', 'R:2 C4:2 R:2 C4:2'), ['noteReadingTreble', 'noteReadingBass'], { grand: true }),
@@ -190,7 +190,7 @@ export const MORE_LESSONS: LessonDef[] = [
     summary: 'The G major scale and its one sharp.',
     teach: [
       t('Key signature', 'G major has one sharp: F#. The sharp at the start of every line means every F is played as F#, unless a natural sign cancels it.', [66], N('G4 A4 B4 C5 D5 E5 F#5 G5')),
-      t('Fingering', 'Same as C major: RH 1 2 3 1 2 3 4 5, LH 5 4 3 2 1 3 2 1. F# is played by finger 4 in the right hand.', N('G4 A4 B4 C5 D5 E5 F#5 G5')),
+      { ...t('Fingering', 'Same as C major: RH 1 2 3 1 2 3 4 5, LH 5 4 3 2 1 3 2 1. F# is played by finger 4 in the right hand.', N('G4 A4 B4 C5 D5 E5 F#5 G5'), N('G4 A4 B4 C5 D5 E5 F#5 G5')), fingers: [[1], [2], [3], [1], [2], [3], [4], [5]] },
     ],
     exercises: [
       ex('L5-1-a', 'G major scale RH', 'One octave up and down.', 'treble', 'wait', seqOf('G4 A4 B4 C5 D5 E5 F#5 G5 F#5 E5 D5 C5 B4 A4 G4', 'RH', [1, 2, 3, 1, 2, 3, 4, 5, 4, 3, 2, 1, 3, 2, 1]), ['fingerTechnique', 'keyboardGeography']),
@@ -203,7 +203,7 @@ export const MORE_LESSONS: LessonDef[] = [
     summary: 'The F major scale, one flat and a special fingering.',
     teach: [
       t('A flat lowers', 'A flat (b) means the very next key to the LEFT. F major has one flat: Bb, the black key between A and B.', [70], N('F4 G4 A4 Bb4 C5 D5 E5 F5')),
-      t('Fingering changes', 'The right hand crosses after the 4th finger: 1 2 3 4 1 2 3 4, so the thumb never lands on Bb.', N('F4 G4 A4 Bb4 C5 D5 E5 F5')),
+      { ...t('Fingering changes', 'The right hand crosses after the 4th finger: 1 2 3 4 1 2 3 4, so the thumb never lands on Bb.', N('F4 G4 A4 Bb4 C5 D5 E5 F5'), N('F4 G4 A4 Bb4 C5 D5 E5 F5')), fingers: [[1], [2], [3], [4], [1], [2], [3], [4]] },
     ],
     exercises: [
       ex('L5-2-a', 'F major scale RH', 'One octave with 1 2 3 4 1 2 3 4.', 'treble', 'wait', seqOf('F4 G4 A4 Bb4 C5 D5 E5 F5 E5 D5 C5 Bb4 A4 G4 F4', 'RH', [1, 2, 3, 4, 1, 2, 3, 4, 3, 2, 1, 4, 3, 2, 1]), ['fingerTechnique', 'keyboardGeography']),

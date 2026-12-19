@@ -146,7 +146,7 @@ export function buildFoundations(get: Get): { foundations: Lesson[]; after: Less
     id: 'L1-4', title: 'Your first melody: Ode to Joy', prerequisites: ['L0-4'],
     summary: 'Beethoven\'s famous tune, in C position, in steady beats. Listen, copy, then play it all the way through.',
     teach: [
-      t('A melody is a tune', 'A melody is one note after another that you could sing. Ode to Joy, by Beethoven, uses only the five notes of C position, so your hand never has to move.', [60, 62, 64, 65, 67]),
+      t('A melody is a tune', 'A melody is one note after another that you could sing. Ode to Joy, by Beethoven, uses only the five notes of C position, so your hand never has to move.', [60, 62, 64, 65, 67], [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62], { fingers: [[3], [3], [4], [5], [5], [4], [3], [2], [1], [1], [2], [3], [3], [2], [2]] }),
       t('Steps, repeats and phrases', 'Most of this tune moves by step, to the very next key, up or down. Some notes repeat. It comes in two phrases, like two sentences: the first ends up on D, the second comes home to C.', undefined, [64, 64, 65, 67, 67, 65, 64, 62]),
       t('Listen, then copy', 'Press Demo and listen to each phrase first. Hum it. Then play it with the fingers shown. In this lesson every note gets one beat, except the last note of each phrase, which you hold for two.'),
     ],
@@ -187,9 +187,9 @@ export function buildFoundations(get: Get): { foundations: Lesson[]; after: Less
     id: 'L1-3', title: 'The left hand, then both hands together', prerequisites: ['L1-1'],
     summary: 'The left hand mirrors the right. Play together, in opposite directions, then hold a left-hand note while the right hand plays the tune.',
     teach: [
-      t('The left hand is a mirror', 'In the left hand the little finger plays the lowest note, so the numbers run backwards: 5 on C, 1 on G. Both thumbs point to the middle of the piano.', [48, 50, 52, 53, 55]),
-      t('Same direction', 'Both hands can play the same letters at the same time, an octave apart. Thumb with little finger, index with ring: each hand uses its own numbers.'),
-      t('Opposite directions', 'Put both thumbs near middle C and move outwards: the right hand goes up while the left goes down. This is called contrary motion, and it feels natural because the hands mirror each other.'),
+      t('The left hand is a mirror', 'In the left hand the little finger plays the lowest note, so the numbers run backwards: 5 on C, 1 on G. Both thumbs point to the middle of the piano.', [48, 50, 52, 53, 55], [48, 50, 52, 53, 55], { fingers: [[5], [4], [3], [2], [1]] }),
+      t('Same direction', 'Both hands can play the same letters at the same time, an octave apart. Thumb with little finger, index with ring: each hand uses its own numbers.', undefined, undefined, { seq: [[48, 60], [50, 62], [52, 64], [53, 65], [55, 67]], seqBeats: 2, fingers: [[5, 1], [4, 2], [3, 3], [2, 4], [1, 5]] }),
+      t('Opposite directions', 'Put both thumbs near middle C and move outwards: the right hand goes up while the left goes down. This is called contrary motion, and it feels natural because the hands mirror each other.', undefined, undefined, { seq: [[59, 60], [57, 62], [55, 64], [53, 65], [52, 67]], seqBeats: 2, fingers: [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]] }),
       t('Hold one, move the other', 'Now the left hand plays one long note and holds it while the right hand plays the tune. That long low note is a simple accompaniment: the melody on top, support underneath.'),
     ],
     exercises: [
@@ -213,7 +213,7 @@ export function buildFoundations(get: Get): { foundations: Lesson[]; after: Less
       step('L0-3', 0), step('L0-3', 1), step('L0-3', 2),
       t('The natural sign cancels', 'A natural sign (♮) takes away a sharp or flat: the note goes back to its white key. C# with a natural in front is plain C again.', [61, 60], [61, 60]),
       t('One key, two names', 'Every black key has two names. The key between C and D is C# (C raised) and also D♭ (D lowered). Same key, same sound. These are called enharmonic notes.', [61], [61]),
-      t('Half step and whole step', 'From any key to the very next key, black or white, is a half step (a semitone). Two half steps make a whole step (a tone). E to F and B to C are half steps with no black key between them.', [64, 65, 71, 72], [64, 65, 60, 62], { teaches: ['interval:m2', 'interval:M2'] }),
+      t('Half step and whole step', 'From any key to the very next key, black or white, is a half step (a semitone). Two half steps make a whole step (a tone). E to F and B to C are half steps with no black key between them.', [64, 65, 60, 62, 71, 72], [64, 65, 60, 62, 71, 72], { teaches: ['interval:m2', 'interval:M2'], steps: true }),
       t('Hear the distance', 'Two notes close together sound like a step. Further apart they sound like a leap. Listen to a half step, a whole step, then wider gaps. Your ear will learn the size of each one.', undefined, undefined, { seq: [[60], [61], [60], [62], [60], [64], [60], [67]] }),
     ],
     exercises: [
@@ -233,8 +233,8 @@ export function buildFoundations(get: Get): { foundations: Lesson[]; after: Less
     summary: 'Eight notes from C to C following whole and half steps, with the thumb tucking under, and the names Do Re Mi.',
     teach: [
       t('What a scale is', 'A scale is the notes of a key in order, from home to home. C major starts and ends on C, the home note (the tonic), and uses only white keys.', [60, 62, 64, 65, 67, 69, 71, 72], [60, 62, 64, 65, 67, 69, 71, 72]),
-      t('Whole, whole, half, whole, whole, whole, half', 'Every major scale follows the same pattern of steps: W W H W W W H. In C major the half steps fall between E and F, and between B and C, exactly where there is no black key.', [64, 65, 71, 72]),
-      t('Numbers and Do Re Mi', 'Each note of the scale has a number, its scale degree, from 1 (C) to 8 (C again). Singers use names for them too: Do Re Mi Fa Sol La Ti Do. Do is always home.', undefined, [60, 62, 64, 65, 67, 69, 71, 72]),
+      t('Whole, whole, half, whole, whole, whole, half', 'Every major scale follows the same pattern of steps: W W H W W W H. In C major the half steps fall between E and F, and between B and C, exactly where there is no black key.', [60, 62, 64, 65, 67, 69, 71, 72], [60, 62, 64, 65, 67, 69, 71, 72], { steps: true }),
+      t('Numbers and Do Re Mi', 'Each note of the scale has a number, its scale degree, from 1 (C) to 8 (C again). Singers use names for them too: Do Re Mi Fa Sol La Ti Do. Do is always home.', [60, 62, 64, 65, 67, 69, 71, 72], [60, 62, 64, 65, 67, 69, 71, 72], { tags: ['1 Do', '2 Re', '3 Mi', '4 Fa', '5 Sol', '6 La', '7 Ti', '8 Do'] }),
       ...get('L2-2').teach.map((_, i) => step('L2-2', i)), // thumb under, coming down
     ],
     exercises: [...exs('L2-2', 'L2-2-a', 'L2-2-b')],
@@ -246,7 +246,7 @@ export function buildFoundations(get: Get): { foundations: Lesson[]; after: Less
     id: 'L1-5', title: 'Chords and your first progression', prerequisites: ['L2-2'],
     summary: 'Melody and harmony. Build C, F, G and A minor chords from root, third and fifth, then play C, G, A minor, F under a tune.',
     teach: [
-      t('Melody and harmony', 'The melody is the tune you sing. Harmony is the notes that sound with it and give it color. A chord is three or more notes played together, and chords are the most common harmony.'),
+      t('Melody and harmony', 'The melody is the tune you sing. Harmony is the notes that sound with it and give it color. A chord is three or more notes played together, and chords are the most common harmony.', undefined, undefined, { seq: [[48, 52, 55, 64], [62], [48, 52, 55, 60], [62], [43, 47, 50, 64], [62], [48, 52, 55, 60]], seqBeats: 2 }),
       step('L1-5', 0), // two keys, one moment
       t('Root, third and fifth', 'A basic chord is three notes, each a skip apart: the root (it names the chord), the third and the fifth. C major is C, E and G: skip a key, skip a key.', [60, 64, 67], [60, 64, 67]),
       step('L1-5', 1), // the C major chord

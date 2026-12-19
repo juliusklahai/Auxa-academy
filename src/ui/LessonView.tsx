@@ -31,6 +31,7 @@ import { SyncNotice } from './SyncNotice';
 import { MicFab } from './MicFab';
 import { demoScript } from '../hands3d/demos';
 import { TeachDemo, playDemo } from './TeachDemo';
+import { LiveDemo, liveMs, playLive, stepScript } from './LiveDemo';
 import { exerciseLine, hubLine, RESULT_LINES, stepLine } from '../curriculum/spoken';
 import { VoiceHelp } from './VoiceHelp';
 import { PitchRoll } from './PitchRoll';
@@ -227,14 +228,33 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
     audio.playNotes(q.flatMap((c, i) => c.map((m) => ({ midi: m, startMs: i * b, durMs: b * 0.94 }))));
   };
   const demoId = (lesson.teach[step]?.demo as ReturnType<typeof demoFor>) ?? demoFor(lesson.id, step);
+  // a step with notes to play is played out live: keys, hand, staff and sound on one clock
+  const live = useMemo(() => (demoId && !seq && !s.play ? null : stepScript(s, seq ?? null, seq ? beatsOf(seq) : 1, `${lesson.id}:${step}`)), [lesson.id, step]); // eslint-disable-line
+  const [liveIdx, setLiveIdx] = useState(-1);
+  // on a phone the page is taller than the screen: when the example plays, bring the staff, the keyboard and
+  // the hand into view together, above the dock
+  const staffCard = useRef<HTMLDivElement>(null);
+  const keysCard = useRef<HTMLElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const showExample = () => {
+    const k = keysCard.current, d = dockRef.current, st = staffCard.current;
+    if (!k || !d || !st) return;
+    const over = k.getBoundingClientRect().bottom - (d.getBoundingClientRect().top - 8);
+    if (over <= 0) return;
+    const room = st.getBoundingClientRect().top - 64; // never past the top of the staff card
+    window.scrollBy({ top: Math.min(over, Math.max(0, room)), behavior: 'smooth' });
+  };
   const [restart, setRestart] = useState(0);
   // animated demos (rhythm on the staff, tempo pulses, meter beats) start from one play counter
   const [demoKey, setDemoKey] = useState(0);
   const hasPulse = !!(s.rhythm || s.tempos || s.meters);
   useEffect(() => { setDemoKey(0); }, [step]);
+  // the demonstration runs while the coach explains, so it should be in view from the start
+  useEffect(() => { if (!live) return; const t = window.setTimeout(showExample, 450); return () => clearTimeout(t); }, [step]); // eslint-disable-line
   const play = () => {
     if (hasPulse) { setDemoKey((k) => k + 1); return; }
     if (demoId && !seq && !s.play) { setRestart((n) => n + 1); return playDemo(demoId); }
+    if (live) { setRestart((n) => n + 1); showExample(); return playLive(live); }
     if (seq) return playSeq(seq);
     if (!s.play) return;
     audio.stopAll();
@@ -251,7 +271,7 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
   // clear what to do next
   const [nudge, setNudge] = useState(false);
   const nextBtn = useRef<HTMLButtonElement>(null);
-  const exampleMs = seq ? seq.length * 600 : s.play ? (s.sequential ? s.play.length * 550 : 1500) : demoId || hasPulse ? 4000 : 0;
+  const exampleMs = live ? liveMs(live) : seq ? seq.length * 600 : s.play ? (s.sequential ? s.play.length * 550 : 1500) : demoId || hasPulse ? 4000 : 0;
   // Replay: read the step again (even with the coach switched off) and play its example again
   const [replays, setReplays] = useState(0);
   const forced = useRef(false);
@@ -317,21 +337,24 @@ function TeachPanel({ lesson, step, setStep, onDone, chips }: { lesson: Lesson; 
             )}
           </div>
         )}
-        <div className="card staff-card">
+        <div ref={staffCard} className="card staff-card">
           <div className="card-head"><b>{s.tempos ? 'How fast' : s.meters ? 'Strong and weak beats' : demoId && !allStaffNotes ? 'Demonstration' : 'On the staff'}</b></div>
           {s.rhythm ? <RhythmDemo key={step} demo={s.rhythm} playKey={demoKey} />
             : s.tempos ? <TempoDemo key={step} words={s.tempos} playKey={demoKey} />
             : s.meters ? <MeterDemo key={step} meters={s.meters} playKey={demoKey} />
             : staffEvents.length > 0 && allStaff.length > 0
-            ? <Staff events={staffEvents} clef={clef} grand={grand} timeSig={[4, 4]} highContrast={settings.highContrast} measureWidth={staffEvents.length > 1 ? 210 : 160} showTime={false} height={grand ? 260 : undefined} />
+            ? <Staff events={staffEvents} clef={clef} grand={grand} timeSig={[4, 4]} highContrast={settings.highContrast} measureWidth={staffEvents.length > 1 ? 210 : 160} showTime={false} height={grand ? 260 : undefined}
+                current={live && liveIdx >= 0 && liveIdx < staffEvents.length && live.events.length === Math.max(staffEvents.length, live.events.length) ? liveIdx : undefined} />
             : demoId ? <div className="demo-note"><b>Watch the hands</b><p>{demoScript(demoId).caption}</p><button className="btn" onClick={play}><Icon name="play" size={14} />Play it with sound</button></div>
             : <p className="muted">This step is about listening and thinking. No notation needed.</p>}
         </div>
       </section>
-      <section className="card keys-card">
-        {demoId && !seq && !s.play ? <TeachDemo id={demoId} restart={restart} caption={showText} /> : <Piano lo={lo} hi={hi} marks={marks} labels={settings.labels} scrollTo={show[0]} />}
+      <section ref={keysCard} className="card keys-card">
+        {demoId && !seq && !s.play ? <TeachDemo id={demoId} restart={restart} caption={showText} />
+          : live ? <LiveDemo key={live.key} script={live} restart={restart} onIndex={setLiveIdx} />
+          : <Piano lo={lo} hi={hi} marks={marks} labels={settings.labels} scrollTo={show[0]} />}
       </section>
-      <div className="dock teach-dock">
+      <div ref={dockRef} className="dock teach-dock">
         <button className="dock-btn lime" onClick={play} disabled={!s.play && !seq && !demoId && !hasPulse} aria-label="Hear it"><Icon name="play" size={18} /></button>
         <span className="dock-label">Hear it</span>
         <span className="dock-sep" />

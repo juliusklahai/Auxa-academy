@@ -48,7 +48,7 @@ const BASE_LESSONS: Lesson[] = [
     summary: 'Find the black-key groups, then locate and play middle C with right-hand thumb.',
     teach: [
       { title: 'Sit well first', body: 'Sit facing the middle of the keyboard, forearms level with the keys, shoulders loose. Curve your fingers as if holding a small ball. Tension is the enemy: if your wrist feels tight, drop your hands to your lap, shake them out, and start again.' },
-      { title: 'The black keys come in groups of 2 and 3', body: 'Look at the highlighted keys. The black keys always repeat in a pattern: a group of two, then a group of three. This pattern is your map of the whole piano.', show: [61, 63, 66, 68, 70] },
+      { title: 'The black keys come in groups of 2 and 3', body: 'Look at the highlighted keys. The black keys always repeat in a pattern: a group of two, then a group of three. This pattern is your map of the whole piano.', show: [61, 63, 66, 68, 70], play: [61, 63, 66, 68, 70], sequential: true, fingers: [[2], [3], [2], [3], [4]], tags: ['2', '2', '3', '3', '3'] },
       { title: 'Middle C', body: 'C is the white key just LEFT of any group of two black keys. The C closest to the middle of the piano is "middle C", written C4. On the staff it sits on its own short line (a ledger line) below the treble staff.', show: [C4], play: [C4] },
       { title: 'Middle C on the staff', body: 'You met middle C on its ledger line between the two staves. Here it is four times as quarter notes, one beat each. Find it on the keyboard as it sounds: the white key left of the two black keys, in the middle.', rhythm: R('C4=ta C4=ta C4=ta C4=ta', { bpm: 66 }) },
       { title: 'Finger numbers', body: 'Each hand numbers its fingers the same way: thumb = 1, index = 2, middle = 3, ring = 4, little finger = 5. Play middle C with right-hand finger 1 (your thumb), letting the weight of your arm sink into the key.' },
@@ -64,7 +64,7 @@ const BASE_LESSONS: Lesson[] = [
     summary: 'Name every white key from the black-key landmarks, in every octave, and match it to the staff.',
     teach: [
       { title: 'Only seven letters', body: 'Music uses seven letter names, A B C D E F G, then repeats. From C going right: C D E F G A B, then C again one octave higher.', show: [60, 62, 64, 65, 67, 69, 71, 72] },
-      { title: 'Landmarks', body: 'D is between the two black keys. E is just right of them. F is just left of the group of three black keys. G is the first gap inside that group.', show: [62, 64, 65, 67] },
+      { title: 'Landmarks', body: 'D is between the two black keys. E is just right of them. F is just left of the group of three black keys. G is the first gap inside that group.', show: [62, 64, 65, 67], play: [62, 64, 65, 67], sequential: true, tags: ['D', 'E', 'F', 'G'] },
       { title: 'A and B', body: 'A is the next gap inside the group of three black keys, after G. B is just right of the group of three. Then comes C again, left of the next group of two.', show: [69, 71, 72], play: [67, 69, 71, 72], sequential: true },
       { title: 'Every octave is the same', body: 'The pattern repeats all the way up and down the piano, and so do the names: every key just left of two black keys is a C, every key between them is a D, and so on. From one C to the next is an octave. Listen to the Ds, low to high.', show: [50, 62, 74], play: [50, 62, 74], sequential: true },
       { title: 'C position', body: 'Put RH finger 1 on middle C, then let fingers 2, 3, 4 and 5 rest on D, E, F and G. This is "C position". Listen to it played up and down.', show: [60, 62, 64, 65, 67], play: [60, 62, 64, 65, 67, 65, 64, 62, 60], sequential: true },
@@ -134,7 +134,7 @@ const BASE_LESSONS: Lesson[] = [
     id: 'L1-3', level: 1, title: 'Bass clef and the left hand', prerequisites: ['L1-1'],
     summary: 'Left-hand C position: C3 to G3 in bass clef.',
     teach: [
-      { title: 'Bass clef (F clef)', body: 'The two dots of the bass clef surround the 4th line: that line is F. Low notes are written here, usually for the left hand.', show: [53] },
+      { title: 'Bass clef (F clef)', body: 'The two dots of the bass clef surround the 4th line: that line is F. Low notes are written here, usually for the left hand.', show: [53], play: [48, 50, 52, 53], sequential: true, fingers: [[5], [4], [3], [2]], tags: [undefined, undefined, undefined, 'F'] },
       { title: 'LH C position', body: 'Put LH finger 5 (little finger) on the C below middle C (C3). Fingers 4, 3, 2, 1 rest on D, E, F, G. Notice the fingering runs the opposite way to the right hand.', show: [48, 50, 52, 53, 55], play: [48, 50, 52, 53, 55], sequential: true },
     ],
     exercises: [
@@ -187,8 +187,8 @@ const BASE_LESSONS: Lesson[] = [
     id: 'L2-2', level: 2, title: 'Right hand: thumb under (C major scale)', prerequisites: ['L2-1'],
     summary: 'Pass the thumb under the 3rd finger to play a full octave smoothly.',
     teach: [
-      { title: 'The thumb travels', body: 'Play C D E with fingers 1 2 3. While the 3rd finger holds E, slide the thumb under the hand to F. The hand then moves over smoothly: G A B C with 2 3 4 5. The elbow stays relaxed and the wrist does not twist.', play: [60, 62, 64, 65, 67, 69, 71, 72], show: [60, 62, 64, 65, 67, 69, 71, 72], sequential: true },
-      { title: 'Coming down', body: 'Descending, the 3rd finger crosses over the thumb: C B A G F (5 4 3 2 1), then E D C with 3 2 1. Prepare the thumb early so there is no gap in the sound.' },
+      { title: 'The thumb travels', body: 'Play C D E with fingers 1 2 3. While the 3rd finger holds E, slide the thumb under the hand to F. Then the hand moves over smoothly and plays F G A B C with 1 2 3 4 5. The elbow stays relaxed and the wrist does not twist.', play: [60, 62, 64, 65, 67, 69, 71, 72], show: [60, 62, 64, 65, 67, 69, 71, 72], sequential: true, fingers: [[1], [2], [3], [1], [2], [3], [4], [5]] },
+      { title: 'Coming down', body: 'Descending, the 3rd finger crosses over the thumb: C B A G F (5 4 3 2 1), then E D C with 3 2 1. Prepare the thumb early so there is no gap in the sound.', play: [72, 71, 69, 67, 65, 64, 62, 60], show: [72, 71, 69, 67, 65, 64, 62, 60], sequential: true, fingers: [[5], [4], [3], [2], [1], [3], [2], [1]] },
     ],
     exercises: [
       ex('L2-2-a', 'C scale up and down', 'Fingering 1-2-3-1-2-3-4-5, then 5-4-3-2-1-3-2-1.', 'treble', 'wait', seq('C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4', 'RH', [1, 2, 3, 1, 2, 3, 4, 5, 4, 3, 2, 1, 3, 2, 1]), ['fingerTechnique', 'keyboardGeography'], { requiredPasses: 2 }),
@@ -261,7 +261,7 @@ const BASE_LESSONS: Lesson[] = [
     teach: [
       { title: 'Solfège', body: 'Do Re Mi Fa Sol are names for the steps of the scale. Do is home. Each name has its own feeling: Mi is bright, Sol is strong, Re wants to fall back to Do.', play: [60, 62, 64, 65, 67, 65, 64, 62, 60], show: [60, 62, 64, 65, 67], sequential: true },
       { title: 'Short and long notes', body: 'Quarter notes last one beat ("ta"); the half note at the end of each run lasts two ("ta-a"). Hold it until the word ends.', rhythm: R('C4=ta D4=ta E4=ta F4=ta G4=ta-a-a-a', { bpm: 72 }) },
-      { title: 'Small steps', body: 'Every step here is a small one (a whole step, except Mi to Fa, a half step). Keep the sound connected, one breath for each direction.' },
+      { title: 'Small steps', body: 'Every step here is a small one (a whole step, except Mi to Fa, a half step). Keep the sound connected, one breath for each direction.', show: [60, 62, 64, 65, 67], play: [60, 62, 64, 65, 67], sequential: true, steps: true, tags: ['Do', 'Re', 'Mi', 'Fa', 'Sol'] },
     ],
     exercises: [
       ex('V0-2-a', 'Do to Sol and back (no rush)', 'Sing each step in turn.', 'treble', 'wait', seq('C4 D4 E4 F4 G4 F4 E4 D4 C4'), ['pitchAccuracy'], { voice: true, octaveFree: true, inputs: ['mic'] }),

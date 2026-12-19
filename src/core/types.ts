@@ -116,6 +116,12 @@ export interface TeachStep {
   narration?: string;
   /** a hand demonstration for this step (see hands3d/demos) */
   demo?: string;
+  /** the fingers for each note of `play`/`seq` when the step is about fingering (one list per note or chord) */
+  fingers?: number[][];
+  /** a word shown over each key as it plays: scale numbers, Do Re Mi, note names */
+  tags?: (string | undefined)[];
+  /** draw whole and half steps between neighbouring notes as they play */
+  steps?: boolean;
 }
 
 /** One bar or more of rhythm, drawn and animated on the staff. */

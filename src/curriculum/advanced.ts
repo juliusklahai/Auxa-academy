@@ -11,7 +11,7 @@ import { hands, seqOf, type LessonDef } from './levels';
 const N2 = (s: string) => s.trim().split(/\s+/).map(nameToMidi);
 const C = (s: string) => s.trim().split(/\s+/).map((ch) => (ch === 'R' ? [] : ch.split('+').map(nameToMidi)));
 
-interface StepOpts { tips?: string[]; seq?: number[][]; seqBeats?: number; compare?: { label: string; seq: number[][] }[]; show?: number[] }
+interface StepOpts { tips?: string[]; seq?: number[][]; seqBeats?: number; fingers?: number[][]; compare?: { label: string; seq: number[][] }[]; show?: number[] }
 const step = (title: string, body: string, o: StepOpts = {}): TeachStep => ({ title, body, ...o });
 
 function ex(id: string, title: string, objective: string, clef: Clef, mode: 'wait' | 'timed', events: ScoreEvent[], skills: SkillId[], opts: Partial<Exercise> = {}): Exercise {
@@ -63,7 +63,7 @@ export const ADVANCED_LESSONS: LessonDef[] = [
       }),
       step('Fingering for thirds', 'Use fingers 1 and 3, then 2 and 4, then 3 and 5 as you climb. Keep the hand still and let the fingers do the work. Both notes must go down at exactly the same moment.', {
         tips: ['C+E: 1 and 3', 'D+F: 2 and 4', 'E+G: 3 and 5', 'Press from the knuckles, wrist relaxed and level.'],
-        show: N2('C4 E4'),
+        show: N2('C4 E4'), seq: [[60, 64], [62, 65], [64, 67]], seqBeats: 2, fingers: [[1, 3], [2, 4], [3, 5]],
       }),
       step('Make the top note sing', 'The melody is on top. Lean slightly more weight into the upper finger (3, 4 or 5) so the soprano is a little louder than the alto. Pianists call this voicing.', {
         compare: [{ label: 'Both equal', seq: C('C4+E4 D4+F4 E4+G4') }, { label: 'Melody on top sings', seq: C('C4+E4 D4+F4 E4+G4') }], seqBeats: 1,

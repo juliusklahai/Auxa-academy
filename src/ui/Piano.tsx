@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { isBlackKey, midiToName, midiToSolfege } from '../core/music';
 import { emit, midiToKeyHint } from '../input/bus';
 
-export type KeyMark = 'target' | 'correct' | 'wrong' | 'partial' | 'played' | 'demo' | 'show';
+export type KeyMark = 'target' | 'correct' | 'wrong' | 'partial' | 'played' | 'demo' | 'show' | 'skip';
 export interface PianoGeom { whites: number[]; width: number; height: number; whiteW: number; keyX: (midi: number) => number }
 
 interface Props {
@@ -46,7 +46,7 @@ export function keyboardRange(lo: number, hi: number, keys: 'auto' | number = 'a
   return [L, H];
 }
 
-const MARK_TEXT: Record<KeyMark, string> = { target: '', correct: '✓', wrong: '✗', partial: '~', played: '', demo: '', show: '' };
+const MARK_TEXT: Record<KeyMark, string> = { target: '', correct: '✓', wrong: '✗', partial: '~', played: '', demo: '', show: '', skip: '' };
 
 /** Interactive keyboard. Mouse, touch and pen via pointer events; correct white/black key geometry. */
 export function Piano({ marks, labels = 'letters', fingers, showKeyHints, height = 170, scrollTo, overlay, minKeyWidth = 34, below: belowProp = 0, minAspect = 0, keys = 'auto', maxKeyWidth = 0, lo: loIn, hi: hiIn }: Props) {

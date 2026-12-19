@@ -272,6 +272,21 @@ div.next span { font-size: var(--fs-12); color: #cfcec8; }
 .key.white.target { background: linear-gradient(#e8fdfb, #8ef0ea 70%, #1ee3dc); } .key.black.target { background: linear-gradient(#1ee3dc, #0aa5b4); }
 .key.white.show { background: linear-gradient(#f0fdfc, #c4f4f0); } .key.black.show { background: linear-gradient(#0aa5b4, #6f7a10); }
 .key.white.demo { background: linear-gradient(#e9fbf8, #99eadf); } .key.black.demo { background: linear-gradient(#2dd4bf, #0f766e); }
+/* the key a whole step jumps over: marked, never played */
+.key.white.skip { background: repeating-linear-gradient(135deg, var(--key-white) 0 6px, color-mix(in srgb, var(--accent-2) 30%, var(--key-white)) 6px 12px); }
+.key.black.skip { background: repeating-linear-gradient(135deg, var(--key-black) 0 5px, color-mix(in srgb, var(--accent-2) 70%, var(--key-black)) 5px 10px); box-shadow: 0 0 0 2px var(--accent-2); }
+/* live demonstrations: whole and half step bridges, and a word over each key as it plays */
+.live-marks { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 6; overflow: visible; }
+.live-bridge path { fill: none; stroke: color-mix(in srgb, var(--accent-2) 55%, transparent); stroke-width: 2.5; stroke-linecap: round; }
+.live-bridge rect { fill: var(--key-black); }
+.live-bridge text { fill: var(--on-key-black); font: 700 var(--fs-12) var(--head); text-anchor: middle; }
+.live-bridge.half rect { fill: var(--accent-2); }
+.live-bridge.half text { fill: var(--key-black); }
+.live-bridge.now path { stroke: var(--accent-2); stroke-width: 3.5; }
+.live-tag { font: 700 var(--fs-13) var(--head); fill: color-mix(in srgb, var(--key-black) 55%, transparent); text-anchor: middle; }
+.live-tag.now { fill: var(--key-black); }
+.live-tag-sub { font-weight: 600; font-size: var(--fs-11); }
+.live-tag.now .live-tag-sub { fill: var(--accent-2); }
 .key.white.played { background: linear-gradient(#efeee9, #dddbd4); } .key.black.played { background: #555; }
 .key.white.correct { background: linear-gradient(#e7f7ec, #a8e2bd); color: #17713f; } .key.black.correct { background: #1e8a4c; } /* keys are paper: fixed paper colours in both themes */
 .key.white.partial { background: linear-gradient(#fdf3dc, #f3cf7f); color: #8a5a0c; } .key.black.partial { background: #b7791f; }
