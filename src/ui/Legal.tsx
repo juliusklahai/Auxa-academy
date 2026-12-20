@@ -1,5 +1,5 @@
 // Privacy policy, terms of use, subscriptions and refunds, and open-source credits.
-// Linkable pages (#/privacy, #/terms, #/subscriptions, #/licenses) that work without signing in, so the
+// Linkable pages (#/privacy, #/terms, #/subscriptions, #/delete, #/licenses) that work without signing in, so the
 // app stores and the sign-up screen can point to them.
 import { AuxaWord } from './Brand';
 import { useEffect, useState } from 'react';
@@ -15,17 +15,18 @@ export const LEGAL = {
 };
 const contact = LEGAL.email ? <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> : <span>the contact email on our app store page</span>;
 
-export type LegalId = 'privacy' | 'terms' | 'subscriptions' | 'licenses';
+export type LegalId = 'privacy' | 'terms' | 'subscriptions' | 'delete' | 'licenses';
 const PAGES: { id: LegalId; title: string }[] = [
   { id: 'privacy', title: 'Privacy Policy' },
   { id: 'terms', title: 'Terms of Use' },
   { id: 'subscriptions', title: 'Subscriptions and refunds' },
+  { id: 'delete', title: 'Delete your account' },
   { id: 'licenses', title: 'Credits and licenses' },
 ];
 
 /** Which legal page the address points to, if any. */
 export function useLegalRoute(): LegalId | null {
-  const read = () => { const m = /^#\/(privacy|terms|subscriptions|licenses)\b/.exec(location.hash); return (m?.[1] as LegalId) ?? null; };
+  const read = () => { const m = /^#\/(privacy|terms|subscriptions|delete|licenses)\b/.exec(location.hash); return (m?.[1] as LegalId) ?? null; };
   const [id, setId] = useState(read);
   useEffect(() => { const f = () => setId(read()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
   return id;
@@ -74,6 +75,38 @@ function Privacy() {
       <p>Data is sent over encrypted connections and access to it is restricted. No system is perfectly secure, so please use a strong, unique password.</p>
       <h3>Changes</h3>
       <p>If this policy changes in an important way we will tell you in the app before it applies.</p>
+    </>
+  );
+}
+
+/** How to delete an Auxa account: the page Google Play links to from the store listing. */
+function DeleteAccount() {
+  return (
+    <>
+      <p>You can delete your Auxa account, and the data that goes with it, at any time. This applies to the Auxa website and the Auxa: Learn Piano &amp; Singing app, run by {LEGAL.name}.</p>
+      <h3>Delete it yourself (takes a minute)</h3>
+      <ol>
+        <li>Open Auxa (the app, or www.auxa.academy) and sign in.</li>
+        <li>Open your account: tap the menu at the top right (your initial), then tap your name or email at the top of the menu.</li>
+        <li>At the bottom of your account, tap <b>Delete my account</b>.</li>
+        <li>Confirm. Your account is deleted straight away.</li>
+      </ol>
+      <p>If you have a card subscription, cancel it first in <b>Account → Manage card subscription</b>, so you are not charged again.</p>
+      <h3>Or ask us</h3>
+      <p>If you can't sign in, write to {contact} from the email address on your account and ask us to delete it. We do it within 30 days and tell you when it's done.</p>
+      <h3>What is deleted</h3>
+      <ul>
+        <li>Your sign-in and profile (email address and name)</li>
+        <li>Your saved progress, scores, practice history and settings</li>
+        <li>Your People card and its photo, and the classes you own</li>
+        <li>Your notification tokens</li>
+      </ul>
+      <h3>What is kept</h3>
+      <ul>
+        <li>Payment records (amount, date, plan and payment reference), as tax and accounting law requires, for up to 7 years. They are no longer linked to your account.</li>
+        <li>Reports you sent about other people's cards, without your name, until the team has reviewed them.</li>
+      </ul>
+      <p>Anything stored only on your device (offline progress, recordings) is removed when you uninstall the app or clear the site's data.</p>
     </>
   );
 }
@@ -177,7 +210,7 @@ export function LegalPage({ id }: { id: LegalId }) {
       <article className="legal-body">
         <h1>{page.title}</h1>
         <small className="muted">Last updated {LEGAL.updated}</small>
-        {id === 'privacy' ? <Privacy /> : id === 'terms' ? <Terms /> : id === 'subscriptions' ? <Subscriptions /> : <Licenses />}
+        {id === 'privacy' ? <Privacy /> : id === 'terms' ? <Terms /> : id === 'subscriptions' ? <Subscriptions /> : id === 'delete' ? <DeleteAccount /> : <Licenses />}
         <p className="legal-contact">Questions? Contact {contact}.</p>
       </article>
     </div>
