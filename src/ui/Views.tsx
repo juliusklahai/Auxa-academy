@@ -549,7 +549,7 @@ export function SettingsView() {
             <button className="btn" onClick={() => { try { void navigator.clipboard.writeText(exportJson); setMsg('Progress copied to the clipboard.'); } catch { /* ignore */ } }}>Copy progress</button>
             <button className="btn" onClick={() => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportJson], { type: 'application/json' })); a.download = 'auxa-progress.json'; a.click(); } catch { /* sandboxed */ } }}>Download</button>
             {confirmReset
-              ? <><button className="btn danger" onClick={() => { progress.reset(); bumpProgress(); setConfirmReset(false); }}>Yes, erase</button><button className="btn" onClick={() => setConfirmReset(false)}>Cancel</button></>
+              ? <><button className="btn danger" onClick={() => { progress.reset(); bumpProgress(); setConfirmReset(false); void import('../account/store').then((m) => m.resetAccountProgress()).catch(() => undefined); }}>Yes, erase</button><button className="btn" onClick={() => setConfirmReset(false)}>Cancel</button></>
               : <button className="btn danger" onClick={() => setConfirmReset(true)}>Reset progress</button>}
           </div>
         </section>}

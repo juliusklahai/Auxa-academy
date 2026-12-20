@@ -65,6 +65,12 @@ async function pushProgress() {
   await sb.rpc('save_progress', { p: progress.data });
   void import('./people').then((m) => m.refreshMyStats()).catch(() => undefined);
 }
+/** After "Reset progress": save the empty progress to the account now, so it isn't merged back later. */
+export async function resetAccountProgress() {
+  if (!ACCOUNTS_ENABLED || !state.user) return;
+  clearTimeout(pushTimer);
+  await pushProgress();
+}
 /** Called after every saved attempt: sync to the account a few seconds later (batched). */
 export function progressChanged() {
   if (!ACCOUNTS_ENABLED || !state.user) return;

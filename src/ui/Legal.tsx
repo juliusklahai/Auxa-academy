@@ -94,7 +94,13 @@ function DeleteAccount() {
       <p>If you have a card subscription, cancel it first in <b>Account → Manage card subscription</b>, so you are not charged again.</p>
       <h3>Or ask us</h3>
       <p>If you can't sign in, write to {contact} from the email address on your account and ask us to delete it. We do it within 30 days and tell you when it's done.</p>
-      <h3>What is deleted</h3>
+      <h3>Delete some of your data and keep your account</h3>
+      <ul>
+        <li><b>Your People card and photo:</b> People → open your card → Edit → <b>Remove my card</b>.</li>
+        <li><b>Your progress and scores:</b> menu → Setup → <b>Reset progress</b>. This clears them on this device and in your account. If you use Auxa on more than one device, reset on each one.</li>
+        <li><b>Anything else:</b> write to {contact} and say what you want deleted. We do it within 30 days.</li>
+      </ul>
+      <h3>What is deleted with your account</h3>
       <ul>
         <li>Your sign-in and profile (email address and name)</li>
         <li>Your saved progress, scores, practice history and settings</li>
