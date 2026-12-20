@@ -1,11 +1,11 @@
 // People: a calm wall of learner cards. Card layout follows the "cover fades into the card" profile
 // design: cover art across the top, photo overlapping it, name, one line, meta row, three numbers with
 // dividers, and one dark pill that opens the person's practice videos.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ACCOUNTS_ENABLED } from '../account/config';
 import { openAccount, useAccount } from '../account/store';
-import { cleanLink, COVERS, linkHost, myStats, removeCard, saveCard, savedIds, toggleSaved, uploadAvatar, usePeople,
-  type CardDraft, type Cover, type PersonCard, type Plays } from '../account/people';
+import { adminDeleteCard, adminSetVisible, cleanLink, COVERS, dismissReports, hiddenIds, hidePerson, linkHost, loadReports, myStats, removeCard, REPORT_REASONS, reportCard, saveCard, savedIds, toggleSaved, uploadAvatar, usePeople,
+  type CardDraft, type CardReport, type Cover, type PersonCard, type Plays, type ReportReason } from '../account/people';
 import { LEVEL_GROUP, LEVEL_NAMES } from '../curriculum/levels';
 import { Icon } from './Icon';
 import { PageHead } from './PageHead';
@@ -131,6 +131,8 @@ export function PersonCardView({ p, mine, saved, onOpen, onSave }: { p: PersonCa
 /* ---------- full card: the journey ---------- */
 function Journey({ p, mine, onEdit, onClose }: { p: PersonCard; mine: boolean; onEdit: () => void; onClose: () => void }) {
   const s = p.stats ?? {};
+  const [reporting, setReporting] = useState(false);
+  if (reporting) return <ReportSheet p={p} onClose={() => { setReporting(false); onClose(); }} onBack={() => setReporting(false)} />;
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet pj-sheet" role="dialog" aria-label={p.display_name} onClick={(e) => e.stopPropagation()}>
@@ -164,9 +166,99 @@ function Journey({ p, mine, onEdit, onClose }: { p: PersonCard; mine: boolean; o
             {p.link_url && <a className="pc-cta big" href={p.link_url} target="_blank" rel="noopener noreferrer nofollow ugc"><Icon name="link" size={15} />{p.link_label || 'Watch me play'} <small>{linkHost(p.link_url)}</small></a>}
             {mine && <button className="btn" onClick={onEdit}><Icon name="edit" size={15} />Edit my card</button>}
           </div>
+          {!mine && (
+            <div className="pj-safety">
+              <button className="link" onClick={() => setReporting(true)}><Icon name="flag" size={14} />Report this card</button>
+              <button className="link" onClick={() => { hidePerson(p.id); onClose(); }}><Icon name="eyeOff" size={14} />Hide this person</button>
+            </div>
+          )}
         </div>
       </div>
     </div>
+  );
+}
+
+/* ---------- report a card ---------- */
+function ReportSheet({ p, onClose, onBack }: { p: PersonCard; onClose: () => void; onBack: () => void }) {
+  const [reason, setReason] = useState<ReportReason | ''>('');
+  const [note, setNote] = useState('');
+  const [hide, setHide] = useState(true);
+  const [state, setState] = useState<'' | 'sending' | 'sent'>('');
+  const [err, setErr] = useState('');
+  const send = async () => {
+    if (!reason) return;
+    setState('sending'); setErr('');
+    try { await reportCard(p.id, reason, note); if (hide) hidePerson(p.id); setState('sent'); }
+    catch (e) { setErr((e as Error).message); setState(''); }
+  };
+  return (
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet report-sheet" role="dialog" aria-label={`Report ${p.display_name}`} onClick={(e) => e.stopPropagation()}>
+        {state === 'sent' ? (
+          <>
+            <h3>Thank you</h3>
+            <p className="muted">The Auxa team will look at {p.display_name}'s card. They won't know who reported it.{hide ? ' You won\'t see this card any more.' : ''}</p>
+            <div className="report-actions"><button className="btn lime" onClick={onClose}>Done</button></div>
+          </>
+        ) : (
+          <>
+            <h3>Report {p.display_name}'s card</h3>
+            <p className="muted">What's wrong with it? Reports are private.</p>
+            <div className="report-reasons" role="radiogroup">
+              {REPORT_REASONS.map(([k, label]) => (
+                <label key={k} className={`report-reason ${reason === k ? 'on' : ''}`}>
+                  <input type="radio" name="reason" checked={reason === k} onChange={() => setReason(k)} />{label}
+                </label>
+              ))}
+            </div>
+            <textarea className="report-note" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="Anything else we should know (optional)" rows={3} />
+            <label className="report-hide"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} />Also hide this person from me</label>
+            {err && <p className="err">{err}</p>}
+            <div className="report-actions">
+              <button className="btn" onClick={onBack}>Cancel</button>
+              <button className="btn lime" disabled={!reason || state === 'sending'} onClick={() => void send()}>{state === 'sending' ? 'Sending…' : 'Send report'}</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- admin: reported cards ---------- */
+function AdminReports({ people }: { people: PersonCard[] | null }) {
+  const [reports, setReports] = useState<CardReport[] | null>(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState('');
+  const load = () => loadReports().then(setReports).catch((e) => setErr(String(e?.message ?? e)));
+  useEffect(() => { void load(); }, []);
+  if (err) return <p className="err">Reports didn't load: {err}</p>;
+  if (!reports?.length) return null;
+  const byCard = new Map<string, CardReport[]>();
+  reports.forEach((r) => byCard.set(r.card_id, [...(byCard.get(r.card_id) ?? []), r]));
+  const act = async (id: string, f: () => Promise<void>) => { setBusy(id); try { await f(); await load(); } catch (e) { setErr((e as Error).message); } setBusy(''); };
+  const label = Object.fromEntries(REPORT_REASONS);
+  return (
+    <section className="card admin-reports">
+      <div className="card-head"><h3>Reported cards</h3><small className="muted">Only admins see this. A card with 3 reports hides itself until you decide.</small></div>
+      {[...byCard.entries()].map(([id, rs]) => {
+        const p = people?.find((x) => x.id === id);
+        return (
+          <div key={id} className="admin-report">
+            <div>
+              <b>{p?.display_name ?? 'A card'}</b> <small className="muted">{rs.length} {rs.length === 1 ? 'report' : 'reports'}{p && !p.visible ? ' · hidden' : ''}</small>
+              <ul>{rs.slice(0, 4).map((r) => <li key={r.id}>{label[r.reason]}{r.note ? `: ${r.note}` : ''}</li>)}</ul>
+            </div>
+            <div className="admin-report-actions">
+              {p?.visible !== false ? <button className="btn" disabled={busy === id} onClick={() => void act(id, () => adminSetVisible(id, false))}>Hide card</button>
+                : <button className="btn" disabled={busy === id} onClick={() => void act(id, async () => { await adminSetVisible(id, true); await dismissReports(id); })}>Show again</button>}
+              <button className="btn" disabled={busy === id} onClick={() => void act(id, () => adminDeleteCard(id))}>Delete card</button>
+              <button className="btn" disabled={busy === id} onClick={() => void act(id, () => dismissReports(id))}>Dismiss</button>
+            </div>
+          </div>
+        );
+      })}
+    </section>
   );
 }
 
@@ -243,11 +335,12 @@ export function PeopleView({ openLesson }: { openLesson?: (l: Lesson, ex?: numbe
   const [open, setOpen] = useState<PersonCard | null>(null);
   const [editing, setEditing] = useState(false);
   const saved = savedIds();
+  const hidden = hiddenIds();
   const me = a.user?.id ?? (ACCOUNTS_ENABLED ? null : 's1');
   const mine = people?.find((p) => p.id === me) ?? null;
-  const list = useMemo(() => (people ?? []).filter((p) => p.id !== me && p.visible)
+  const list = useMemo(() => (people ?? []).filter((p) => p.id !== me && p.visible && !hidden.includes(p.id))
     .filter((p) => filter === 'all' || (filter === 'saved' ? saved.includes(p.id) : p.plays.includes(filter)))
-    .filter((p) => !q.trim() || `${p.display_name} ${p.headline ?? ''} ${p.location ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())), [people, me, filter, q, saved.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+    .filter((p) => !q.trim() || `${p.display_name} ${p.headline ?? ''} ${p.location ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())), [people, me, filter, q, saved.join(), hidden.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const draft: CardDraft = mine ?? { display_name: (a.profile?.display_name ?? '').trim(), headline: '', location: '', link_url: null, link_label: '', avatar_url: null, cover: 'forest', plays: ['piano'], visible: true };
 
   if (CLASSES_ENABLED && view === 'classes') return <div className="page people"><PageHead title="Classes" sub="Learn together: join your teacher's class, or teach your own." />{switcher}<ClassesView openLesson={openLesson ?? (() => undefined)} /></div>;
@@ -261,6 +354,7 @@ export function PeopleView({ openLesson }: { openLesson?: (l: Lesson, ex?: numbe
     <div className="page people">
       <PageHead title="People" sub="Learners on Auxa: where they are, how far they have come, and where to watch them play." />
       {switcher}
+      {ACCOUNTS_ENABLED && a.ent.admin && <AdminReports people={people} />}
       {mine
         ? <section className="pp-mine"><small>Your card</small><PersonCardView p={mine} mine onOpen={() => setOpen(mine)} /></section>
         : <section className="card pp-invite"><div><b>Make your card</b><p className="muted">Add a photo, a line about you and a link to your practice videos. Your progress fills in by itself.</p></div><button className="btn lime" onClick={() => setEditing(true)}><Icon name="plus" size={15} />Make my card</button></section>}
@@ -276,6 +370,7 @@ export function PeopleView({ openLesson }: { openLesson?: (l: Lesson, ex?: numbe
       <div className="pp-grid">
         {list.map((p) => <PersonCardView key={p.id} p={p} saved={saved.includes(p.id)} onSave={() => toggleSaved(p.id)} onOpen={() => setOpen(p)} />)}
       </div>
+      {hidden.length > 0 && <p className="muted small">{hidden.length} {hidden.length === 1 ? 'person is' : 'people are'} hidden. <button className="link" onClick={() => hidden.forEach((id) => hidePerson(id, false))}>Show them again</button></p>}
       {!ACCOUNTS_ENABLED && <p className="muted small">These are sample cards for this preview build.</p>}
       {open && <Journey p={open} mine={open.id === me} onClose={() => setOpen(null)} onEdit={() => { setOpen(null); setEditing(true); }} />}
       {editing && <EditCard start={draft} onClose={() => setEditing(false)} />}

@@ -161,6 +161,55 @@ export async function refreshMyStats() {
   await sb.from('public_profiles').update({ stats: myStats() }).eq('id', id);
 }
 
+// ---------- reporting and hiding (Google Play user content rules) ----------
+export type ReportReason = 'photo' | 'words' | 'spam' | 'impersonation' | 'other';
+export const REPORT_REASONS: [ReportReason, string][] = [
+  ['photo', 'Inappropriate photo'], ['words', 'Rude or hateful words'], ['spam', 'Spam or a harmful link'],
+  ['impersonation', 'Pretending to be someone else'], ['other', 'Something else'],
+];
+/** Report a card to the Auxa team. Reports are private; three from different people hide the card at once. */
+export async function reportCard(cardId: string, reason: ReportReason, note: string) {
+  if (!ACCOUNTS_ENABLED) return;
+  if (!getAccount().user) throw new Error('Please sign in first.');
+  const sb = await supabase();
+  const { error } = await sb.from('card_reports').insert({ card_id: cardId, reason, note: note.trim().slice(0, 300) || null });
+  if (error && error.code !== '23505') throw error; // 23505: already reported by you, which is fine
+}
+// people you chose not to see, on this device (a block)
+const HIDDEN = 'maestro.people.hidden';
+export const hiddenIds = (): string[] => { try { return JSON.parse(localStorage.getItem(HIDDEN) ?? '[]'); } catch { return []; } };
+export function hidePerson(id: string, hide = true) {
+  const s = new Set(hiddenIds());
+  if (hide) s.add(id); else s.delete(id);
+  try { localStorage.setItem(HIDDEN, JSON.stringify([...s])); } catch { /* private mode */ }
+  changed();
+}
+// admins: what has been reported, newest first, grouped by card
+export interface CardReport { id: number; card_id: string; reason: ReportReason; note: string | null; created_at: string }
+export async function loadReports(): Promise<CardReport[]> {
+  const sb = await supabase();
+  const { data, error } = await sb.from('card_reports').select('id, card_id, reason, note, created_at').order('created_at', { ascending: false }).limit(200);
+  if (error) throw error;
+  return (data ?? []) as CardReport[];
+}
+export async function dismissReports(cardId: string) {
+  const sb = await supabase();
+  const { error } = await sb.from('card_reports').delete().eq('card_id', cardId);
+  if (error) throw error;
+}
+export async function adminSetVisible(cardId: string, visible: boolean) {
+  const sb = await supabase();
+  const { error } = await sb.from('public_profiles').update({ visible }).eq('id', cardId);
+  if (error) throw error;
+  await loadPeople(true);
+}
+export async function adminDeleteCard(cardId: string) {
+  const sb = await supabase();
+  const { error } = await sb.from('public_profiles').delete().eq('id', cardId);
+  if (error) throw error;
+  await loadPeople(true);
+}
+
 // ---------- saved people (this device) ----------
 const SAVED = 'maestro.people.saved';
 export const savedIds = (): string[] => { try { return JSON.parse(localStorage.getItem(SAVED) ?? '[]'); } catch { return []; } };
