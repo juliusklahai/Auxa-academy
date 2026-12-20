@@ -11,7 +11,7 @@ export const LEGAL = {
   name: env.VITE_LEGAL_NAME || 'Auxa Academy',
   email: env.VITE_LEGAL_EMAIL || '',
   country: env.VITE_LEGAL_COUNTRY || '',
-  updated: '18 December 2026',
+  updated: '20 December 2026',
 };
 const contact = LEGAL.email ? <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> : <span>the contact email on our app store page</span>;
 
@@ -41,6 +41,10 @@ function Privacy() {
         <li><b>Your account:</b> your email address, the name you give, and how you signed in (email or Google). If you never create an account, nothing about you is stored on our servers.</li>
         <li><b>Your progress:</b> lesson scores, practice time, settings and your song library, so they follow you to other devices.</li>
         <li><b>Your plan:</b> which plan you have and until when, and payment references (for example a Stripe customer number or a mobile money payment id). We never see or store card numbers or mobile money PINs; Stripe and Monime handle them.</li>
+        <li><b>Your People card, if you make one:</b> the photo, name, short line about you, town and link you choose to add, with a summary of your progress. Other signed-in learners can see it. You can hide or delete it at any time.</li>
+        <li><b>Reports:</b> if you report someone's card, we keep the reason and any note you write so the team can review it. The person you report is not told who reported them.</li>
+        <li><b>Classes, if you join or teach one:</b> the class name, its members and the lessons set for it.</li>
+        <li><b>Notifications, if you allow them:</b> a notification token for your device, so we can send practice reminders and news from Auxa. Turning notifications off stops them.</li>
       </ul>
       <h3>Your microphone and recordings</h3>
       <p>Auxa listens through your microphone to check the notes you play or sing. This happens on your device. Audio is not uploaded, stored on our servers or shared. Recordings you make in Sing to score stay on your device unless you download or share them yourself. MIDI keyboard input is also handled only on your device.</p>
@@ -54,8 +58,8 @@ function Privacy() {
       <ul>
         <li><b>Supabase</b> stores accounts and progress.</li>
         <li><b>Stripe</b> processes card payments; <b>Monime</b> processes mobile money payments.</li>
-        <li><b>Google</b>, only if you choose "Continue with Google".</li>
-        <li><b>GitHub Pages</b> serves the website.</li>
+        <li><b>Google</b>, only if you choose "Continue with Google", and Firebase Cloud Messaging to deliver notifications you allow.</li>
+        <li><b>Cloudflare</b> serves the website.</li>
       </ul>
       <p>Each handles data under its own privacy policy and only as needed to provide its service.</p>
       <h3>Storage on your device</h3>
