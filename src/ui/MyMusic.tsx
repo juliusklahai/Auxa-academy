@@ -220,6 +220,9 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   const fixTimer = useRef(0);
   const bandNotes = useMemo(() => (score && (band.pad || band.bass || band.melody) ? makeBand(score, band) : []), [score, band]);
   const allNotes = useMemo(() => (score ? [...score.notes, ...bandNotes].sort((a, b) => a.startQ - b.startQ) : []), [score, bandNotes]);
+  // what Listen and timed practice stream: every part, the whole band included. Parts that are off or
+  // muted play silently, so switching them on mid-play is heard straight away.
+  const playNotes = useMemo(() => (score ? [...score.notes, ...makeBand(score, { pad: true, bass: true, melody: true })].sort((a, b) => a.startQ - b.startQ) : []), [score]);
 
   useEffect(() => { listScores().then(setLib); }, []);
 
@@ -290,6 +293,17 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   // ---------- mixer ----------
   const anySolo = Object.entries(mix).some(([k, m]) => m.solo && (!k.startsWith('band|') || band[k.slice(5) as keyof BandParts]));
   const audible = (k: string) => { const m = mix[k]; return !!m && !m.mute && (!anySolo || m.solo); };
+  // every part plays through its own level, so mute, solo and volume are heard at once, while Listen or
+  // practice is running: muted parts are still scheduled, just silent, and come back the moment you unmute
+  const NOTE_VEL = 0.7;
+  const mixRef = useRef(mix); mixRef.current = mix;
+  const micOn = mic.active;
+  useEffect(() => {
+    const keys = new Set([...(score?.tracks.map((t) => t.key) ?? []), ...Object.values(BAND_KEYS), ...Object.keys(mix)]);
+    const on = (k: string) => audible(k) && (!k.startsWith('band|') || band[k.slice(5) as keyof BandParts]);
+    keys.forEach((k) => audio.setTrackLevel(k, on(k) ? accVol(k) / NOTE_VEL : 0));
+  }, [mix, band, score, speakers, micOn, sing]); // eslint-disable-line
+  useEffect(() => { audio.drumsVolume = grooveVol; }, [grooveVol]);
 
   // ---------- scheduling ----------
   const clearTimers = () => { timers.current.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers.current = []; setCount(null); };
@@ -320,7 +334,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
       while (i < notes.length && notes[i].startQ < horizonQ) {
         const n = notes[i++];
         const on = tl.msAt(n.startQ), off = tl.msAt(n.startQ + n.durQ);
-        audio.scheduleNote(n.midi + tr, ctx.currentTime + (t0 + on - now) / 1000, ((off - on) / 1000) * 0.97, accVol(n.track), suppressMic, mix[n.track]?.inst ?? 'piano');
+        audio.scheduleNote(n.midi + tr, ctx.currentTime + (t0 + on - now) / 1000, ((off - on) / 1000) * 0.97, NOTE_VEL, suppressMic, mixRef.current[n.track]?.inst ?? 'piano', 'band', n.track);
       }
     };
     tick();
@@ -399,7 +413,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     const q1 = startQ !== undefined && (startQ < r0 - 1e-9 || startQ >= r1 - 1e-9) ? end.startQ + end.lengthQ : r1;
     const tl = tlFor(q0);
     // notes already sounding at the start point (resuming mid-chord) are picked up from there
-    const notes = allNotes.filter((n) => n.startQ < q1 && n.startQ + n.durQ > q0 + 0.05 && audible(n.track))
+    const notes = playNotes.filter((n) => n.startQ < q1 && n.startQ + n.durQ > q0 + 0.05)
       .map((n) => (n.startQ < q0 - 1e-9 ? { ...n, startQ: q0, durQ: n.startQ + n.durQ - q0 } : n));
     const t0 = performance.now() + 300;
     clock.current = { t0, tl, q0, q1 };
@@ -547,7 +561,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     setMasteryTry(!sing && passedBefore(b.exercise.id)); aloneSaid.current = false;
     setReport(null); setFeed([]); setCursorIdx(0);
     s.begin();
-    const others = allNotes.filter((n) => n.startQ >= b.startQ - 1e-9 && n.startQ < b.endQ && !targets.has(n.track) && audible(n.track));
+    const others = playNotes.filter((n) => n.startQ >= b.startQ - 1e-9 && n.startQ < b.endQ && !targets.has(n.track));
     if (mode === 'wait') {
       view.current?.moveTo(b.srcQ[0]);
       setExpected(b.exercise.events[0].pitches);
@@ -860,7 +874,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
             </div>
             <div className="seg" style={{ marginTop: 10 }}>
               <button className={!sing ? 'on' : ''} onClick={() => setSing(false)}><Icon name="piano" size={13} /> Play</button>
-              <button className={sing ? 'on' : ''} onClick={() => setSing(true)}><Icon name="mic" size={13} /> Sing</button>
+              <button className={sing ? 'on' : ''} onClick={() => setSing(true)}><Icon name="mic" size={13} /> Sing<span className="beta-tag">Beta</span></button>
             </div>
             <div className="seg" style={{ marginTop: 8 }}>
               <button className={mode === 'wait' ? 'on' : ''} onClick={() => setMode('wait')}>Waits for me</button>
@@ -898,7 +912,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
               const set = (p: Partial<Mix>) => setMix((x) => ({ ...x, [key]: { ...m, ...p } }));
               return (
                 <div key={k} className={`mix-row band ${band[k] ? '' : 'off'}`}>
-                  <input type="checkbox" checked={band[k]} disabled={busy} onChange={(e) => setBand((b) => ({ ...b, [k]: e.target.checked }))} aria-label={`${label} on or off`} />
+                  <input type="checkbox" checked={band[k]} onChange={(e) => setBand((b) => ({ ...b, [k]: e.target.checked }))} aria-label={`${label} on or off`} />
                   <span className="mix-name">{label}
                     <Select className="inst" value={m.inst} onChange={(e) => pickInst(e.target.value as Instrument, (inst) => set({ inst }))} aria-label={`Sound for ${label}`}>{INSTRUMENTS.map((i) => <option key={i.id} value={i.id}>{i.label}{i.plus && !canSounds ? ' (Pro)' : ''}</option>)}</Select>
                   </span>

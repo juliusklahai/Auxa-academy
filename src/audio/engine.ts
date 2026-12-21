@@ -44,6 +44,11 @@ class AudioEngine {
   /** the band's accompaniment and the guide melody, each with its own level */
   private bandBus!: GainNode;
   private guideBus!: GainNode;
+  /** one level per score part (the sheet-music mixer), feeding the band bus: changing a level is heard at once, even on notes already playing */
+  private trackBuses = new Map<string, GainNode>();
+  private trackLevels = new Map<string, number>();
+  /** the play-along drums, with their own live level */
+  private drumBus!: GainNode;
   /** where new voices connect (set around each scheduling call) */
   private dest!: AudioNode;
   /** levels of the four parts (Settings > Sound mixer), 0..1.5 */
@@ -116,6 +121,10 @@ class AudioEngine {
     this.guideBus = ctx.createGain();
     this.bandBus.connect(this.master);
     this.guideBus.connect(this.master);
+    this.trackBuses = new Map();
+    this.drumBus = ctx.createGain();
+    this.drumBus.gain.value = this._drums;
+    this.drumBus.connect(this.bandBus);
     // live notes skip the compressor (it delays everything by its look-ahead); a soft clipper keeps
     // big chords from distorting instead, with no delay at all
     this.liveBus = ctx.createGain();
@@ -161,7 +170,7 @@ class AudioEngine {
     const live = this.ensure();
     const off = new OfflineAudioContext(2, Math.max(1, Math.ceil(live.sampleRate * seconds)), live.sampleRate);
     const keep = {
-      ctx: this.ctx, master: this.master, liveBus: this.liveBus, bandBus: this.bandBus, guideBus: this.guideBus, dest: this.dest,
+      ctx: this.ctx, master: this.master, liveBus: this.liveBus, bandBus: this.bandBus, guideBus: this.guideBus, dest: this.dest, trackBuses: this.trackBuses, drumBus: this.drumBus,
       limiter: this.limiter, tap: this.tap, waves: this.waves, scheduled: this.scheduled, synthNodes: this.synthNodes, clicks: this.clicks,
       appNotes: this.appNotes, appPlayingUntil: this.appPlayingUntil,
     };
@@ -376,10 +385,13 @@ class AudioEngine {
    * `suppressMic`: mute microphone detection while it sounds (lesson demos). For play-along
    * accompaniment it is false; the microphone's echo gate ignores these notes instead.
    */
-  scheduleNote(midi: number, whenSec: number, durSec: number, velocity = 0.7, suppressMic = true, instrument: Instrument = 'piano', bus: 'band' | 'guide' = 'band') {
+  scheduleNote(midi: number, whenSec: number, durSec: number, velocity = 0.7, suppressMic = true, instrument: Instrument = 'piano', bus: 'band' | 'guide' = 'band', track?: string) {
     const ctx = this.ensure();
-    this.dest = bus === 'guide' ? this.guideBus : this.bandBus;
+    this.dest = track !== undefined ? this.trackBus(ctx, track) : bus === 'guide' ? this.guideBus : this.bandBus;
+    const n = this.appNotes.length;
     try { this.scheduleOn(ctx, midi, whenSec, durSec, velocity, suppressMic, instrument); } finally { this.dest = this.bandBus; }
+    // a silent (muted or switched-off) part is not heard, so the microphone must not ignore its notes
+    if (track !== undefined && (this.trackLevels.get(track) ?? 1) === 0) this.appNotes.length = Math.min(this.appNotes.length, n);
   }
   private scheduleOn(ctx: AudioContext, midi: number, whenSec: number, durSec: number, velocity: number, suppressMic: boolean, instrument: Instrument) {
     const t = Math.max(ctx.currentTime, whenSec);
@@ -530,14 +542,30 @@ class AudioEngine {
     this.drumBufs.set(kind, b);
     return b;
   }
-  drumsVolume = 0.5;
+  private trackBus(ctx: BaseAudioContext, key: string): GainNode {
+    let g = this.trackBuses.get(key);
+    if (!g) { g = ctx.createGain(); g.gain.value = this.trackLevels.get(key) ?? 1; g.connect(this.bandBus); this.trackBuses.set(key, g); }
+    return g;
+  }
+  /** Set one score part's level (0 = silent). Glides over ~30 ms so a change mid-note does not click. */
+  setTrackLevel(key: string, level: number) {
+    this.trackLevels.set(key, level);
+    const g = this.trackBuses.get(key);
+    if (g && this.ctx) g.gain.setTargetAtTime(level, this.ctx.currentTime, 0.03);
+  }
+  private _drums = 0.5;
+  get drumsVolume() { return this._drums; }
+  set drumsVolume(v: number) {
+    this._drums = v;
+    if (this.drumBus && this.ctx) this.drumBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.03);
+  }
   scheduleDrum(kind: Drum, whenSec: number, velocity = 0.7) {
     const ctx = this.ensure();
     const src = ctx.createBufferSource();
     src.buffer = this.drumBuffer(kind);
     const g = ctx.createGain();
-    g.gain.value = this.drumsVolume * velocity * (kind === 'hat' ? 0.35 : kind === 'snare' ? 0.45 : 0.7);
-    src.connect(g).connect(this.bandBus);
+    g.gain.value = velocity * (kind === 'hat' ? 0.35 : kind === 'snare' ? 0.45 : 0.7);
+    src.connect(g).connect(this.drumBus);
     src.start(Math.max(ctx.currentTime, whenSec));
     const rec = { stop: (at: number) => { try { src.stop(at); } catch { /* done */ } } };
     this.synthNodes.add(rec);
@@ -599,3 +627,4 @@ class AudioEngine {
 }
 
 export const audio = new AudioEngine();
+if (typeof window !== 'undefined' && (import.meta as unknown as { env?: { MODE?: string } }).env?.MODE === 'localtest') (window as unknown as { __auxaAudio: AudioEngine }).__auxaAudio = audio;

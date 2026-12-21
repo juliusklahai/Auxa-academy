@@ -991,3 +991,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 .count-in.go { color: var(--on-accent); background: var(--accent); font-size: var(--fs-44); }
 @keyframes count-pop { from { transform: translate(-50%, -50%) scale(.8); opacity: .2; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .count-in { animation: none; } }
+
+/* "Beta" on features still being tuned (singing): a small outlined teal tag */
+.beta-tag { display: inline-flex; align-items: center; margin-left: var(--s-6); padding: 0 var(--s-6); border: 1px solid var(--accent); border-radius: var(--r-pill); color: var(--accent); font-size: var(--fs-11); font-weight: 600; line-height: 1.5; letter-spacing: .02em; vertical-align: middle; white-space: nowrap; }
+h2 > .beta-tag { font-size: var(--fs-12); }

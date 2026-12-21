@@ -110,7 +110,7 @@ export function VoiceStudio({ openLesson, singChoir, openScore }: { openLesson: 
   const startMic = async () => { await mic.start(); mic.settings.mode = 'voice'; setOn(true); setErr(''); };
   return (
     <div className="page voice-page">
-      <PageHead title="Voice Studio" sub="Turn your singing into notes, learn to sing, and sing in tune." />
+      <PageHead title="Voice Studio" badge={<span className="beta-tag" title="Singing is still being tuned">Beta</span>} sub="Turn your singing into notes, learn to sing, and sing in tune. Singing is in beta: we are still tuning how Auxa hears your voice, so a note may now and then be read a little off." />
       <div className="vs-shell">
         <nav className="vs-side" role="tablist" aria-label="Voice Studio">
           {VTABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}><Icon name={t.icon} size={16} /><span>{t.label}</span></button>)}

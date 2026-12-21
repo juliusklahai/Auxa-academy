@@ -40,11 +40,11 @@ import { getAccount, initAccount, openUpgrade, useAccount, useUpgrade } from './
 import { allowFeature, allowLesson, lessonTier, TIER_NAME } from './account/gate';
 
 type Tab = 'home' | 'learn' | 'music' | 'voice' | 'studio' | 'people' | 'settings' | 'admin';
-const TABS: { id: Tab; label: string; short?: string; icon: string; title: string }[] = [
+const TABS: { id: Tab; label: string; short?: string; icon: string; title: string; beta?: boolean }[] = [
   { id: 'home', label: 'Overview', short: 'Home', icon: 'home', title: 'Piano Academy' },
   { id: 'learn', label: 'Lessons', icon: 'path', title: 'Lessons' },
   { id: 'music', label: 'My Music', short: 'Music', icon: 'doc', title: 'My Music' },
-  { id: 'voice', label: 'Voice', icon: 'mic', title: 'Voice Studio' },
+  { id: 'voice', label: 'Voice', icon: 'mic', title: 'Voice Studio', beta: true },
   { id: 'studio', label: 'Piano Studio', short: 'Piano', icon: 'piano', title: 'Piano Studio' },
   { id: 'people', label: 'People', icon: 'people', title: 'People' },
 ];
@@ -213,7 +213,7 @@ export default function App() {
           <nav className="app-tabs" aria-label="Main">
             {tabs.map((t) => (
               <button key={t.id} className={tab === t.id && !lesson ? 'on' : ''} aria-current={tab === t.id && !lesson} onClick={() => go(t.id)}>
-                <Icon name={t.icon} size={15} /><span>{t.label}</span>
+                <Icon name={t.icon} size={15} /><span>{t.label}</span>{t.beta && <span className="beta-tag">Beta</span>}
               </button>
             ))}
           </nav>
