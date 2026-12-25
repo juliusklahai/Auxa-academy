@@ -33,6 +33,8 @@ export interface Score {
   tempo: number;
   /** Tempo changes on the performance timeline (quarter-note BPM), sorted, first at q=0. */
   tempoMap: { q: number; bpm: number }[];
+  /** Fermatas on the performance timeline: each span [q, q + durQ] is held longer than written (see Timeline). */
+  holds: { q: number; durQ: number }[];
   keyFifths: number;
   timeSig: [number, number];
   totalQ: number;
@@ -169,6 +171,7 @@ export function parseMusicXml(doc: Document, xml = ''): Score {
 
   // Pass 2: notes in written order
   const raw: RawNote[] = [];
+  const fermatas: { srcQ: number; durQ: number; mi: number }[] = [];
   const partInfo: PartInfo[] = [];
   let skippedUnpitched = 0;
   partEls.forEach((p) => {
@@ -193,6 +196,8 @@ export function parseMusicXml(doc: Document, xml = ''): Score {
           if (!isChord) lastStart = pos;
           if (!isChord && !grace) pos += dur;
           if (kid(c, 'cue')) continue;
+          // a fermata (on a note or a rest) holds that beat longer than written
+          if (!grace && dur > 0 && c.getElementsByTagName('fermata').length) fermatas.push({ srcQ: srcStarts[mi] + start, durQ: dur, mi });
           const pitch = kid(c, 'pitch');
           if (kid(c, 'rest')) continue;
           if (!pitch) { if (kid(c, 'unpitched')) skippedUnpitched++; continue; }
@@ -280,6 +285,17 @@ export function parseMusicXml(doc: Document, xml = ''): Score {
     }
   });
   notes.sort((a, b) => a.startQ - b.startQ || a.midi - b.midi);
+  // every time a written bar is played (repeats included), its fermatas hold; voices sharing a beat hold together
+  const holdMap = new Map<string, { q: number; durQ: number }>();
+  measures.forEach((M) => {
+    for (const f of fermatas) {
+      if (f.mi !== M.srcIndex) continue;
+      const q = M.startQ + (f.srcQ - M.srcStartQ);
+      const k = q.toFixed(4), old = holdMap.get(k);
+      if (!old || f.durQ > old.durQ) holdMap.set(k, { q, durQ: f.durQ });
+    }
+  });
+  const holds = [...holdMap.values()].sort((a, b) => a.q - b.q);
   const firstBpm = tempoEvents.length ? [...tempoEvents].sort((a, b) => a.mi - b.mi || a.pos - b.pos)[0].bpm : 90;
   const tempoMap: { q: number; bpm: number }[] = [{ q: 0, bpm: firstBpm }];
   measures.forEach((M) => {
@@ -311,7 +327,7 @@ export function parseMusicXml(doc: Document, xml = ''): Score {
 
   return {
     title, composer, parts: partInfo, tracks, measures, notes,
-    tempo: tempoList[0].bpm, tempoMap: tempoList, keyFifths, timeSig: [sigs[0].beats, sigs[0].beatType], totalQ: t, warnings, xml,
+    tempo: tempoList[0].bpm, tempoMap: tempoList, holds, keyFifths, timeSig: [sigs[0].beats, sigs[0].beatType], totalQ: t, warnings, xml,
   };
 }
 

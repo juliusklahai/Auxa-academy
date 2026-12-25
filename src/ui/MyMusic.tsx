@@ -183,7 +183,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
   // load the recorded sounds of every part as soon as a score is open
   useEffect(() => { audio.ensure(); audio.preload([...new Set(Object.values(mix).map((m) => m.inst))]); }, [Object.values(mix).map((m) => m.inst).join()]); // eslint-disable-line
   const bpm = (score?.tempo ?? 90) * tempoPct / 100;
-  const tlFor = (q0: number) => new Timeline(score?.tempoMap ?? [{ q: 0, bpm: 90 }], q0, tempoPct, followTempo);
+  const tlFor = (q0: number) => new Timeline(score?.tempoMap ?? [{ q: 0, bpm: 90 }], q0, tempoPct, followTempo, score?.holds ?? []);
   const speakers = settings.outputMode === 'speakers';
   const accVol = (k: string) => (mix[k]?.vol ?? 0.8) * (speakers && (mic.active || sing) ? 0.55 : 0.85);
   const tempos = score?.tempoMap.map((t) => t.bpm) ?? [];
@@ -556,7 +556,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     const tl = tlFor(b.startQ);
     if (!b.exercise.events.length) { setErr('Your part has no notes in these bars. Pick other bars or another part.'); return; }
     build.current = b;
-    const s = new AssessmentSession(b.exercise, tl.bpmAt(b.startQ), (beat) => tl.msAt(b.startQ + beat));
+    const s = new AssessmentSession(b.exercise, 60000 / tl.pulseMspq(b.startQ), (beat) => tl.msAt(b.startQ + beat));
     session.current = s;
     setMasteryTry(!sing && passedBefore(b.exercise.id)); aloneSaid.current = false;
     setReport(null); setFeed([]); setCursorIdx(0);
@@ -574,7 +574,7 @@ export function MyMusic({ singPart, onSingHandled, songId, onSongHandled, xml, o
     }
     // timed: count-in, accompaniment, moving cursor
     const beatsBar = score.measures[from].beats;
-    const mspq = tl.mspqAt(b.startQ) * (4 / score.measures[from].beatType);
+    const mspq = tl.pulseMspq(b.startQ) * (4 / score.measures[from].beatType);
     const t0 = performance.now() + 200 + beatsBar * mspq;
     clock.current = { t0, tl, q0: b.startQ, q1: b.endQ };
     for (let i = 0; i < beatsBar; i++) {
