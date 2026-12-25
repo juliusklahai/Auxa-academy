@@ -35,6 +35,8 @@ export function Landing({ onStart, returning = false }: { onStart: () => void; r
 
   // Start free / Open app: on into onboarding and sign-up (the app decides what is still needed)
   const start = () => onStart();
+  // signed in from the sign-in page here: close it and go on into the app
+  useEffect(() => { if (returning && auth) { setAuth(false); onStart(); } }, [returning, auth]); // eslint-disable-line
   const steps = useRef<HTMLDivElement>(null);
   useStackedCards(steps, theme);
   const startLabel = returning ? 'Open app' : 'Start free';

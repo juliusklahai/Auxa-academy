@@ -96,9 +96,13 @@ export async function initAccount() {
   await loadProfile(data.session?.user ?? null).catch((e) => set({ ready: true, error: String(e?.message ?? e) }));
   checkReset(!!data.session);
   sb.auth.onAuthStateChange((e, session) => {
-    if (e === 'PASSWORD_RECOVERY') set({ recovery: true });
-    if (session) checkReset(true);
-    if ((session?.user?.id ?? null) !== (state.user?.id ?? null)) void loadProfile(session?.user ?? null);
+    // Supabase runs this while it holds its sign-in lock. Calling it again from in here (loading the
+    // profile does) waits for that lock and can hang sign-in until a refresh, so do the work just after.
+    setTimeout(() => {
+      if (e === 'PASSWORD_RECOVERY') set({ recovery: true });
+      if (session) checkReset(true);
+      if ((session?.user?.id ?? null) !== (state.user?.id ?? null)) void loadProfile(session?.user ?? null);
+    }, 0);
   });
   // back from a payment page
   const q = new URLSearchParams(location.search);
@@ -138,14 +142,17 @@ export function authMessage(e: unknown): string {
   return humanError(e, 'Signing in');
 }
 export async function signInWithPassword(email: string, password: string) {
-  const { error } = await (await supabase()).auth.signInWithPassword({ email, password });
+  const { data, error } = await (await supabase()).auth.signInWithPassword({ email, password });
   if (error) throw new Error(authMessage(error));
+  // show the signed-in account straight away (the profile follows), without waiting on the auth event
+  if (data.user && data.user.id !== state.user?.id) { set({ user: data.user, ready: true }); void loadProfile(data.user).catch(() => undefined); }
 }
 /** Returns true when the account is ready now, false when the email must be confirmed first. */
 export async function signUp(email: string, password: string, name: string) {
   const { data, error } = await (await supabase()).auth.signUp({ email, password, options: { emailRedirectTo: here(), data: { display_name: name } } });
   if (error) throw new Error(authMessage(error));
   if (data.user && !data.user.identities?.length) throw new Error(authMessage('already registered'));
+  if (data.session && data.user && data.user.id !== state.user?.id) { set({ user: data.user, ready: true }); void loadProfile(data.user).catch(() => undefined); }
   return !!data.session;
 }
 export async function sendPasswordReset(email: string) {
@@ -172,7 +179,7 @@ export async function signInWithGoogle() {
   if (error) throw error;
 }
 export async function signOut() {
-  try { localStorage.removeItem('maestro.guest.v1'); } catch { /* ignore */ } await (await supabase()).auth.signOut(); }
+  try { localStorage.removeItem('maestro.guest.v1'); } catch { /* ignore */ } await (await supabase()).auth.signOut(); await loadProfile(null); }
 
 export async function callFn(name: string, body: Record<string, unknown>) {
   const sb = await supabase();
